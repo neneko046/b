@@ -38,10 +38,14 @@ private theorem bottom_witness (k q₁ r₁ r₂ m : Int) (hq₁ : q₁ = 0 ∨ 
       LexLE q₁' r₁' 1 r₂ ∧ LexLE q₂' r₂' 1 r₂ ∧ blockValue k q₁' q₂' r₁' r₂' = m := by
   by_cases hz : m = 0
   · refine ⟨0, 0, r₁, r₂, ?_, ?_, ?_, ?_⟩
-    · unfold IsBlockMove CastleNim.Block.IsBlockShift; omega
-    · unfold LexLE; omega
-    · unfold LexLE; omega
-    · rw [blockValue_quotientZero k 0 r₁ r₂ (by omega)]; simp [hz]
+    · unfold IsBlockMove CastleNim.Block.IsBlockShift
+      omega
+    · unfold LexLE
+      omega
+    · unfold LexLE
+      omega
+    · rw [blockValue_quotientZero k 0 r₁ r₂ (by omega)]
+      simp [hz]
   have hbound : m < r₂ + 2 ∧ (q₁ = 0 → r₂ < r₁) := by
     rcases hq₁ with rfl | rfl
     · rw [blockValue_quotientZero k 1 r₁ r₂ (by omega)] at hm
@@ -50,7 +54,9 @@ private theorem bottom_witness (k q₁ r₁ r₂ m : Int) (hq₁ : q₁ = 0 ∨ 
       simp [quotientOneValue, Int.max_eq_right (ho rfl)] at hm
       omega
   let r₁' := if m = 1 then r₂ else m - 2
-  have hr₁' : 0 ≤ r₁' ∧ r₁' ≤ r₂ ∧ (q₁ = 0 → r₁' < r₁) := by dsimp [r₁']; split <;> omega
+  have hr₁' : 0 ≤ r₁' ∧ r₁' ≤ r₂ ∧ (q₁ = 0 → r₁' < r₁) := by
+    dsimp [r₁']
+    split <;> omega
   refine ⟨1, 0, r₁', r₂, ?_, ?_, ?_, ?_⟩
   · unfold IsBlockMove CastleNim.Block.IsBlockShift; omega
   · unfold LexLE; omega
