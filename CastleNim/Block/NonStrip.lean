@@ -13,15 +13,12 @@ private theorem low_no_hit (k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : Int)
   unfold CastleNim.Block.IsBlockShift at hm
   rcases hm with ⟨hq₁step, hr₁keep, hshift⟩ | ⟨hq₂step, hr₂keep, hshift⟩
   · have hq₁one : q₁ = 1 := by omega
-    subst q₁
-    subst q₁'
-    subst r₁'
+    subst q₁ q₁' r₁'
     change blockValue k 0 q₂' r₁ r₂' ≠ blockValue k 1 q₂ r₁ r₂
     rw [blockValue_quotientZero k q₂' r₁ r₂' hq₂', blockValue_quotientOne k q₂ r₁ r₂ hq₂]
     unfold quotientOneValue
     repeat' first | omega | split
-  · subst q₂'
-    subst r₂'
+  · subst q₂' r₂'
     have hq₁cases : q₁ = 0 ∨ q₁ = 1 := by omega
     have hq₁cases' : q₁' = 0 ∨ q₁' = 1 ∨ q₁' = 2 := by omega
     have hn := Formula.stripOffset_nonneg k 2 r₁' r₂ hk
