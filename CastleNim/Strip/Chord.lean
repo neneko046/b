@@ -137,8 +137,10 @@ theorem chordOffset_eq_or_lt_of_same_layer_move (k q r₁ r₂ r' : Int) (hq : 3
     · omega
   simp (disch := omega) only [emod_negative, Int.min_eq_right, Int.max_eq_left] at ha hd hn ⊢
   rw [orderedChordOffset_eq_margin_sub_five k q _ _ (by omega) (by omega)]
-  have hlower (q₀ : Int) := sub_le_orderedChordOffset_of_six_le_gap k q₀
-    (q - r₂ - 4 + (k + 2)) (q - r' - 3 + (k + 2)) (by omega) (by omega) (by omega)
+  have hlower (q₀ : Int) :=
+    sub_le_orderedChordOffset_of_six_le_gap k q₀
+      (q - r₂ - 4 + (k + 2)) (q - r' - 3 + (k + 2))
+      (by omega) (by omega) (by omega)
   have := hlower q
   have := hlower (q - 1)
   omega
