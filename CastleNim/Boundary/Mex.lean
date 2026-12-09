@@ -24,8 +24,9 @@ theorem boundaryValueInt_mex (k c a b : Int) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c 
   have hck : 0 ≤ c ∧ c < k := by omega
   have hin₁ := (insideBoundaryCoord_iff k c q₁ r₁ hkpos hck hr₁).2 (by omega)
   have hin₂ := (insideBoundaryCoord_iff k c q₂ r₂ hkpos hck hr₂).2 (by omega)
-  obtain ⟨hno, hwit⟩ := isMex_boundaryBlockValue k c q₁ q₂ r₁ r₂ hk hc hcase hin₁ hin₂
-    (by omega) (by omega)
+  obtain ⟨hno, hwit⟩ :=
+    isMex_boundaryBlockValue k c q₁ q₂ r₁ r₂ hk hc hcase hin₁ hin₂
+      (by omega) (by omega)
   have hhits :=
     hitsValue_iff k q₁ q₂ r₁ r₂ 3 c hkpos hr₁ hr₂ hck
       (boundaryValueInt k c) (boundaryBlockValue k c)
@@ -44,8 +45,9 @@ theorem isMex_boundaryValue (k c : Nat) (hk : 2 ≤ k) (hc : c ≤ 1)
   have hordered (a b : Nat) (hab : a ≤ b) (hb : b < 3 * k + 1 + c) :
       IsMex (IsFiniteMove k (3 * k + 1 + c) (a, b)) (fun p' => boundaryValue k c p'.1 p'.2)
         (boundaryValue k c a b) := by
-    obtain ⟨hno, hwit⟩ := boundaryValueInt_mex k c a b (by omega) (by omega) (by omega) (by omega)
-      (by omega) (by omega)
+    obtain ⟨hno, hwit⟩ :=
+      boundaryValueInt_mex k c a b
+        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
     constructor
     · intro p' hp'
       exact nat_no_hit_of_int (boundaryValueInt k c) a b p'
@@ -53,8 +55,9 @@ theorem isMex_boundaryValue (k c : Nat) (hk : 2 ≤ k) (hc : c ≤ 1)
         (hno p'.1 p'.2 ((isMove_iff_intPositionIsMove k (a, b) p').1 hp'.2.1)
           (by have := Nat.max_lt.mpr hp'.2.2; omega))
     · intro m hm
-      obtain ⟨p', hmove, hvalue, hheight⟩ := nat_witness_of_int (boundaryValueInt k c) k a b
-        (3 * (k : Int) + c) hwit m hm
+      obtain ⟨p', hmove, hvalue, hheight⟩ :=
+        nat_witness_of_int (boundaryValueInt k c) k a b
+          (3 * (k : Int) + c) hwit m hm
       exact ⟨p', ⟨⟨by omega, hb⟩, hmove, Nat.max_lt.mp (by omega)⟩, hvalue⟩
   rcases p with ⟨a, b⟩
   obtain ⟨ha, hb⟩ := hp
