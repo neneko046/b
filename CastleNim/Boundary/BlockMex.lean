@@ -85,8 +85,9 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : Int)
         by unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockShift; omega, ?_⟩
       simp [boundaryBlockValue, boundaryStripValue, hrev.2, hrev.1,
         show c = 1 by omega, Int.max_def]
-    obtain ⟨r₂', hrlo, hrhi, he⟩ := (quotientOneValue_two_image k r₁ r₂ m hr₂.1 ⟨by omega, hr₁.2⟩).2
-      (by omega)
+    obtain ⟨r₂', hrlo, hrhi, he⟩ :=
+      (quotientOneValue_two_image k r₁ r₂ m hr₂.1 ⟨by omega, hr₁.2⟩).2
+        (by omega)
     refine ⟨1, 2, r₁, r₂',
       by unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockShift; omega, ?_⟩
     simpa [boundaryBlockValue, blockValue, orderedBlockValue] using he
