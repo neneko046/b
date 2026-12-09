@@ -19,7 +19,10 @@ local instance decidableBoundedForall (lo hi : Int) (P : Int → Prop)
     · intro hall j hlo hhi
       simpa only [show lo + ((j - lo).toNat : Int) = j by omega] using
         hall ⟨(j - lo).toNat, by omega⟩
-    · intro hall i; exact hall _ (by omega) (by have := i.isLt; omega))
+    · intro hall i
+      exact hall _ (by omega) (by
+        have := i.isLt
+        omega))
 
 local instance decidableBoundedExists (lo hi : Int) (P : Int → Prop)
     [DecidablePred P] :
@@ -50,7 +53,8 @@ private theorem small_layer_mex (k q t d : Int) (hk : k ≤ 4) (hq : 3 ≤ q)
     have ht := Int.emod_lt_of_pos t (show 0 < k + 2 by omega)
     exact hbounded _ (Int.emod_nonneg _ (by omega)) (by omega) d hd hdk
   by_cases h3 : q = 3
-  · subst q; exact hcheck 2 (Or.inl rfl)
+  · subst q
+    exact hcheck 2 (Or.inl rfl)
   · rw [layerOffset_eq_of_ne_two k (q - 1) hk (by omega)]
     exact hcheck 4 (Or.inr rfl)
 
@@ -64,7 +68,8 @@ private theorem layerOffset_eq_prev_of_le_four (k q r₁ r₂ r' : Int) (hk : k 
   · subst q
     have hexcl : ¬ (k = 4 ∧ min ((3 - r' - 3) % (k + 2)) ((3 - r₂ - 4) % (k + 2)) = 1 ∧
         max ((3 - r' - 3) % (k + 2)) ((3 - r₂ - 4) % (k + 2)) = 4) := by
-      rintro ⟨rfl, h⟩; omega
+      rintro ⟨rfl, h⟩
+      omega
     simp [layerOffset, onRepresentatives, hk, smallLayerOffset, hexcl]
   · rw [layerOffset_eq_of_ne_two k q hk (by omega), layerOffset_eq_of_ne_two k (q - 1) hk
       (by omega)]
