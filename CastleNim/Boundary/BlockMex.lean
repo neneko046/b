@@ -158,18 +158,24 @@ theorem isMex_boundaryBlockValue (k c q₁ q₂ r₁ r₂ : Int) (hk : 2 ≤ k) 
       HitsBlockValue k c q₁ q₂ r₁ r₂ m := by
   by_cases hstrip : q₁ = 2 ∧ q₂ = 3 ∧ r₂ < r₁
   · obtain ⟨rfl, rfl, hrlt⟩ := hstrip
-    have hr₂ : 0 ≤ r₂ ∧ r₂ ≤ c := by unfold InsideBoundaryCoord at hin₂; omega
+    have hr₂ : 0 ≤ r₂ ∧ r₂ ≤ c := by
+      unfold InsideBoundaryCoord at hin₂
+      omega
     have hr₁ : r₂ < r₁ ∧ r₁ < k := ⟨hrlt, hin₁.2.2.1⟩
     have he : boundaryBlockValue k c 2 3 r₁ r₂ = max (3 + c + r₂) (r₁ + 1) := by
       simp [boundaryBlockValue, boundaryStripValue, show ¬ r₁ ≤ r₂ by omega]
     rw [he, hitsBlockValue_iff_boundaryStripValueImage k c r₁ r₂ _ hk hc hr₂ hr₁]
     constructor
-    · unfold BoundaryStripValueImage; simp only [Int.max_def]; split <;> omega
+    · unfold BoundaryStripValueImage
+      simp only [Int.max_def]
+      split <;> omega
     · intro m hm0 hm
       exact (hitsBlockValue_iff_boundaryStripValueImage k c r₁ r₂ m hk hc hr₂ hr₁).2
         (Or.inl ⟨hm0, hm⟩)
   · rw [boundaryBlockValue_eq_blockValue_of_not_mem_strip k c q₁ q₂ r₁ r₂ ho hstrip]
-    have hn : ¬(2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁) := by unfold InsideBoundaryCoord at hin₁ hin₂; omega
+    have hn : ¬(2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁) := by
+      unfold InsideBoundaryCoord at hin₁ hin₂
+      omega
     obtain ⟨hno, hwit⟩ := Block.NonStrip.mexAtSourceHeight k q₁ q₂ r₁ r₂ (by omega) hin₁.1 ho hsort
       ⟨hin₁.2.1, hin₁.2.2.1⟩ ⟨hin₂.2.1, hin₂.2.2.1⟩ hn
     -- The boundary correction preserves every label at or below the source value.
