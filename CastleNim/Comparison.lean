@@ -49,8 +49,9 @@ private theorem boundaryValue_ne_infiniteGrundyFormula_iff (k c a b : Nat)
     (hab : a ≤ b) (hb : b < 3 * k + 1 + c) :
     boundaryValue k c a b ≠ infiniteGrundyFormula k a b ↔
       a / k = 2 ∧ b / k = 3 ∧ b % k < a % k ∧ a % k ≤ b % k + 3 := by
-  have h := boundaryValueInt_ne_infiniteGrundyFormulaInt_iff k c a b
-    (by omega) (by omega) (by omega) (by omega) (by omega)
+  have h :=
+    boundaryValueInt_ne_infiniteGrundyFormulaInt_iff k c a b
+      (by omega) (by omega) (by omega) (by omega) (by omega)
   have hnonneg := boundaryValueInt_nonneg k c a b (by omega) (by omega)
   have hn := Formula.infiniteGrundyFormulaInt_nonneg k a b (by omega)
   rw [infiniteGrundyFormula_eq_toNat]
