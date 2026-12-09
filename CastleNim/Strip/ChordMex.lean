@@ -73,7 +73,9 @@ theorem chordMexAt_of_noHit_of_witness (k q t d : Int) (hk : 5 ≤ k) (hd : 2 �
   have ht'1 : t' < k + 2 := Int.emod_lt_of_pos _ (by omega)
   change ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k t' d
   by_cases hdle : d ≤ t'
-  · have hv : IsValidChord k (t' - d) t' := by unfold IsValidChord; omega
+  · have hv : IsValidChord k (t' - d) t' := by
+      unfold IsValidChord
+      omega
     have hmex :=
       chordMexAt_of_ordered k q (t' - d) t' hv hno
         (fun m hm0 hmlt => hwit _ _ m hv hm0 hmlt)
@@ -81,7 +83,9 @@ theorem chordMexAt_of_noHit_of_witness (k q t d : Int) (hk : 5 ≤ k) (hd : 2 �
   · apply chordMexAt_of_swap
     apply (chordMexAt_emod_iff _ _ k (t' - d) (k + 2 - d)).mpr
     rw [emod_negative (k + 2) (t' - d) (by omega) (by omega)]
-    have hv : IsValidChord k t' (t' - d + (k + 2)) := by unfold IsValidChord; omega
+    have hv : IsValidChord k t' (t' - d + (k + 2)) := by
+      unfold IsValidChord
+      omega
     have hmex :=
       chordMexAt_of_ordered k q t' (t' - d + (k + 2)) hv hno
         (fun m hm0 hmlt => hwit _ _ m hv hm0 hmlt)
