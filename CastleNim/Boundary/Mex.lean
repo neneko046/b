@@ -26,10 +26,11 @@ theorem boundaryValueInt_mex (k c a b : Int) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c 
   have hin₂ := (insideBoundaryCoord_iff k c q₂ r₂ hkpos hck hr₂).2 (by omega)
   obtain ⟨hno, hwit⟩ := isMex_boundaryBlockValue k c q₁ q₂ r₁ r₂ hk hc hcase hin₁ hin₂
     (by omega) (by omega)
-  have hhits := hitsValue_iff k q₁ q₂ r₁ r₂ 3 c hkpos hr₁ hr₂ hck
-    (boundaryValueInt k c) (boundaryBlockValue k c)
-    (fun q₁' q₂' r₁' r₂' hr₁' hr₂' =>
-      boundaryValueInt_eq_boundaryBlockValue k c q₁' q₂' r₁' r₂' hkpos hr₁' hr₂') True
+  have hhits :=
+    hitsValue_iff k q₁ q₂ r₁ r₂ 3 c hkpos hr₁ hr₂ hck
+      (boundaryValueInt k c) (boundaryBlockValue k c)
+      (fun q₁' q₂' r₁' r₂' hr₁' hr₂' =>
+        boundaryValueInt_eq_boundaryBlockValue k c q₁' q₂' r₁' r₂' hkpos hr₁' hr₂') True
   simp only [true_implies, and_assoc] at hhits
   simp only [HitsBlockValue, isBoundaryBlockMove_iff, and_assoc] at hno hwit
   rw [← hdecomp₁, ← hdecomp₂, boundaryValueInt_eq_boundaryBlockValue k c q₁ q₂ r₁ r₂ hkpos hr₁ hr₂]
@@ -61,7 +62,8 @@ theorem isMex_boundaryValue (k c : Nat) (hk : 2 ≤ k) (hc : c ≤ 1)
   · exact hordered a b h hb
   · obtain ⟨hno, hwit⟩ := hordered b a (by omega) ha
     have hcomm (x y : Nat) : boundaryValue k c x y = boundaryValue k c y x := by
-      unfold boundaryValue; rw [boundaryValueInt_comm]
+      unfold boundaryValue
+      rw [boundaryValueInt_comm]
     constructor
     · intro p' hp' he
       exact hno (p'.2, p'.1) ((isFiniteMove_swap_iff k (3 * k + 1 + c) _ _).1 hp')
