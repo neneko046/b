@@ -1,0 +1,36 @@
+name = "CastleNim"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["CastleNim"]
+testDriver = "CastleNimTest"
+lintDriver = "Lint"
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "285667a9eefb81177d7fce8d1991dae7a2d3be88"
+
+[[require]]
+name = "CombinatorialGames"
+git = "https://github.com/vihdzp/combinatorial-games.git"
+rev = "8a1c9d2f043f6fd342156ba130540d1d277ade56"
+
+[[lean_lib]]
+name = "CastleNim"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "CastleNimTest"
+
+[[lean_exe]]
+name = "Lint"
+srcDir = "scripts"
+supportInterpreter = true

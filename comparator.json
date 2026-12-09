@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "CastleNim",
+  "theorem_names": [
+    "CastleNim.grundy_infiniteCastleGame",
+    "CastleNim.grundy_finiteCastleGame_eq_infiniteGrundyFormula",
+    "CastleNim.exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula",
+    "CastleNim.grundy_finiteCastleGame",
+    "CastleNim.grundy_finiteCastleGame_ne_grundy_infiniteCastleGame_iff"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
