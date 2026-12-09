@@ -60,12 +60,14 @@ theorem blockMove_value_cases (k r₁ r₂ q₁' q₂' r₁' r₂' : Int)
     (r₁' < r₁ ∧ blockValue k q₁' q₂' r₁' r₂' = blockValue k 2 3 r₂ r₁') := by
   obtain ⟨_, _, _, _, hm⟩ := hm
   rcases hm with ⟨hq₁', hr₁', hsh⟩ | ⟨hq₂', hr₂', hsh⟩
-  · subst q₁'; subst r₁'
+  · subst q₁'
+    subst r₁'
     have hq₂cases : q₂' = 2 ∨ q₂' = 3 ∨ q₂' = 4 := by
       unfold CastleNim.Block.IsBlockShift at hsh
       omega
     exact Or.inl ⟨hq₂cases, hsh, blockValue_quotientOne k q₂' r₁ r₂' (by omega)⟩
-  · subst q₂'; subst r₂'
+  · subst q₂'
+    subst r₂'
     unfold CastleNim.Block.IsBlockShift at hsh
     rcases hsh with ⟨hq₁', hrle⟩ | hq₁' | ⟨hq₁', hrlt'⟩
     · subst q₁'
