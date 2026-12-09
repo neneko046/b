@@ -30,7 +30,8 @@ theorem blockCoord_le_iff_lexLE (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < k)
   rcases Int.lt_trichotomy q₁ q₂ with h | h | h
   · have hh := blockCoord_lt_of_quotient_lt k q₁ q₂ r₁ r₂ hk h hr₁.2 hr₂.1
     omega
-  · subst q₂; omega
+  · subst q₂
+    omega
   · have hh := blockCoord_lt_of_quotient_lt k q₂ q₁ r₂ r₁ hk h hr₂.2 hr₁.1
     omega
 
