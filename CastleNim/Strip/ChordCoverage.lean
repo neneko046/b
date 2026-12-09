@@ -45,8 +45,9 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
     · refine ⟨k - 3 - m, b - 1, by unfold IsChordMove; omega, ?_⟩
       rw [orderedChordOffset_eq_left_label k (q - 1) (k - 3 - m) (b - 1) (by omega)
         (by omega) (by omega) (by omega) (by omega)]; omega
-    have hres := (ridge_residual_iff q a (k + 2 - b) m hq4 ha2 (by omega) (by omega)
-      (by omega)).1 (by omega)
+    have hres :=
+      (ridge_residual_iff q a (k + 2 - b) m hq4 ha2
+        (by omega) (by omega) (by omega)).1 (by omega)
     rcases hres with ⟨hleft, he⟩ | ⟨hleft, he⟩
     · refine ⟨2, b - 1, by unfold IsChordMove; omega, ?_⟩
       simpa only [orderedChordOffset_eq_bandOffset, show b - 1 - 2 = a + 3 by omega,
