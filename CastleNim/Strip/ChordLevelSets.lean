@@ -98,4 +98,34 @@ theorem ordinaryLevelLine_intersection_iff (k q a b v m : Int)
       · unfold IsChordMove; omega
       · unfold IsOrdinaryLevelLine; omega
 
+/-- Ordinary low labels of an exceptional source are reached on the same
+    three geometric level lines. The top residual range is handled by the ridge. -/
+theorem exceptionalLevelLine_intersection (k q a b m : Int)
+    (hq : 4 ≤ q) (ha : 2 ≤ a) (hn : 1 ≤ k + 2 - b ∧ k + 2 - b ≤ 4)
+    (hm : 0 < m)
+    (hs : (a = 2 ∧ 7 ≤ b - a ∧ m ≤ 5) ∨
+      (b - a = 6 ∧ (m ≤ 5 ∨ m < k - 5))) :
+    ∃ x y, IsChordMove k a b x y ∧ 1 ≤ x ∧
+      IsOrdinaryLevelLine k (q - 1) x y m := by
+  unfold IsOrdinaryLevelLine
+  by_cases hl : m < k - 3 - a
+  · refine ⟨a - 1, k - 3 - m, ?_, by omega, ?_⟩
+    · unfold IsChordMove; omega
+    · omega
+  rcases hs with ⟨ha2, hd, hm5⟩ | ⟨hd, hm'⟩
+  · refine ⟨1, k + 2 - m, ?_, by omega, ?_⟩
+    · unfold IsChordMove; omega
+    · omega
+  by_cases hnear : m = k + 3 - b
+  · refine ⟨1, b - 1, ?_, by omega, ?_⟩
+    · unfold IsChordMove; omega
+    · omega
+  by_cases hlow : m ≤ 5
+  · refine ⟨a - 1, k + 2 - m, ?_, by omega, ?_⟩
+    · unfold IsChordMove; omega
+    · omega
+  refine ⟨k - 3 - m, b - 1, ?_, by omega, ?_⟩
+  · unfold IsChordMove; omega
+  · omega
+
 end CastleNim.Strip.Chord

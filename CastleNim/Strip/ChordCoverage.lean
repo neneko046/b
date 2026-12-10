@@ -23,23 +23,29 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
       (ho : m ≤ 5 ∨ m ≤ k - 5) (h : IsOrdinaryLevelLine k (q - 1) x y m) :
       orderedChordOffset k (q - 1) x y = m :=
     (orderedChordOffset_eq_ordinary_iff k (q - 1) x y m (by omega) hx hd hn (by omega) ho).2 h
-  unfold IsOrdinaryLevelLine at hline
+  have hhit (x y : Int) (hmove : IsChordMove k a b x y) (hx : 1 ≤ x)
+      (hlevel : IsOrdinaryLevelLine k (q - 1) x y m)
+      (ho : m ≤ 5 ∨ m ≤ k - 5) : HitsChordOffset k q a b m := by
+    have hg := hmove
+    unfold IsChordMove at hg
+    exact ⟨x, y, hmove, hline x y hx (by omega) (by omega) ho hlevel⟩
   by_cases ho : v ≤ 5 ∨ v ≤ k - 5
   · obtain ⟨x, y, hmove, hx, hlevel⟩ :=
       (ordinaryLevelLine_intersection_iff k q a b v m hq ha (by omega) (by omega)
         (by omega) (by omega) (hordinary (by omega) ho)).2 hlt
-    have hgeom := hmove
-    unfold IsChordMove at hgeom
-    exact ⟨x, y, hmove, hline x y hx (by omega) (by omega) (by omega) hlevel⟩
+    exact hhit x y hmove hx hlevel (by omega)
   rcases hexceptional hq (by omega) (by omega) with h | h
-  · exact ⟨1, k + 2 - m, by unfold IsChordMove; omega, by apply hline <;> omega⟩
+  · obtain ⟨hq4, ha2, hd, hn, hv6⟩ := h
+    obtain ⟨x, y, hmove, hx, hlevel⟩ :=
+      exceptionalLevelLine_intersection k q a b m hq4 (by omega)
+        (by omega) (by omega) (Or.inl ⟨ha2, hd, by omega⟩)
+    exact hhit x y hmove hx hlevel (by omega)
   · obtain ⟨hq4, ha2, hd, hn, _, _, hvalue⟩ := h
-    by_cases hnear : m = k + 3 - b
-    · exact ⟨1, b - 1, by unfold IsChordMove; omega, by apply hline <;> omega⟩
-    by_cases hlow : m ≤ 5
-    · exact ⟨a - 1, k + 2 - m, by unfold IsChordMove; omega, by apply hline <;> omega⟩
-    by_cases hbase : m < k - 5
-    · exact ⟨k - 3 - m, b - 1, by unfold IsChordMove; omega, by apply hline <;> omega⟩
+    by_cases hlo : m ≤ 5 ∨ m < k - 5
+    · obtain ⟨x, y, hmove, hx, hlevel⟩ :=
+        exceptionalLevelLine_intersection k q a b m hq4 ha2
+          (by omega) (by omega) (Or.inr ⟨hd, hlo⟩)
+      exact hhit x y hmove hx hlevel (by omega)
     have hres :=
       (ridge_residual_iff q a (k + 2 - b) m hq4 ha2
         (by omega) (by omega) (by omega)).1 (by omega)
