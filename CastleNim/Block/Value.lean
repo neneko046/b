@@ -28,7 +28,7 @@ theorem quotientOneValue_two_image (k r₁ r₂ m : Int) (hr₂ : 0 ≤ r₂) (h
   constructor
   · rintro ⟨r₂', hrlo, hrhi, he⟩
     repeat' first | omega | split at he
-  · rcases hm with ⟨hlo, hhi⟩ | ⟨hlo, hhi, rfl⟩ | ⟨rfl, hhi, rfl⟩
+  · rintro (⟨hlo, hhi⟩ | ⟨hlo, hhi, rfl⟩ | ⟨rfl, hhi, rfl⟩)
     · exact ⟨m - 1, by omega, by omega, by omega⟩
     · exact ⟨1, by omega, by omega, by omega⟩
     · exact ⟨0, by omega, by omega, by omega⟩
@@ -50,8 +50,9 @@ theorem blockValue_ge_four_iff_adjacent (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < 
       4 ≤ blockValue k q₁ q₂ r₁ r₂ ↔ q₂ = q₁ + 1 ∧ r₂ < r₁ := by
     by_cases hd : q₂ = q₁ + 1 ∧ r₂ < r₁
     · have hval : blockValue k q₁ q₂ r₁ r₂ = 4 + stripOffset k q₁ r₁ r₂ := by
-        simp [blockValue, orderedBlockValue, adjacentStripValue, hle, hd,
-          show q₁ ≠ 1 by omega, show q₁ ≠ 0 by omega]
+        rw [blockValue, if_pos hle]
+        simp [orderedBlockValue, adjacentStripValue, hd, show q₁ ≠ 1 by omega,
+          show q₁ ≠ 0 by omega]
       rw [hval]
       have hn := Formula.stripOffset_nonneg k q₁ r₁ r₂ hk
       omega

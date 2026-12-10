@@ -47,8 +47,8 @@ theorem orderedChordOffset_eq_margin_sub_five (k q a b : Int) (ha : 1 ≤ a) (hn
 theorem orderedChordOffset_eq_margin_of_gap_le_five (k q a b : Int) (ha : 1 ≤ a) (hd : b - a ≤ 5)
     (hn : k + 2 - b ≤ 5) : orderedChordOffset k q a b = k + 2 - b := by
   simp (disch := omega) only [orderedChordOffset, layerBandOffset,
-    stripBaseOffset, Stationary.bandOffset, ite_eq_left, ite_eq_right, Int.max_eq_right,
-    ite_self] <;> omega
+    stripBaseOffset, Stationary.bandOffset, ite_eq_left, ite_eq_right,
+    Int.max_eq_right] <;> omega
 
 theorem orderedChordOffset_one_left (k q b : Int) (hn : k + 2 - b ≤ 5) (hq : 3 ≤ q) :
     orderedChordOffset k q 1 b = k + 2 - b := by
