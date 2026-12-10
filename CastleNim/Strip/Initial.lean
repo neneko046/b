@@ -20,7 +20,6 @@ theorem stripOffset_two (k r₁ r₂ : Int) (hk : 5 ≤ k)
   simp (disch := omega) only [ite_eq_left]
   repeat' first | omega | split
 
-
 def value (r₁ r₂ : Int) : Int :=
   if r₂ ≤ 4 then max (r₂ + 5) (r₁ + 1) else r₂
 

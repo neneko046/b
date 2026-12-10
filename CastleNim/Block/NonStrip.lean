@@ -200,5 +200,4 @@ theorem mexAtSourceHeight (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < k)
     exact fun m hm0 hm => low_quotient_witness k q₁ q₂ r₁ r₂ m ⟨hq₁, hlow⟩ hqle hr₁ hr₂ ho hm0 hm
   · exact mexAtSourceHeight_of_parity k q₁ q₂ r₁ r₂ hk (by omega) hqle ho (by omega) hr₁ hr₂
 
-
 end CastleNim.Block.NonStrip

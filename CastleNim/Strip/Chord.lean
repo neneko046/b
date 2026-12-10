@@ -15,7 +15,6 @@ def IsChordMove (k a b a' b' : Int) : Prop :=
 
 end CastleNim.Strip.Chord
 
-
 namespace CastleNim.Strip.Chord
 
 -- Band coordinates determine the width.
@@ -33,7 +32,6 @@ def HitsChordOffset (k q a b m : Int) : Prop :=
 def NoHit (k q : Int) : Prop :=
   ∀ a b a' b', IsValidChord k a b → IsChordMove k a b a' b' →
     orderedChordOffset k (q - 1) a' b' ≠ orderedChordOffset k q a b
-
 
 -- Uniform evaluation lemmas, independent of the transition number.
 theorem orderedChordOffset_zero_left (k q b : Int) (hq : 2 ≤ q) :

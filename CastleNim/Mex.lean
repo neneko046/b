@@ -48,7 +48,6 @@ theorem mexAtWitnessCap_swap (k a b : Nat)
     · simpa only [infiniteGrundyFormula_comm] using hv
     · simpa only [hcap, Nat.max_comm] using hh
 
-
 def IntPosition.MexWithHeightBound (k a b cap : Int) : Prop :=
   (∀ a' b', IntPosition.IsMove k a b a' b' →
     infiniteGrundyFormulaInt k a' b' ≠ infiniteGrundyFormulaInt k a b) ∧
@@ -95,7 +94,6 @@ theorem IntPosition.MexWithHeightBound.toWitnessCap (k a b : Nat) (cap : Int) (h
     (hc : cap ≤ witnessCap k (a, b)) (hm : IntPosition.MexWithHeightBound k a b cap) :
     MexAtWitnessCap k (a, b) :=
   IntPosition.MexWithHeightBound.toNat k a b cap (witnessCap k (a, b)) hk hc hm
-
 
 theorem finite_mex_of_height_bound (k N : Nat) (p : Nat × Nat) (cap : Nat)
     (hp : InsideBoard N p) (h : CastleNim.MexWithHeightBound k p cap)
