@@ -8,7 +8,7 @@ def blockValue (k q₁ q₂ r₁ r₂ : Int) : Int :=
 
 theorem blockValue_quotientOne (k q₂ r₁ r₂ : Int) (hq₂ : 1 ≤ q₂) :
     blockValue k 1 q₂ r₁ r₂ = quotientOneValue k q₂ r₁ r₂ := by
-  simp [blockValue, orderedBlockValue, show (1 : Int) ≤ q₂ by omega]
+  simp [blockValue, orderedBlockValue, hq₂]
 
 /-- The descending quotient-one row has an interval and two exceptional labels. -/
 theorem quotientOneValue_two_image (k r₁ r₂ m : Int) (hr₂ : 0 ≤ r₂) (hr₁ : r₂ ≤ r₁ ∧ r₁ < k) :
