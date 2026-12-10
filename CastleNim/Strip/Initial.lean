@@ -18,7 +18,7 @@ theorem stripOffset_two (k r₁ r₂ : Int) (hk : 5 ≤ k)
     show max (2 - r₂ - 3 + (k + 2)) (2 - r₁ - 4 + (k + 2)) = 2 - r₂ - 3 + (k + 2) by omega]
   unfold Chord.orderedChordOffset Chord.layerBandOffset stripBaseOffset
   simp (disch := omega) only [ite_eq_left]
-  repeat' first | omega | split
+  omega
 
 def value (r₁ r₂ : Int) : Int :=
   if r₂ ≤ 4 then max (r₂ + 5) (r₁ + 1) else r₂
@@ -65,13 +65,10 @@ theorem blockMove_value_cases (k r₁ r₂ q₁' q₂' r₁' r₂' : Int)
     exact Or.inl ⟨hq₂cases, hsh, blockValue_quotientOne k q₂' r₁ r₂' (by omega)⟩
   · subst q₂' r₂'
     unfold CastleNim.Block.IsBlockShift at hsh
-    rcases hsh with ⟨hq₁', hrle⟩ | hq₁' | ⟨hq₁', hrlt'⟩
-    · subst q₁'
-      exact Or.inr (Or.inl ⟨hrle, blockValue_quotientOne k 2 r₁' r₂ (by omega)⟩)
-    · subst q₁'
-      exact Or.inr (Or.inr (Or.inl rfl))
-    · subst q₁'
-      exact Or.inr (Or.inr (Or.inr ⟨hrlt', rfl⟩))
+    rcases hsh with ⟨rfl, hrle⟩ | rfl | ⟨rfl, hrlt'⟩
+    · exact Or.inr (Or.inl ⟨hrle, blockValue_quotientOne k 2 r₁' r₂ (by omega)⟩)
+    · exact Or.inr (Or.inr (Or.inl rfl))
+    · exact Or.inr (Or.inr (Or.inr ⟨hrlt', rfl⟩))
 
 theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : Int) (hk : 2 ≤ k)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k)

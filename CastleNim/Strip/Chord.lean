@@ -36,43 +36,33 @@ def NoHit (k q : Int) : Prop :=
 -- Uniform evaluation lemmas, independent of the transition number.
 theorem orderedChordOffset_zero_left (k q b : Int) (hq : 2 ≤ q) :
     orderedChordOffset k q 0 b = 0 := by
-  unfold orderedChordOffset layerBandOffset
-  try dsimp only
-  unfold CastleNim.Strip.Stationary.bandOffset
+  unfold orderedChordOffset layerBandOffset Stationary.bandOffset
   simp (disch := omega) only [ite_eq_right, ite_true]
 
 theorem orderedChordOffset_eq_margin_sub_five (k q a b : Int) (ha : 1 ≤ a) (hn : 5 < k + 2 - b) :
     orderedChordOffset k q a b = k + 2 - b - 5 := by
-  unfold orderedChordOffset layerBandOffset
-  try dsimp only
-  unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
-  simp (disch := omega) only [ite_eq_left, ite_eq_right]
-  repeat' first | omega | split
+  simp (disch := omega) only [orderedChordOffset, layerBandOffset,
+    stripBaseOffset, Stationary.bandOffset, ite_eq_left, ite_eq_right, ite_self]
 
 theorem orderedChordOffset_eq_margin_of_gap_le_five (k q a b : Int) (ha : 1 ≤ a) (hd : b - a ≤ 5)
     (hn : k + 2 - b ≤ 5) : orderedChordOffset k q a b = k + 2 - b := by
-  unfold orderedChordOffset layerBandOffset
-  try dsimp only
-  unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
-  simp (disch := omega) only [ite_eq_left, ite_eq_right]
-  repeat' first | omega | split
+  simp (disch := omega) only [orderedChordOffset, layerBandOffset,
+    stripBaseOffset, Stationary.bandOffset, ite_eq_left, ite_eq_right,
+    Int.max_eq_right] <;> omega
 
 theorem orderedChordOffset_one_left (k q b : Int) (hn : k + 2 - b ≤ 5) (hq : 3 ≤ q) :
     orderedChordOffset k q 1 b = k + 2 - b := by
-  unfold orderedChordOffset layerBandOffset
-  try dsimp only
-  unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
-  simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, true_or]
-  repeat' first | omega | split
+  simp (disch := omega) only [orderedChordOffset, layerBandOffset,
+    Stationary.bandOffset, ite_eq_right, ite_true, true_or]
 
 /-- Away from the short-margin ridge, a long chord reads its ordinary left label. -/
 theorem orderedChordOffset_eq_left_label (k q a b : Int) (ha : 2 ≤ a)
     (hd : 6 ≤ b - a) (hn : k + 2 - b ≤ 5)
     (hr : 7 ≤ b - a ∨ k + 2 - b = 5) (hf : 3 ≤ a ∨ 6 ≤ k - 3 - a) :
     orderedChordOffset k q a b = k - 3 - a := by
-  unfold orderedChordOffset layerBandOffset stripBaseOffset Stationary.bandOffset
-  simp (disch := omega) only [ite_eq_left, ite_eq_right]
-  repeat' first | omega | split
+  simp (disch := omega) only [orderedChordOffset, layerBandOffset,
+    stripBaseOffset, Stationary.bandOffset, ite_eq_left, ite_eq_right, Int.max_eq_left,
+    ite_self] <;> omega
 
 open CastleNim
 open CastleNim.Strip.Stationary
@@ -88,19 +78,18 @@ theorem chordOffset_eq_orderedChordOffset (k q x y : Int)
     chordOffset k q x y = orderedChordOffset k q x y := by
   unfold chordOffset onRepresentatives
   rw [Int.emod_eq_of_lt hx (by omega), Int.emod_eq_of_lt (by omega : 0 ≤ y) hy,
-    show min x y = x by omega, show max x y = y by omega]
+    Int.min_eq_left hxy, Int.max_eq_right hxy]
 
 -- A changing label is necessarily on a long chord with small right margin.
 theorem bounds_of_orderedChordOffset_ne (k q a b : Int) (hq : 3 ≤ q)
     (hc : orderedChordOffset k q a b ≠ orderedChordOffset k (q - 1) a b) :
     q - 2 ≤ a ∧ 6 ≤ b - a ∧ k + 2 - b ≤ 5 := by
   have ha : q - 2 ≤ a := by
-    by_cases h : q - 2 ≤ a
-    · exact h
-    · exfalso
-      apply hc
-      unfold orderedChordOffset layerBandOffset
-      simp (disch := omega) only [ite_eq_right]
+    apply Decidable.byContradiction
+    intro h
+    apply hc
+    unfold orderedChordOffset layerBandOffset
+    simp (disch := omega) only [ite_eq_right]
   by_cases h : 6 ≤ b - a ∧ k + 2 - b ≤ 5
   · exact ⟨ha, h⟩
   · exfalso
@@ -114,10 +103,7 @@ theorem bounds_of_orderedChordOffset_ne (k q a b : Int) (hq : 3 ≤ q)
 theorem sub_le_orderedChordOffset_of_six_le_gap (k q a b : Int)
     (ha : 2 ≤ a) (hd : 6 ≤ b - a) (hn : k + 2 - b ≤ 5) :
     k - 3 - a ≤ orderedChordOffset k q a b := by
-  unfold orderedChordOffset layerBandOffset
-  try dsimp only
-  unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
-    CastleNim.transientRidgeOffset
+  unfold orderedChordOffset layerBandOffset stripBaseOffset Stationary.bandOffset transientRidgeOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 

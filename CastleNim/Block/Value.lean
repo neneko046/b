@@ -6,9 +6,18 @@ namespace CastleNim.Block
 def blockValue (k q₁ q₂ r₁ r₂ : Int) : Int :=
   if q₁ ≤ q₂ then orderedBlockValue k q₁ q₂ r₁ r₂ else orderedBlockValue k q₂ q₁ r₂ r₁
 
+theorem blockValue_comm (k q₁ q₂ r₁ r₂ : Int) :
+    blockValue k q₁ q₂ r₁ r₂ = blockValue k q₂ q₁ r₂ r₁ := by
+  rcases Int.lt_trichotomy q₁ q₂ with h | rfl | h
+  · simp [blockValue, show q₁ ≤ q₂ by omega, show ¬ q₂ ≤ q₁ by omega]
+  · by_cases h : q₁ = 1 <;>
+      simp [blockValue, orderedBlockValue, quotientOneValue, h, Int.max_comm,
+        show q₁ ≠ q₁ + 1 by omega]
+  · simp [blockValue, show q₂ ≤ q₁ by omega, show ¬ q₁ ≤ q₂ by omega]
+
 theorem blockValue_quotientOne (k q₂ r₁ r₂ : Int) (hq₂ : 1 ≤ q₂) :
     blockValue k 1 q₂ r₁ r₂ = quotientOneValue k q₂ r₁ r₂ := by
-  simp [blockValue, orderedBlockValue, show (1 : Int) ≤ q₂ by omega]
+  simp [blockValue, orderedBlockValue, hq₂]
 
 /-- The descending quotient-one row has an interval and two exceptional labels. -/
 theorem quotientOneValue_two_image (k r₁ r₂ m : Int) (hr₂ : 0 ≤ r₂) (hr₁ : r₂ ≤ r₁ ∧ r₁ < k) :
@@ -19,9 +28,10 @@ theorem quotientOneValue_two_image (k r₁ r₂ m : Int) (hr₂ : 0 ≤ r₂) (h
   constructor
   · rintro ⟨r₂', hrlo, hrhi, he⟩
     repeat' first | omega | split at he
-  · intro hm
-    let r₂' := if m = k + 3 then 0 else if m = k + 2 then 1 else m - 1
-    refine ⟨r₂', ?_, ?_, ?_⟩ <;> dsimp [r₂'] <;> (repeat' first | omega | split)
+  · rintro (⟨hlo, hhi⟩ | ⟨hlo, hhi, rfl⟩ | ⟨rfl, hhi, rfl⟩)
+    · exact ⟨m - 1, by omega, by omega, by omega⟩
+    · exact ⟨1, by omega, by omega, by omega⟩
+    · exact ⟨0, by omega, by omega, by omega⟩
 
 theorem blockValue_quotientZero (k q₂ r₁ r₂ : Int) (hq₂ : 0 ≤ q₂) :
     blockValue k 0 q₂ r₁ r₂ = if q₂ = 1 ∧ r₂ < r₁ then r₂ + 2 else q₂ % 2 := by
@@ -30,6 +40,30 @@ theorem blockValue_quotientZero (k q₂ r₁ r₂ : Int) (hq₂ : 0 ≤ q₂) :
 theorem blockValue_eq_quotientParity (k q₁ q₂ r₁ r₂ : Int) (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂)
     (hd : ¬ (q₂ = q₁ + 1 ∧ r₂ < r₁)) : blockValue k q₁ q₂ r₁ r₂ = quotientParity q₁ q₂ := by
   simp [blockValue, orderedBlockValue, hqle, show q₁ ≠ 1 by omega, hd]
+
+/-- Away from the bottom quotients, precisely the adjacent strips have labels at least four. -/
+theorem blockValue_ge_four_iff_adjacent (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < k)
+    (hq₁ : 2 ≤ q₁) (hq₂ : 2 ≤ q₂) :
+    4 ≤ blockValue k q₁ q₂ r₁ r₂ ↔
+      (q₂ = q₁ + 1 ∧ r₂ < r₁) ∨ (q₁ = q₂ + 1 ∧ r₁ < r₂) := by
+  have hordered (q₁ q₂ r₁ r₂ : Int) (hq₁ : 2 ≤ q₁) (hle : q₁ ≤ q₂) :
+      4 ≤ blockValue k q₁ q₂ r₁ r₂ ↔ q₂ = q₁ + 1 ∧ r₂ < r₁ := by
+    by_cases hd : q₂ = q₁ + 1 ∧ r₂ < r₁
+    · have hval : blockValue k q₁ q₂ r₁ r₂ = 4 + stripOffset k q₁ r₁ r₂ := by
+        rw [blockValue, ite_eq_left hle]
+        simp [orderedBlockValue, adjacentStripValue, hd, show q₁ ≠ 1 by omega,
+          show q₁ ≠ 0 by omega]
+      rw [hval]
+      have hn := Formula.stripOffset_nonneg k q₁ r₁ r₂ hk
+      omega
+    · rw [blockValue_eq_quotientParity k q₁ q₂ r₁ r₂ hq₁ hle hd]
+      have hb := Formula.quotientParity_bounded q₁ q₂
+      omega
+  by_cases hle : q₁ ≤ q₂
+  · rw [hordered q₁ q₂ r₁ r₂ hq₁ hle]
+    omega
+  · rw [blockValue_comm k q₁ q₂ r₁ r₂, hordered q₂ q₁ r₂ r₁ hq₂ (by omega)]
+    omega
 
 theorem infiniteGrundyFormulaInt_eq_blockValue (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < k)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) :
@@ -44,13 +78,8 @@ theorem infiniteGrundyFormulaInt_eq_blockValue (k q₁ q₂ r₁ r₂ : Int) (hk
   · have hba : q₂ * k + r₂ ≤ q₁ * k + r₁ := by omega
     have hq := Int.ediv_le_ediv hk hba
     rw [hq₂, hq₁] at hq
+    rw [blockValue_comm k q₁ q₂ r₁ r₂]
     simp only [infiniteGrundyFormulaInt, Int.min_eq_right hba, Int.max_eq_left hba,
-      hq₁, hq₂, hrem₁, hrem₂, blockValue]
-    split
-    · have he : q₁ = q₂ := by omega
-      subst q₂
-      by_cases hq₁one : q₁ = 1 <;>
-        simp [orderedBlockValue, quotientOneValue, hq₁one, Int.max_comm, show q₁ ≠ q₁ + 1 by omega]
-    · rfl
+      hq₁, hq₂, hrem₁, hrem₂, blockValue, ite_eq_left hq]
 
 end CastleNim.Block

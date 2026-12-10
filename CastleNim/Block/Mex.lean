@@ -33,8 +33,7 @@ theorem initialStrip_low_witness (k r₁ r₂ capr m : Int) (hr₂ : 0 ≤ r₂)
     refine ⟨1, 3, r₁, m - 2, ?_, ?_, ?_, ?value2, by omega⟩
     case value2 =>
       rw [blockValue_quotientOne k 3 r₁ (m - 2) (by omega)]
-      simp [quotientOneValue]
-      repeat' first | omega | split
+      simp [quotientOneValue] <;> omega
   all_goals first
     | (unfold IsBlockMove IsBlockShift; omega)
     | (unfold LexLE; omega)

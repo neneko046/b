@@ -181,8 +181,7 @@ theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < k)
     unfold CastleNim.Block.IsBlockShift at hm
     by_cases hqle' : q₁' ≤ q₂'
     · exact parity_successor_ne k q₁ q₂ q₁' q₂' r₁' r₂' hk hq₁ hqle' (by omega) hr₁' hr₂' (by omega)
-    · rw [show blockValue k q₁' q₂' r₁' r₂' = blockValue k q₂' q₁' r₂' r₁' by
-        simp [blockValue, hqle', show q₂' ≤ q₁' by omega]]
+    · rw [blockValue_comm k q₁' q₂' r₁' r₂']
       exact parity_successor_ne k q₁ q₂ q₂' q₁' r₂' r₁' hk hq₁
         (by omega) (by omega) hr₂' hr₁' (by omega)
   · intro m hm0 hm

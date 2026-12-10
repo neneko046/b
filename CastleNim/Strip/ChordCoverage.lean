@@ -10,13 +10,11 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
   let v := orderedChordOffset k q a b
   have hval : bandOffset q a (b - a) (k + 2 - b) = v :=
     (orderedChordOffset_eq_bandOffset k q a b).symm
-  obtain ⟨hzero, hordinary, hexceptional⟩ :=
+  obtain ⟨⟨_, hzero⟩, hordinary, hexceptional⟩ :=
     bandOffset_level_cases k q a b v
       (by omega) (by omega) (by omega) (by omega) hval
   change m < v at hlt
-  have ha : 1 ≤ a := by
-    have := hzero.2
-    omega
+  have ha : 1 ≤ a := by omega
   by_cases hz : m = 0
   · refine ⟨0, b - 1, by unfold IsChordMove; omega, ?_⟩
     rw [orderedChordOffset_zero_left k (q - 1) (b - 1) (by omega)]
@@ -27,7 +25,7 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
       (by omega)]
     omega
   by_cases ho : v ≤ 5 ∨ v ≤ k - 5
-  · rcases hordinary (by omega) ho with h | h | h
+  · rcases hordinary (by omega) ho with h | h | ⟨ha_eq, hb_lower, hb_bound, hleft, _⟩
     · refine ⟨b - 1, k - 3 - m, by unfold IsChordMove; omega, ?_⟩
       rw [orderedChordOffset_eq_margin_sub_five k (q - 1) (b - 1) (k - 3 - m) (by omega)
         (by omega)]
@@ -36,7 +34,7 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
       rw [orderedChordOffset_eq_margin_of_gap_le_five k (q - 1) (b - 1) (k + 2 - m) (by omega)
         (by omega) (by omega)]
       omega
-    · have := h.2.2.2.1 hq
+    · have ha₂ := hleft hq
       omega
   rcases hexceptional hq (by omega) (by omega) with h | h
   · refine ⟨1, k + 2 - m, by unfold IsChordMove; omega, ?_⟩
