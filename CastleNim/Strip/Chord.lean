@@ -3,8 +3,7 @@ import CastleNim.DivMod
 
 namespace CastleNim.Strip.Chord
 
-def IsValidChord (k a b : Int) : Prop :=
-  0 ≤ a ∧ a + 2 ≤ b ∧ b < k + 2 ∧ b - a ≤ k
+def IsValidChord (k a b : Int) : Prop := 0 ≤ a ∧ a + 2 ≤ b ∧ b < k + 2 ∧ b - a ≤ k
 
 /-- Both chords use ordered endpoints; a wrap or reordering may change endpoint correspondence. -/
 def IsChordMove (k a b a' b' : Int) : Prop :=
@@ -14,6 +13,7 @@ def IsChordMove (k a b a' b' : Int) : Prop :=
   (a' = b - 1 ∧ b + 1 ≤ b' ∧ b' < k + 2)
 
 end CastleNim.Strip.Chord
+
 
 namespace CastleNim.Strip.Chord
 
@@ -25,43 +25,38 @@ theorem orderedChordOffset_eq_bandOffset (k q a b : Int) :
   unfold orderedChordOffset bandOffset
   rw [show a + (b - a) + (k + 2 - b) - 2 = k by omega]
 
-def HitsChordOffset (k q a b m : Int) : Prop :=
-  ∃ a' b', IsChordMove k a b a' b' ∧
-    orderedChordOffset k (q - 1) a' b' = m
+def HitsChordOffset (k q a b m : Int) : Prop := ∃ a' b', IsChordMove k a b a' b' ∧
+  orderedChordOffset k (q - 1) a' b' = m
 
-def NoHit (k q : Int) : Prop :=
-  ∀ a b a' b', IsValidChord k a b → IsChordMove k a b a' b' →
-    orderedChordOffset k (q - 1) a' b' ≠ orderedChordOffset k q a b
+def NoHit (k q : Int) : Prop := ∀ a b a' b', IsValidChord k a b → IsChordMove k a b a' b' →
+  orderedChordOffset k (q - 1) a' b' ≠ orderedChordOffset k q a b
+
 
 -- Uniform evaluation lemmas, independent of the transition number.
-theorem orderedChordOffset_zero_left (k q b : Int) (hq : 2 ≤ q) :
-    orderedChordOffset k q 0 b = 0 := by
-  unfold orderedChordOffset layerBandOffset
-  try dsimp only
-  unfold CastleNim.Strip.Stationary.bandOffset
+theorem orderedChordOffset_zero_left (k q b : Int) (hq : 2 ≤ q) : orderedChordOffset k q 0 b = 0 :=
+    by
+  unfold orderedChordOffset layerBandOffset; (try dsimp only); unfold
+    CastleNim.Strip.Stationary.bandOffset
   simp (disch := omega) only [ite_eq_right, ite_true]
 
 theorem orderedChordOffset_eq_margin_sub_five (k q a b : Int) (ha : 1 ≤ a) (hn : 5 < k + 2 - b) :
     orderedChordOffset k q a b = k + 2 - b - 5 := by
-  unfold orderedChordOffset layerBandOffset
-  try dsimp only
-  unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
+  unfold orderedChordOffset layerBandOffset; (try dsimp only); unfold CastleNim.stripBaseOffset
+    CastleNim.Strip.Stationary.bandOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
 theorem orderedChordOffset_eq_margin_of_gap_le_five (k q a b : Int) (ha : 1 ≤ a) (hd : b - a ≤ 5)
     (hn : k + 2 - b ≤ 5) : orderedChordOffset k q a b = k + 2 - b := by
-  unfold orderedChordOffset layerBandOffset
-  try dsimp only
-  unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
+  unfold orderedChordOffset layerBandOffset; (try dsimp only); unfold CastleNim.stripBaseOffset
+    CastleNim.Strip.Stationary.bandOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
 theorem orderedChordOffset_one_left (k q b : Int) (hn : k + 2 - b ≤ 5) (hq : 3 ≤ q) :
     orderedChordOffset k q 1 b = k + 2 - b := by
-  unfold orderedChordOffset layerBandOffset
-  try dsimp only
-  unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
+  unfold orderedChordOffset layerBandOffset; (try dsimp only); unfold CastleNim.stripBaseOffset
+    CastleNim.Strip.Stationary.bandOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, true_or]
   repeat' first | omega | split
 
@@ -77,8 +72,7 @@ theorem orderedChordOffset_eq_left_label (k q a b : Int) (ha : 2 ≤ a)
 open CastleNim
 open CastleNim.Strip.Stationary
 
-def chordOffset (k q x y : Int) : Int :=
-  onRepresentatives k (orderedChordOffset k q) x y
+def chordOffset (k q x y : Int) : Int := onRepresentatives k (orderedChordOffset k q) x y
 
 theorem chordOffset_comm (k q x y : Int) : chordOffset k q x y = chordOffset k q y x := by
   exact onRepresentatives_comm k _ x y
@@ -143,10 +137,8 @@ theorem chordOffset_eq_or_lt_of_same_layer_move (k q r₁ r₂ r' : Int) (hq : 3
     · omega
   simp (disch := omega) only [emod_negative, Int.min_eq_right, Int.max_eq_left] at ha hd hn ⊢
   rw [orderedChordOffset_eq_margin_sub_five k q _ _ (by omega) (by omega)]
-  have hlower (q₀ : Int) :=
-    sub_le_orderedChordOffset_of_six_le_gap k q₀
-      (q - r₂ - 4 + (k + 2)) (q - r' - 3 + (k + 2))
-      (by omega) (by omega) (by omega)
+  have hlower (q₀ : Int) := sub_le_orderedChordOffset_of_six_le_gap k q₀
+    (q - r₂ - 4 + (k + 2)) (q - r' - 3 + (k + 2)) (by omega) (by omega) (by omega)
   have := hlower q
   have := hlower (q - 1)
   omega

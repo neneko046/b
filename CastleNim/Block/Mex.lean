@@ -13,8 +13,7 @@ def MexWithHeightBound (k q₁ q₂ r₁ r₂ capq capr : Int) : Prop :=
 
 /-- Mex with witnesses capped at the second coordinate, i.e. the source height
     for an ordered source. -/
-def MexAtSourceHeight (k q₁ q₂ r₁ r₂ : Int) : Prop :=
-  Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂
+def MexAtSourceHeight (k q₁ q₂ r₁ r₂ : Int) : Prop := Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂
 
 /-- Low labels of the initial strip have witnesses unchanged by the boundary correction. -/
 theorem initialStrip_low_witness (k r₁ r₂ capr m : Int) (hr₂ : 0 ≤ r₂)
@@ -35,9 +34,7 @@ theorem initialStrip_low_witness (k r₁ r₂ capr m : Int) (hr₂ : 0 ≤ r₂)
       rw [blockValue_quotientOne k 3 r₁ (m - 2) (by omega)]
       simp [quotientOneValue]
       repeat' first | omega | split
-  all_goals first
-    | (unfold IsBlockMove IsBlockShift; omega)
-    | (unfold LexLE; omega)
+  all_goals first | (unfold IsBlockMove IsBlockShift; omega) | (unfold LexLE; omega)
 
 /-- Ordinary blocks and later strips share the same capped parity witnesses. -/
 theorem parity_witness (k q₁ q₂ r₁ r₂ m : Int) (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂)
@@ -50,34 +47,26 @@ theorem parity_witness (k q₁ q₂ r₁ r₂ m : Int) (hq₁ : 2 ≤ q₁) (hql
   by_cases hbit : m / 2 = q₁ % 2
   · by_cases hm1 : m % 2 = 1
     · have hstrip : q₂ = q₁ + 1 ∧ r₂ < r₁ := by omega
-      refine ⟨q₂, q₁, r₂, r₂,
-        by unfold IsBlockMove IsBlockShift; omega,
-        by unfold LexLE; omega,
-        by unfold LexLE; omega, ?_⟩
+      refine ⟨q₂, q₁, r₂, r₂, by unfold IsBlockMove IsBlockShift; omega,
+        by unfold LexLE; omega, by unfold LexLE; omega, ?_⟩
       rw [blockValue, ite_eq_right (by omega : ¬ q₂ ≤ q₁)]
       simp [orderedBlockValue, show q₁ ≠ 1 by omega, quotientParity]
       omega
-    · refine ⟨q₁, q₂ - 1, 0, r₂,
-        by unfold IsBlockMove IsBlockShift; omega,
-        by unfold LexLE; omega,
-        by unfold LexLE; omega, ?_⟩
+    · refine ⟨q₁, q₂ - 1, 0, r₂, by unfold IsBlockMove IsBlockShift; omega,
+        by unfold LexLE; omega, by unfold LexLE; omega, ?_⟩
       rw [blockValue_eq_quotientParity k q₁ (q₂ - 1) 0 r₂ hq₁ (by omega) (by omega)]
-      unfold quotientParity
-      omega
+      unfold quotientParity; omega
   · let δ : Int := if m % 2 = (q₁ + q₂) % 2 then 1 else 0
     let r₂' := if δ = 1 then k - 1 else if q₁ = q₂ then r₁ else 0
     have hr₂' : 0 ≤ δ ∧ δ ≤ 1 ∧ 0 ≤ r₂' ∧ r₂' < k ∧
         (δ = 1 → r₂ ≤ r₂') ∧ (δ = 0 → r₂' ≤ r₂) ∧ ¬ (q₂ - δ = q₁ ∧ r₂' < r₁) := by
       dsimp [δ, r₂']
       repeat' first | omega | split
-    refine ⟨q₁ - 1, q₂ - δ, r₁, r₂',
-      by unfold IsBlockMove IsBlockShift; omega,
-      by unfold LexLE; omega,
-      by unfold LexLE; omega, ?_⟩
+    refine ⟨q₁ - 1, q₂ - δ, r₁, r₂', by unfold IsBlockMove IsBlockShift; omega,
+      by unfold LexLE; omega, by unfold LexLE; omega, ?_⟩
     rw [blockValue_eq_quotientParity k (q₁ - 1) (q₂ - δ) r₁ r₂' (by omega) (by omega) (by omega)]
     unfold quotientParity
-    dsimp [δ]
-    split <;> omega
+    dsimp [δ]; split <;> omega
 
 /-- Transport successor labels. `bounded` is `False` for unrestricted hits
     and `True` for capped hits. -/
@@ -120,11 +109,9 @@ theorem mexWithHeightBound_toInt (k q₁ q₂ r₁ r₂ capq capr : Int) (hk : 0
     IntPosition.MexWithHeightBound k (q₁ * k + r₁) (q₂ * k + r₂) (capq * k + capr) := by
   unfold IntPosition.MexWithHeightBound
   rw [infiniteGrundyFormulaInt_eq_blockValue k q₁ q₂ r₁ r₂ hk hr₁ hr₂]
-  have hhits :=
-    hitsValue_iff k q₁ q₂ r₁ r₂ capq capr hk hr₁ hr₂ hcapr
-      (infiniteGrundyFormulaInt k) (blockValue k)
-      (fun q₁' q₂' r₁' r₂' hr₁' hr₂' =>
-        infiniteGrundyFormulaInt_eq_blockValue k q₁' q₂' r₁' r₂' hk hr₁' hr₂')
+  have hhits := hitsValue_iff k q₁ q₂ r₁ r₂ capq capr hk hr₁ hr₂ hcapr (infiniteGrundyFormulaInt k)
+    (blockValue k) (fun q₁' q₂' r₁' r₂' hr₁' hr₂' =>
+      infiniteGrundyFormulaInt_eq_blockValue k q₁' q₂' r₁' r₂' hk hr₁' hr₂')
   have hcovered := hhits True
   simp only [true_implies, and_assoc] at hcovered
   constructor

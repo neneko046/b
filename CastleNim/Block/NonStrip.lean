@@ -13,12 +13,12 @@ private theorem low_no_hit (k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : Int)
   unfold CastleNim.Block.IsBlockShift at hm
   rcases hm with ⟨hq₁step, hr₁keep, hshift⟩ | ⟨hq₂step, hr₂keep, hshift⟩
   · have hq₁one : q₁ = 1 := by omega
-    subst q₁ q₁' r₁'
+    subst q₁; subst q₁'; subst r₁'
     change blockValue k 0 q₂' r₁ r₂' ≠ blockValue k 1 q₂ r₁ r₂
     rw [blockValue_quotientZero k q₂' r₁ r₂' hq₂', blockValue_quotientOne k q₂ r₁ r₂ hq₂]
     unfold quotientOneValue
     repeat' first | omega | split
-  · subst q₂' r₂'
+  · subst q₂'; subst r₂'
     have hq₁cases : q₁ = 0 ∨ q₁ = 1 := by omega
     have hq₁cases' : q₁' = 0 ∨ q₁' = 1 ∨ q₁' = 2 := by omega
     have hn := Formula.stripOffset_nonneg k 2 r₁' r₂ hk
@@ -38,14 +38,10 @@ private theorem bottom_witness (k q₁ r₁ r₂ m : Int) (hq₁ : q₁ = 0 ∨ 
       LexLE q₁' r₁' 1 r₂ ∧ LexLE q₂' r₂' 1 r₂ ∧ blockValue k q₁' q₂' r₁' r₂' = m := by
   by_cases hz : m = 0
   · refine ⟨0, 0, r₁, r₂, ?_, ?_, ?_, ?_⟩
-    · unfold IsBlockMove CastleNim.Block.IsBlockShift
-      omega
-    · unfold LexLE
-      omega
-    · unfold LexLE
-      omega
-    · rw [blockValue_quotientZero k 0 r₁ r₂ (by omega)]
-      simp [hz]
+    · unfold IsBlockMove CastleNim.Block.IsBlockShift; omega
+    · unfold LexLE; omega
+    · unfold LexLE; omega
+    · rw [blockValue_quotientZero k 0 r₁ r₂ (by omega)]; simp [hz]
   have hbound : m < r₂ + 2 ∧ (q₁ = 0 → r₂ < r₁) := by
     rcases hq₁ with rfl | rfl
     · rw [blockValue_quotientZero k 1 r₁ r₂ (by omega)] at hm
@@ -54,20 +50,14 @@ private theorem bottom_witness (k q₁ r₁ r₂ m : Int) (hq₁ : q₁ = 0 ∨ 
       simp [quotientOneValue, Int.max_eq_right (ho rfl)] at hm
       omega
   let r₁' := if m = 1 then r₂ else m - 2
-  have hr₁' : 0 ≤ r₁' ∧ r₁' ≤ r₂ ∧ (q₁ = 0 → r₁' < r₁) := by
-    dsimp [r₁']
-    split <;> omega
+  have hr₁' : 0 ≤ r₁' ∧ r₁' ≤ r₂ ∧ (q₁ = 0 → r₁' < r₁) := by dsimp [r₁']; split <;> omega
   refine ⟨1, 0, r₁', r₂, ?_, ?_, ?_, ?_⟩
-  · unfold IsBlockMove CastleNim.Block.IsBlockShift
-    omega
-  · unfold LexLE
-    omega
-  · unfold LexLE
-    omega
+  · unfold IsBlockMove CastleNim.Block.IsBlockShift; omega
+  · unfold LexLE; omega
+  · unfold LexLE; omega
   · change blockValue k 0 1 r₂ r₁' = m
     rw [blockValue_quotientZero k 1 r₂ r₁' (by omega)]
-    dsimp [r₁']
-    repeat' first | omega | split
+    dsimp [r₁']; repeat' first | omega | split
 
 /-- The two low quotients use one parity rule for labels zero and one. -/
 private theorem low_quotient_witness (k q₁ q₂ r₁ r₂ m : Int) (hq₁ : 0 ≤ q₁ ∧ q₁ ≤ 1)
@@ -80,8 +70,7 @@ private theorem low_quotient_witness (k q₁ q₂ r₁ r₂ m : Int) (hq₁ : 0 
   · subst q₂
     exact bottom_witness k q₁ r₁ r₂ m (by omega) hr₁ hr₂ (by omega) hm0 hm
   have hzero : q₁ = 0 → m = 0 ∧ 3 ≤ q₂ ∧ q₂ % 2 = 1 := by
-    intro h
-    subst q₁
+    intro h; subst q₁
     rw [blockValue_quotientZero k q₂ r₁ r₂ hqle, ite_eq_right (by omega)] at hm
     omega
   have hq₂ge : 2 ≤ q₂ := by omega
@@ -90,16 +79,14 @@ private theorem low_quotient_witness (k q₁ q₂ r₁ r₂ m : Int) (hq₁ : 0 
     let r₂' := if q₁ = 1 ∧ δ = 1 then k - 1 else r₂
     have hr₂' : 0 ≤ r₂' ∧ r₂' < k ∧ (δ = 0 → r₂' ≤ r₂) ∧ (δ = 1 → r₂ ≤ r₂') ∧
         (q₁ = 0 → δ = 1 ∧ r₂' = r₂) ∧ (q₂ - δ = 1 → r₁ ≤ r₂') := by
-      dsimp [r₂', δ]
-      repeat' first | omega | split
+      dsimp [r₂', δ]; repeat' first | omega | split
     refine ⟨0, q₂ - δ, r₁, r₂', ?_, ?_, ?_, ?_⟩ <;>
       first
       | (unfold IsBlockMove IsBlockShift; dsimp [δ] at *; omega)
       | (unfold LexLE; dsimp [δ] at *; omega)
       | skip
     rw [blockValue_quotientZero k (q₂ - δ) r₁ r₂' (by dsimp [δ]; omega), ite_eq_right (by omega)]
-    dsimp [δ]
-    omega
+    dsimp [δ]; omega
   have hq₁one : q₁ = 1 := by omega
   subst q₁
   rw [blockValue_quotientOne k q₂ r₁ r₂ (by omega)] at hm
@@ -131,8 +118,7 @@ private theorem low_quotient_witness (k q₁ q₂ r₁ r₂ m : Int) (hq₁ : 0 
 
   let r₁' := if q₂ = 3 then (if m = 2 then 0 else 3) else r₁
   have hr₁' : 0 ≤ r₁' ∧ r₁' < k := by
-    dsimp [r₁']
-    unfold quotientOneValue at hm
+    dsimp [r₁']; unfold quotientOneValue at hm
     repeat' first | omega | split | split at hm
   refine ⟨1, q₂ - 1, r₁', r₂, ?_, ?_, ?_, ?_⟩ <;>
     first
@@ -199,5 +185,6 @@ theorem mexAtSourceHeight (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < k)
       low_no_hit k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' hk ⟨hq₁, hlow⟩ hqle hr₁ hr₂ hm, ?_⟩
     exact fun m hm0 hm => low_quotient_witness k q₁ q₂ r₁ r₂ m ⟨hq₁, hlow⟩ hqle hr₁ hr₂ ho hm0 hm
   · exact mexAtSourceHeight_of_parity k q₁ q₂ r₁ r₂ hk (by omega) hqle ho (by omega) hr₁ hr₂
+
 
 end CastleNim.Block.NonStrip

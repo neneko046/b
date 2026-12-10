@@ -27,6 +27,7 @@ theorem OffsetMex.transport {k d n : Int} {first second first' second' : Int →
     · exact Or.inl ⟨j, hjlo, hjhi, (ha j hjlo hjhi m (by omega)).mpr hv⟩
     · exact Or.inr ⟨j, hjlo, hjhi, (hb j hjlo hjhi m (by omega)).mpr hv⟩
 
+
 def firstSuccessorOffset (k q r₁ j : Int) : Int :=
   stripOffset k (q - 1) r₁ (r₁ + 1 - j)
 

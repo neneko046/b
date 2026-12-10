@@ -14,6 +14,7 @@ theorem height_le_witnessCap (k : Nat) (p : Nat × Nat) :
   dsimp only [witnessCap]
   split <;> omega
 
+
 def MexWithHeightBound (k : Nat) (p : Nat × Nat) (cap : Nat) : Prop :=
   (∀ p', IsMove k p p' → infiniteGrundyFormula k p'.1 p'.2 ≠ infiniteGrundyFormula k p.1 p.2) ∧
   (∀ m, m < infiniteGrundyFormula k p.1 p.2 →
@@ -32,6 +33,7 @@ theorem MexWithHeightBound.toIsMex (k : Nat) (p : Nat × Nat) (cap : Nat)
     obtain ⟨p', hmove, hvalue, _⟩ := h.2 m hm
     exact ⟨p', hmove, hvalue⟩
 
+
 theorem mexAtWitnessCap_swap (k a b : Nat)
     (h : MexAtWitnessCap k (a, b)) :
     MexAtWitnessCap k (b, a) := by
@@ -47,6 +49,7 @@ theorem mexAtWitnessCap_swap (k a b : Nat)
     refine ⟨(p'.2, p'.1), (isMove_swap_iff k (a, b) p').mp hp', ?_, ?_⟩
     · simpa only [infiniteGrundyFormula_comm] using hv
     · simpa only [hcap, Nat.max_comm] using hh
+
 
 def IntPosition.MexWithHeightBound (k a b cap : Int) : Prop :=
   (∀ a' b', IntPosition.IsMove k a b a' b' →
@@ -86,14 +89,15 @@ theorem IntPosition.MexWithHeightBound.toNat (k a b : Nat) (cap : Int) (C : Nat)
       (fun x y => Formula.infiniteGrundyFormulaInt_nonneg k x y (by omega))
       (hm.1 p'.1 p'.2 ((isMove_iff_intPositionIsMove k (a, b) p').1 hp'))
   · intro m hlt
-    obtain ⟨p', hmove, hval, hcap⟩ :=
-      nat_witness_of_int (infiniteGrundyFormulaInt k) k a b cap hm.2 m hlt
+    obtain ⟨p', hmove, hval, hcap⟩ := nat_witness_of_int (infiniteGrundyFormulaInt k) k a b cap
+      hm.2 m hlt
     exact ⟨p', hmove, hval, by omega⟩
 
 theorem IntPosition.MexWithHeightBound.toWitnessCap (k a b : Nat) (cap : Int) (hk : 0 < k)
     (hc : cap ≤ witnessCap k (a, b)) (hm : IntPosition.MexWithHeightBound k a b cap) :
     MexAtWitnessCap k (a, b) :=
   IntPosition.MexWithHeightBound.toNat k a b cap (witnessCap k (a, b)) hk hc hm
+
 
 theorem finite_mex_of_height_bound (k N : Nat) (p : Nat × Nat) (cap : Nat)
     (hp : InsideBoard N p) (h : CastleNim.MexWithHeightBound k p cap)

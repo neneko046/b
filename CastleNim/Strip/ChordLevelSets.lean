@@ -23,7 +23,7 @@ theorem bandOffset_level_cases (k q a b v : Int)
     refine ⟨⟨by omega, by omega⟩, by omega, ?_⟩
     intro _ _ _
     exact Or.inr ⟨hr.1, hr.2.1, hr.2.2.1, hr.2.2.2, hridge.2.1, hridge.2.2, hval.symm⟩
-  · have ht : ¬ (4 ≤ q ∧ q - 1 ≤ a ∧ b - a = 6 ∧ q + (k + 2 - b) ≤ 7) := by omega
+  · have ht : ¬(4 ≤ q ∧ q - 1 ≤ a ∧ b - a = 6 ∧ q + (k + 2 - b) ≤ 7) := by omega
     unfold Chord.bandOffset layerBandOffset at hval
     rw [ite_eq_right ht] at hval
     unfold stripBaseOffset Stationary.bandOffset at hval

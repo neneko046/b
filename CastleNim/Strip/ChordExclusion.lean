@@ -9,9 +9,8 @@ private theorem ridge_ne_prev (q a n : Int)
     bandOffset (q - 1) (a - 1) 6 (n + 1) ≠ bandOffset q a 6 n := by
   intro he
   have hbounds := ridge_bounds q a n (by omega) (by omega) hn (by omega)
-  have hres :=
-    (ridge_residual_iff q a n _ (by omega) (by omega) (by omega)
-      ⟨hbounds.1, by have := hbounds.2.1; omega⟩ (Int.le_refl _)).2 (Or.inr ⟨ha, he⟩)
+  have hres := (ridge_residual_iff q a n _ (by omega) (by omega) (by omega)
+    ⟨hbounds.1, by have := hbounds.2.1; omega⟩ (Int.le_refl _)).2 (Or.inr ⟨ha, he⟩)
   omega
 
 /-- Equal ordinary labels are separated by their level-set geometry; only a
@@ -35,12 +34,8 @@ theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
     have ha'zero := hzero'.2.mp hz
     omega
   have hvpos : 0 < v := by omega
-  have ha1 : 1 ≤ a := by
-    have := hzero.2
-    omega
-  have ha'1 : 1 ≤ a' := by
-    have := hzero'.2
-    omega
+  have ha1 : 1 ≤ a := by have := hzero.2; omega
+  have ha'1 : 1 ≤ a' := by have := hzero'.2; omega
   by_cases hord : v ≤ 5 ∨ v ≤ k - 5
   · have hcase := hordinary hvpos hord
     have hcase' := hordinary' hvpos hord

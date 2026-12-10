@@ -40,7 +40,7 @@ private theorem boundaryValueInt_ne_infiniteGrundyFormulaInt_iff (k c a b : Int)
     simp only [Int.max_def]
     omega
   · have hle := Int.ediv_le_ediv (show 0 < k by omega) hab
-    have hn : ¬ (a / k = 3 ∧ b / k = 2) := by omega
+    have hn : ¬(a / k = 3 ∧ b / k = 2) := by omega
     rw [boundaryValueInt, ite_eq_right h, ite_eq_right hn]
     exact ⟨fun he => False.elim (he rfl), fun he => False.elim (h ⟨he.1, he.2.1⟩)⟩
 
@@ -49,9 +49,8 @@ private theorem boundaryValue_ne_infiniteGrundyFormula_iff (k c a b : Nat)
     (hab : a ≤ b) (hb : b < 3 * k + 1 + c) :
     boundaryValue k c a b ≠ infiniteGrundyFormula k a b ↔
       a / k = 2 ∧ b / k = 3 ∧ b % k < a % k ∧ a % k ≤ b % k + 3 := by
-  have h :=
-    boundaryValueInt_ne_infiniteGrundyFormulaInt_iff k c a b
-      (by omega) (by omega) (by omega) (by omega) (by omega)
+  have h := boundaryValueInt_ne_infiniteGrundyFormulaInt_iff k c a b
+    (by omega) (by omega) (by omega) (by omega) (by omega)
   have hnonneg := boundaryValueInt_nonneg k c a b (by omega) (by omega)
   have hn := Formula.infiniteGrundyFormulaInt_nonneg k a b (by omega)
   rw [infiniteGrundyFormula_eq_toNat]
@@ -109,6 +108,7 @@ theorem exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula (k N : Nat)
   intro he
   exact (finiteGrundyFormula_ne_infiniteGrundyFormula_iff k N p.1.val p.2.val
     p.1.isLt p.2.isLt).2 hd (Nat.cast_injective (Nimber.of.injective he))
+
 
 /-- Exact positions where the finite and infinite games have different Grundy nimbers. -/
 theorem grundy_finiteCastleGame_ne_grundy_infiniteCastleGame_iff
