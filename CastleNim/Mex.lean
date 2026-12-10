@@ -14,7 +14,6 @@ theorem height_le_witnessCap (k : Nat) (p : Nat × Nat) :
   dsimp only [witnessCap]
   split <;> omega
 
-
 def MexWithHeightBound (k : Nat) (p : Nat × Nat) (cap : Nat) : Prop :=
   (∀ p', IsMove k p p' → infiniteGrundyFormula k p'.1 p'.2 ≠ infiniteGrundyFormula k p.1 p.2) ∧
   (∀ m, m < infiniteGrundyFormula k p.1 p.2 →
@@ -32,7 +31,6 @@ theorem MexWithHeightBound.toIsMex (k : Nat) (p : Nat × Nat) (cap : Nat)
   · intro m hm
     obtain ⟨p', hmove, hvalue, _⟩ := h.2 m hm
     exact ⟨p', hmove, hvalue⟩
-
 
 theorem mexAtWitnessCap_swap (k a b : Nat)
     (h : MexAtWitnessCap k (a, b)) :

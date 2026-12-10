@@ -94,7 +94,7 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : Int)
 
 -- At any ordered nonstrip source, the corrected source value is unchanged.
 theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip (k c q₁ q₂ r₁ r₂ : Int) (ho : q₁ ≤ q₂)
-    (hn : ¬(q₁ = 2 ∧ q₂ = 3 ∧ r₂ < r₁)) :
+    (hn : ¬ (q₁ = 2 ∧ q₂ = 3 ∧ r₂ < r₁)) :
     boundaryBlockValue k c q₁ q₂ r₁ r₂ = blockValue k q₁ q₂ r₁ r₂ := by
   unfold boundaryBlockValue
   split
@@ -118,7 +118,7 @@ private theorem strip_target_values_gt_two (k c r₁ r₂ : Int)
 theorem blockValue_le_two_of_boundaryBlockValue_ne (k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : Int)
     (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1) (hin₁ : InsideBoundaryCoord k c q₁ r₁)
     (hin₂ : InsideBoundaryCoord k c q₂ r₂)
-    (ho : q₁ ≤ q₂) (hn : ¬(q₁ = 2 ∧ q₂ = 3 ∧ r₂ < r₁))
+    (ho : q₁ ≤ q₂) (hn : ¬ (q₁ = 2 ∧ q₂ = 3 ∧ r₂ < r₁))
     (hm : IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂')
     (hd : blockValue k q₁' q₂' r₁' r₂' ≠ boundaryBlockValue k c q₁' q₂' r₁' r₂') :
     blockValue k q₁ q₂ r₁ r₂ ≤ 2 ∧ 2 < blockValue k q₁' q₂' r₁' r₂' ∧
@@ -174,7 +174,7 @@ theorem isMex_boundaryBlockValue (k c q₁ q₂ r₁ r₂ : Int) (hk : 2 ≤ k) 
       exact (hitsBlockValue_iff_boundaryStripValueImage k c r₁ r₂ m hk hc hr₂ hr₁).2
         (Or.inl ⟨hm0, hm⟩)
   · rw [boundaryBlockValue_eq_blockValue_of_not_mem_strip k c q₁ q₂ r₁ r₂ ho hstrip]
-    have hn : ¬(2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁) := by
+    have hn : ¬ (2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁) := by
       unfold InsideBoundaryCoord at hin₁ hin₂
       omega
     obtain ⟨hno, hwit⟩ :=

@@ -122,8 +122,8 @@ theorem boundaryValueInt_comm (k c a b : Int) :
   · simp [h23]
   · by_cases h32 : a / k = 3 ∧ b / k = 2
     · simp [h32]
-    · have h23swap : ¬(b / k = 2 ∧ a / k = 3) := by omega
-      have h32swap : ¬(b / k = 3 ∧ a / k = 2) := by omega
+    · have h23swap : ¬ (b / k = 2 ∧ a / k = 3) := by omega
+      have h32swap : ¬ (b / k = 3 ∧ a / k = 2) := by omega
       simp [h23, h32, h23swap, h32swap, infiniteGrundyFormulaInt_comm]
 
 def boundaryValue (k c a b : Nat) : Nat := (boundaryValueInt k c a b).toNat

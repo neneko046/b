@@ -13,7 +13,8 @@ def MexWithHeightBound (k q₁ q₂ r₁ r₂ capq capr : Int) : Prop :=
 
 /-- Mex with witnesses capped at the second coordinate, i.e. the source height
     for an ordered source. -/
-def MexAtSourceHeight (k q₁ q₂ r₁ r₂ : Int) : Prop := Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂
+def MexAtSourceHeight (k q₁ q₂ r₁ r₂ : Int) : Prop :=
+  Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂
 
 /-- Low labels of the initial strip have witnesses unchanged by the boundary correction. -/
 theorem initialStrip_low_witness (k r₁ r₂ capr m : Int) (hr₂ : 0 ≤ r₂)
@@ -34,7 +35,9 @@ theorem initialStrip_low_witness (k r₁ r₂ capr m : Int) (hr₂ : 0 ≤ r₂)
       rw [blockValue_quotientOne k 3 r₁ (m - 2) (by omega)]
       simp [quotientOneValue]
       repeat' first | omega | split
-  all_goals first | (unfold IsBlockMove IsBlockShift; omega) | (unfold LexLE; omega)
+  all_goals first
+    | (unfold IsBlockMove IsBlockShift; omega)
+    | (unfold LexLE; omega)
 
 /-- Ordinary blocks and later strips share the same capped parity witnesses. -/
 theorem parity_witness (k q₁ q₂ r₁ r₂ m : Int) (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂)

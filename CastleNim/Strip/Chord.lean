@@ -3,7 +3,8 @@ import CastleNim.DivMod
 
 namespace CastleNim.Strip.Chord
 
-def IsValidChord (k a b : Int) : Prop := 0 ≤ a ∧ a + 2 ≤ b ∧ b < k + 2 ∧ b - a ≤ k
+def IsValidChord (k a b : Int) : Prop :=
+  0 ≤ a ∧ a + 2 ≤ b ∧ b < k + 2 ∧ b - a ≤ k
 
 /-- Both chords use ordered endpoints; a wrap or reordering may change endpoint correspondence. -/
 def IsChordMove (k a b a' b' : Int) : Prop :=
@@ -78,7 +79,8 @@ theorem orderedChordOffset_eq_left_label (k q a b : Int) (ha : 2 ≤ a)
 open CastleNim
 open CastleNim.Strip.Stationary
 
-def chordOffset (k q x y : Int) : Int := onRepresentatives k (orderedChordOffset k q) x y
+def chordOffset (k q x y : Int) : Int :=
+  onRepresentatives k (orderedChordOffset k q) x y
 
 theorem chordOffset_comm (k q x y : Int) : chordOffset k q x y = chordOffset k q y x := by
   exact onRepresentatives_comm k _ x y

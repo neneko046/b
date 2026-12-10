@@ -57,7 +57,6 @@ theorem isMex_infiniteGrundyFormula (k : Nat) (p : Nat × Nat) :
       (infiniteGrundyFormula k p.1 p.2) :=
   MexWithHeightBound.toIsMex k p (witnessCap k p) (MexAtWitnessCap.mk k p)
 
-
 theorem grundy_infiniteCastleGame (k : Nat) (p : Nat × Nat) :
     IGame.Impartial.grundy (infiniteCastleGame k p) =
       Nimber.of (infiniteGrundyFormula k p.1 p.2) :=

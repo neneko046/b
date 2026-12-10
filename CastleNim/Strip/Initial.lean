@@ -50,7 +50,6 @@ theorem blockValue_two_three (k r₁ r₂ : Int) (hk : 2 ≤ k)
       repeat' first | omega | split
   · simp [blockValue, orderedBlockValue, quotientParity, smallWidthValue, h, show r₁ ≤ r₂ by omega]
 
-
 theorem blockMove_value_cases (k r₁ r₂ q₁' q₂' r₁' r₂' : Int)
     (hm : IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂') :
     ((q₂' = 2 ∨ q₂' = 3 ∨ q₂' = 4) ∧ CastleNim.Block.IsBlockShift 3 r₂ q₂' r₂' ∧
@@ -115,7 +114,10 @@ private theorem initial_witness (k r₁ r₂ m : Int) (hk : 2 ≤ k)
         unfold value smallWidthValue at hm
         repeat' first | omega | split at hm)
     refine ⟨1, 2, r₁, r₂', ?_, ?_, ?_, ?_⟩ <;>
-      first | (unfold IsBlockMove IsBlockShift; omega) | (unfold LexLE; omega) | skip
+      first
+      | (unfold IsBlockMove IsBlockShift; omega)
+      | (unfold LexLE; omega)
+      | skip
     rwa [blockValue_quotientOne k 2 r₁ r₂' (by omega)]
   · let r₁' := if k ≤ 4 then 0 else if r₂ ≤ 4 then m - 5 else m
     have hr₁' : 0 ≤ r₁' ∧ r₁' < r₂ := by
