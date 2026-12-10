@@ -24,15 +24,18 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
   by_cases hl : 2 ≤ a ∧ k - 3 ≤ b ∧ m < k - 3 - a
   · refine ⟨a - 1, k - 3 - m, by unfold IsChordMove; omega, ?_⟩
     rw [orderedChordOffset_eq_margin_sub_five k (q - 1) (a - 1) (k - 3 - m) (by omega)
-      (by omega)]; omega
+      (by omega)]
+    omega
   by_cases ho : v ≤ 5 ∨ v ≤ k - 5
   · rcases hordinary (by omega) ho with h | h | h
     · refine ⟨b - 1, k - 3 - m, by unfold IsChordMove; omega, ?_⟩
       rw [orderedChordOffset_eq_margin_sub_five k (q - 1) (b - 1) (k - 3 - m) (by omega)
-        (by omega)]; omega
+        (by omega)]
+      omega
     · refine ⟨b - 1, k + 2 - m, by unfold IsChordMove; omega, ?_⟩
       rw [orderedChordOffset_eq_margin_of_gap_le_five k (q - 1) (b - 1) (k + 2 - m) (by omega)
-        (by omega) (by omega)]; omega
+        (by omega) (by omega)]
+      omega
     · have := h.2.2.2.1 hq
       omega
   rcases hexceptional hq (by omega) (by omega) with h | h
@@ -47,7 +50,8 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
     by_cases hlow : m ≤ 5
     · refine ⟨a - 1, k + 2 - m, by unfold IsChordMove; omega, ?_⟩
       rw [orderedChordOffset_eq_margin_of_gap_le_five k (q - 1) (a - 1) (k + 2 - m) (by omega)
-        (by omega) (by omega)]; omega
+        (by omega) (by omega)]
+      omega
     by_cases hbase : m < k - 5
     · refine ⟨k - 3 - m, b - 1, by unfold IsChordMove; omega, ?_⟩
       rw [orderedChordOffset_eq_left_label k (q - 1) (k - 3 - m) (b - 1) (by omega)

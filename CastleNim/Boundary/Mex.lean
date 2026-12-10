@@ -13,7 +13,10 @@ theorem boundaryValueInt_mex (k c a b : Int) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c 
     (∀ m, 0 ≤ m → m < boundaryValueInt k c a b →
       ∃ a' b', IntPosition.IsMove k a b a' b' ∧ max a' b' ≤ 3 * k + c ∧
         boundaryValueInt k c a' b' = m) := by
-  let q₁ := a / k; let q₂ := b / k; let r₁ := a % k; let r₂ := b % k
+  let q₁ := a / k
+  let q₂ := b / k
+  let r₁ := a % k
+  let r₂ := b % k
   have hr₁ := remainder_bounds k a (by omega)
   have hr₂ := remainder_bounds k b (by omega)
   have hdecomp₁ : q₁ * k + r₁ = a := by simpa [q₁, r₁, Int.mul_comm] using quotient_remainder_eq k a

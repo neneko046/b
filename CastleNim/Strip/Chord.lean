@@ -33,30 +33,34 @@ def NoHit (k q : Int) : Prop := ∀ a b a' b', IsValidChord k a b → IsChordMov
 
 
 -- Uniform evaluation lemmas, independent of the transition number.
-theorem orderedChordOffset_zero_left (k q b : Int) (hq : 2 ≤ q) : orderedChordOffset k q 0 b = 0 :=
-    by
-  unfold orderedChordOffset layerBandOffset; (try dsimp only); unfold
-    CastleNim.Strip.Stationary.bandOffset
+theorem orderedChordOffset_zero_left (k q b : Int) (hq : 2 ≤ q) :
+    orderedChordOffset k q 0 b = 0 := by
+  unfold orderedChordOffset layerBandOffset
+  try dsimp only
+  unfold CastleNim.Strip.Stationary.bandOffset
   simp (disch := omega) only [ite_eq_right, ite_true]
 
 theorem orderedChordOffset_eq_margin_sub_five (k q a b : Int) (ha : 1 ≤ a) (hn : 5 < k + 2 - b) :
     orderedChordOffset k q a b = k + 2 - b - 5 := by
-  unfold orderedChordOffset layerBandOffset; (try dsimp only); unfold CastleNim.stripBaseOffset
-    CastleNim.Strip.Stationary.bandOffset
+  unfold orderedChordOffset layerBandOffset
+  try dsimp only
+  unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
 theorem orderedChordOffset_eq_margin_of_gap_le_five (k q a b : Int) (ha : 1 ≤ a) (hd : b - a ≤ 5)
     (hn : k + 2 - b ≤ 5) : orderedChordOffset k q a b = k + 2 - b := by
-  unfold orderedChordOffset layerBandOffset; (try dsimp only); unfold CastleNim.stripBaseOffset
-    CastleNim.Strip.Stationary.bandOffset
+  unfold orderedChordOffset layerBandOffset
+  try dsimp only
+  unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
 theorem orderedChordOffset_one_left (k q b : Int) (hn : k + 2 - b ≤ 5) (hq : 3 ≤ q) :
     orderedChordOffset k q 1 b = k + 2 - b := by
-  unfold orderedChordOffset layerBandOffset; (try dsimp only); unfold CastleNim.stripBaseOffset
-    CastleNim.Strip.Stationary.bandOffset
+  unfold orderedChordOffset layerBandOffset
+  try dsimp only
+  unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, true_or]
   repeat' first | omega | split
 

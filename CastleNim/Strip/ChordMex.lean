@@ -59,7 +59,8 @@ private theorem chordMexAt_of_swap (k q t d : Int) :
   · intro j hlo hhi
     simpa only [show k + 2 - (k + 2 - j) = j by omega] using
       hfirst (k + 2 - j) (by omega) (by omega)
-  · intro m hm0 hmlt; rcases hwit m hm0 hmlt with ⟨j, hjlo, hjhi, he⟩ | ⟨j, hjlo, hjhi, he⟩
+  · intro m hm0 hmlt
+    rcases hwit m hm0 hmlt with ⟨j, hjlo, hjhi, he⟩ | ⟨j, hjlo, hjhi, he⟩
     · exact Or.inr ⟨k + 2 - j, by omega, by omega, he⟩
     · exact Or.inl ⟨k + 2 - j, by omega, by omega, he⟩
 

@@ -177,8 +177,10 @@ theorem isMex_boundaryBlockValue (k c q₁ q₂ r₁ r₂ : Int) (hk : 2 ≤ k) 
     have hn : ¬(2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁) := by
       unfold InsideBoundaryCoord at hin₁ hin₂
       omega
-    obtain ⟨hno, hwit⟩ := Block.NonStrip.mexAtSourceHeight k q₁ q₂ r₁ r₂ (by omega) hin₁.1 ho hsort
-      ⟨hin₁.2.1, hin₁.2.2.1⟩ ⟨hin₂.2.1, hin₂.2.2.1⟩ hn
+    obtain ⟨hno, hwit⟩ :=
+      Block.NonStrip.mexAtSourceHeight k q₁ q₂ r₁ r₂
+        (by omega) hin₁.1 ho hsort
+        ⟨hin₁.2.1, hin₁.2.2.1⟩ ⟨hin₂.2.1, hin₂.2.2.1⟩ hn
     -- The boundary correction preserves every label at or below the source value.
     have hsameLabel (q₁' q₂' r₁' r₂' m : Int)
         (hm : IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂')
@@ -186,8 +188,9 @@ theorem isMex_boundaryBlockValue (k c q₁ q₂ r₁ r₂ : Int) (hk : 2 ≤ k) 
         blockValue k q₁' q₂' r₁' r₂' = m ↔ boundaryBlockValue k c q₁' q₂' r₁' r₂' = m := by
       by_cases hd : blockValue k q₁' q₂' r₁' r₂' = boundaryBlockValue k c q₁' q₂' r₁' r₂'
       · rw [hd]
-      · have hb := blockValue_le_two_of_boundaryBlockValue_ne k c q₁ q₂ r₁ r₂
-          q₁' q₂' r₁' r₂' hk hc hin₁ hin₂ ho hstrip hm hd
+      · have hb :=
+          blockValue_le_two_of_boundaryBlockValue_ne k c q₁ q₂ r₁ r₂
+            q₁' q₂' r₁' r₂' hk hc hin₁ hin₂ ho hstrip hm hd
         omega
     constructor
     · rintro ⟨q₁', q₂', r₁', r₂', hm, he⟩
@@ -196,8 +199,9 @@ theorem isMex_boundaryBlockValue (k c q₁ q₂ r₁ r₂ : Int) (hk : 2 ≤ k) 
     · intro m hm0 hm
       obtain ⟨q₁', q₂', r₁', r₂', hblockMove, hcap₁, hcap₂, hval⟩ := hwit m hm0 hm
       have hcap : LexLE q₂ r₂ 3 c := hin₂.2.2.2
-      have hmove := (isBoundaryBlockMove_iff k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂').2
-        ⟨hblockMove, hcap₁.trans hcap, hcap₂.trans hcap⟩
+      have hmove :=
+        (isBoundaryBlockMove_iff k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂').2
+          ⟨hblockMove, hcap₁.trans hcap, hcap₂.trans hcap⟩
       exact ⟨q₁', q₂', r₁', r₂', hmove, (hsameLabel q₁' q₂' r₁' r₂' m hmove (by omega)).1 hval⟩
 
 end CastleNim.Finite
