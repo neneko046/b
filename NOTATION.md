@@ -76,3 +76,17 @@ Use lower camel case for definitions (`blockValue`, `stripOffset`) and
 upper camel case for predicates (`IsMove`, `IsMex`). Theorem names preserve
 definition names and separate mathematical relationships with underscores
 (`blockCoord_le_iff_lexLE`, `ridge_bounds`, `parity_witness`).
+
+## Source formatting
+
+- Break after `:=` when a definition or local assignment has a long body.
+- Indent continued function arguments consistently.
+- Write standalone tactics on separate lines, but retain readable inline
+  proofs and compact tactic combinators.
+- Combine consecutive substitutions using `subst x y`.
+- Put substantial `first` alternatives on separate lines.
+- Use a space after negation, as in `¬ (a = b)`.
+- Aim for lines of at most 100 characters without forcing awkward line breaks.
+- Use one blank line between declarations.
+- Introduce explicit `section` declarations only when justified by the length,
+  structure or scoping requirements of the file.

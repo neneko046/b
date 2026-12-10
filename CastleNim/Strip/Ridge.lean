@@ -42,7 +42,7 @@ theorem ridge_residual_iff (q a n m : Int) (hq : 4 ≤ q)
       simp (disch := omega) [bandOffset, layerBandOffset, transientRidgeOffset] at hle ⊢ <;>
       (repeat' first | omega | split at hle | split)
   · have heval (q₀ a₀ n₀ : Int) (hq₀ : 4 ≤ q₀) (ha₀ : 2 ≤ a₀) (hn₀ : 1 ≤ n₀ ∧ n₀ ≤ 4)
-        (ht' : ¬(q₀ - 1 ≤ a₀ ∧ q₀ + n₀ ≤ 7)) :
+        (ht' : ¬ (q₀ - 1 ≤ a₀ ∧ q₀ + n₀ ≤ 7)) :
         bandOffset q₀ a₀ 6 n₀ = a₀ + n₀ + n₀ % 2 + (if a₀ ≤ 4 ∧ n₀ ≤ 2 then 2 else 0) := by
       unfold bandOffset layerBandOffset Stationary.bandOffset
       simp (disch := omega) only [true_and, ite_eq_left, ite_eq_right]

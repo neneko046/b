@@ -17,7 +17,8 @@ theorem quotientOneValue_two_image (k r₁ r₂ m : Int) (hr₂ : 0 ≤ r₂) (h
       (r₂ = 0 ∧ 1 ≤ r₁ ∧ m = k + 3) := by
   simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true]
   constructor
-  · rintro ⟨r₂', hrlo, hrhi, he⟩; repeat' first | omega | split at he
+  · rintro ⟨r₂', hrlo, hrhi, he⟩
+    repeat' first | omega | split at he
   · intro hm
     let r₂' := if m = k + 3 then 0 else if m = k + 2 then 1 else m - 1
     refine ⟨r₂', ?_, ?_, ?_⟩ <;> dsimp [r₂'] <;> (repeat' first | omega | split)

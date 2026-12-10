@@ -28,7 +28,6 @@ theorem isMex_finiteGrundyFormula (k N : Nat) (p : Nat × Nat) (hp : InsideBoard
         (MexAtWitnessCap.mk k p)
         (witnessCap_lt_of_regular_board k N p hp (by omega))
 
-
 /-- Closed Grundy formula for every finite board, including the two exceptional sizes. -/
 theorem grundy_finiteCastleGame (k N : Nat)
     (p : Fin N × Fin N) :

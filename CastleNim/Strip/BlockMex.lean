@@ -30,13 +30,13 @@ theorem stripHits_and_caps_of_blockValue_eq (k q r₁ r₂ q₁' q₂' r₁' r�
       (q₁' = q + 1 ∧ q₂' = q ∧ r₂' = r₂ ∧ r₁' < r₂) := by omega
   rcases hcases with
     ⟨hq₁', hq₂', hr₁', _, _⟩ | ⟨hq₁', hq₂', hr₂', _⟩ | ⟨hq₁', hq₂', hr₂', _⟩
-  · subst q₁'; subst q₂'; subst r₁'
+  · subst q₁' q₂' r₁'
     rw [(blockValue_adjacent_strip k (q - 1) q r₁ r₂' (by omega) (by omega) (by omega)).1] at hv
     exact Or.inl ⟨r₂', by omega, by omega, by omega⟩
-  · subst q₁'; subst q₂'; subst r₂'
+  · subst q₁' q₂' r₂'
     rw [(blockValue_adjacent_strip k (q - 1) q r₁' r₂ (by omega) (by omega) (by omega)).1] at hv
     exact Or.inr (Or.inl ⟨r₁', by omega, by omega, by omega⟩)
-  · subst q₁'; subst q₂'; subst r₂'
+  · subst q₁' q₂' r₂'
     rw [(blockValue_adjacent_strip k q (q + 1) r₂ r₁' (by omega) rfl (by omega)).2] at hv
     exact Or.inr (Or.inr ⟨r₁', by omega, by omega, by omega⟩)
 
@@ -52,13 +52,22 @@ theorem stripHits_iff_exists_capped_blockMove (k q r₁ r₂ m : Int) (hq : 3 �
     rcases (stripHits_iff_rays k q r₁ r₂ m hr₂ hr₁k).1 hhit with
       ⟨r', hlo, hhi, hv⟩ | ⟨r', hlo, hhi, hv⟩ | ⟨r', hlo, hhi, hv⟩
     · refine ⟨q - 1, q, r₁, r', ?_, ?_, ?_, ?_⟩ <;>
-        first | (unfold IsBlockMove IsBlockShift; omega) | (unfold LexLE; omega) | skip
+        first
+        | (unfold IsBlockMove IsBlockShift; omega)
+        | (unfold LexLE; omega)
+        | skip
       rw [(blockValue_adjacent_strip k (q - 1) q r₁ r' (by omega) (by omega) (by omega)).1, hv]
     · refine ⟨q - 1, q, r', r₂, ?_, ?_, ?_, ?_⟩ <;>
-        first | (unfold IsBlockMove IsBlockShift; omega) | (unfold LexLE; omega) | skip
+        first
+        | (unfold IsBlockMove IsBlockShift; omega)
+        | (unfold LexLE; omega)
+        | skip
       rw [(blockValue_adjacent_strip k (q - 1) q r' r₂ (by omega) (by omega) (by omega)).1, hv]
     · refine ⟨q + 1, q, r', r₂, ?_, ?_, ?_, ?_⟩ <;>
-        first | (unfold IsBlockMove IsBlockShift; omega) | (unfold LexLE; omega) | skip
+        first
+        | (unfold IsBlockMove IsBlockShift; omega)
+        | (unfold LexLE; omega)
+        | skip
       rw [(blockValue_adjacent_strip k q (q + 1) r₂ r' (by omega) rfl (by omega)).2, hv]
   · rintro ⟨q₁', q₂', r₁', r₂', hm, _, _, hv⟩
     exact (stripHits_and_caps_of_blockValue_eq k q r₁ r₂ q₁' q₂' r₁' r₂' m

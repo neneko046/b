@@ -39,7 +39,8 @@ def layerBandOffset (k q a d n : Int) : Int :=
   else Stationary.bandOffset a d n
 
 -- Ordered chord view of the single band value definition.
-def orderedChordOffset (k q a b : Int) : Int := layerBandOffset k q a (b - a) (k + 2 - b)
+def orderedChordOffset (k q a b : Int) : Int :=
+  layerBandOffset k q a (b - a) (k + 2 - b)
 
 end Strip.Chord
 
@@ -106,7 +107,8 @@ theorem infiniteGrundyFormula_comm (k a b : Nat) :
 
 namespace Finite
 
-def boundaryStripValue (c r₁ r₂ : Int) : Int := if r₁ ≤ r₂ then 1 else max (3 + c + r₂) (r₁ + 1)
+def boundaryStripValue (c r₁ r₂ : Int) : Int :=
+  if r₁ ≤ r₂ then 1 else max (3 + c + r₂) (r₁ + 1)
 
 def boundaryValueInt (k c a b : Int) : Int :=
   if a / k = 2 ∧ b / k = 3 then boundaryStripValue c (a % k) (b % k)
@@ -120,8 +122,8 @@ theorem boundaryValueInt_comm (k c a b : Int) :
   · simp [h23]
   · by_cases h32 : a / k = 3 ∧ b / k = 2
     · simp [h32]
-    · have h23swap : ¬(b / k = 2 ∧ a / k = 3) := by omega
-      have h32swap : ¬(b / k = 3 ∧ a / k = 2) := by omega
+    · have h23swap : ¬ (b / k = 2 ∧ a / k = 3) := by omega
+      have h32swap : ¬ (b / k = 3 ∧ a / k = 2) := by omega
       simp [h23, h32, h23swap, h32swap, infiniteGrundyFormulaInt_comm]
 
 def boundaryValue (k c a b : Nat) : Nat := (boundaryValueInt k c a b).toNat
@@ -139,9 +141,11 @@ theorem finiteGrundyFormula_comm (k N a b : Nat) :
     finiteGrundyFormula k N a b = finiteGrundyFormula k N b a := by
   unfold finiteGrundyFormula
   split
-  · unfold Finite.boundaryValue; rw [Finite.boundaryValueInt_comm]
+  · unfold Finite.boundaryValue
+    rw [Finite.boundaryValueInt_comm]
   · split
-    · unfold Finite.boundaryValue; rw [Finite.boundaryValueInt_comm]
+    · unfold Finite.boundaryValue
+      rw [Finite.boundaryValueInt_comm]
     · exact infiniteGrundyFormula_comm k a b
 
 end CastleNim
@@ -184,18 +188,19 @@ theorem infiniteGrundyFormulaInt_nonneg (k a b : Int) (hk : 0 < k) :
   dsimp only
   have hr₁ := remainder_bounds k (min a b) hk
   have hr₂ := remainder_bounds k (max a b) hk
-  by_cases hq₁one : (min a b / k) = 1
+  by_cases hq₁one : min a b / k = 1
   · rw [ite_eq_left hq₁one]
     exact Int.le_trans (by omega) (quotientOneValue_ge_two k _ _ _ hk hr₁.1 hr₂.1)
   · rw [ite_eq_right hq₁one]
-    by_cases hadj : (max a b / k) = (min a b / k) + 1 ∧
-        (min a b % k) > (max a b % k)
+    by_cases hadj :
+        max a b / k = min a b / k + 1 ∧
+        min a b % k > max a b % k
     · rw [ite_eq_left hadj]
       unfold adjacentStripValue
       split
       · omega
-      · have h := stripOffset_nonneg k ((min a b / k))
-          ((min a b % k)) ((max a b % k)) hk
+      · have h :=
+          stripOffset_nonneg k (min a b / k) (min a b % k) (max a b % k) hk
         omega
     · rw [ite_eq_right hadj]
       exact (quotientParity_bounded _ _).1
@@ -210,9 +215,13 @@ theorem boundaryValueInt_nonneg (k c a b : Int) (hk : 0 < k) (hc : 0 ≤ c) :
   have hr₁ := remainder_bounds k a hk
   have hr₂ := remainder_bounds k b hk
   split
-  · unfold boundaryStripValue; simp only [Int.max_def]; repeat' first | omega | split
+  · unfold boundaryStripValue
+    simp only [Int.max_def]
+    repeat' first | omega | split
   · split
-    · unfold boundaryStripValue; simp only [Int.max_def]; repeat' first | omega | split
+    · unfold boundaryStripValue
+      simp only [Int.max_def]
+      repeat' first | omega | split
     · exact Formula.infiniteGrundyFormulaInt_nonneg k a b hk
 
 end CastleNim.Finite
