@@ -20,9 +20,8 @@ local instance decidableBoundedForall (lo hi : Int) (P : Int → Prop)
       simpa only [show lo + ((j - lo).toNat : Int) = j by omega] using
         hall ⟨(j - lo).toNat, by omega⟩
     · intro hall i
-      exact hall _ (by omega) (by
-        have := i.isLt
-        omega))
+      have hi := i.isLt
+      exact hall _ (by omega) (by omega))
 
 local instance decidableBoundedExists (lo hi : Int) (P : Int → Prop)
     [DecidablePred P] :
@@ -38,8 +37,7 @@ local instance decidableBoundedForallLt (lo hi : Int) (P : Int → Prop)
     simp only [show ∀ j : Int, j ≤ hi - 1 ↔ j < hi by intro; omega])
 
 local instance (f g : Int → Int → Int) (k t d : Int) : Decidable (ChordMexAt f g k t d) := by
-  unfold ChordMexAt OffsetMex HitsOffset
-  infer_instance
+  unfold ChordMexAt OffsetMex HitsOffset; infer_instance
 
 private theorem small_layer_mex (k q t d : Int) (hk : k ≤ 4) (hq : 3 ≤ q)
     (hd : 2 ≤ d) (hdk : d ≤ k) : ChordMexAt (layerOffset k q) (layerOffset k (q - 1)) k t d := by
