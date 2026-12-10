@@ -2,6 +2,64 @@ import CastleNim.Strip.Chord
 
 namespace CastleNim.Strip.Chord
 
+/-- The three regular level lines, without the opening or exceptional corrections. -/
+def regularBandOffset (a d n : Int) : Int :=
+  if a = 0 then 0
+  else if 5 < n then n - 5
+  else if a = 1 ∨ d ≤ 5 then n
+  else n + d - 5
+
+/-- On the gap-six ridge, measure the excess above the invariant sum a+n. -/
+def ridgeExcess (q a n : Int) : Int :=
+  if 4 ≤ q ∧ q - 1 ≤ a ∧ q + n ≤ 7 then
+    if q ≤ 5 then max (q + 2 - (a + n)) (q % 2)
+    else if a = 5 then 2 else 0
+  else n % 2 + (if a ≤ 4 ∧ n ≤ 2 then 2 else 0)
+
+/-- Corrections to the regular chart have explicit geometric support. -/
+def bandCorrection (q a d n : Int) : Int :=
+  if q ≤ 3 ∧ q - 1 ≤ a then
+    if a = 1 ∧ 6 ≤ d ∧ n ≤ 5 then d - 5 else 0
+  else if 2 ≤ a ∧ d = 6 ∧ n ≤ 4 then a - 1 + ridgeExcess q a n
+  else if a = 2 ∧ 7 ≤ d ∧ n ≤ 4 then max 0 (11 - n - d)
+  else 0
+
+/-- Normal form for the full ridge: the diagonal predecessor preserves a+n. -/
+theorem bandOffset_ridge_eq_add (q a n : Int) (hq : 4 ≤ q) (ha : 2 ≤ a)
+    (hn : 1 ≤ n ∧ n ≤ 4) :
+    bandOffset q a 6 n = a + n + ridgeExcess q a n := by
+  unfold bandOffset layerBandOffset ridgeExcess
+  simp (disch := omega) only [ite_eq_right, true_and]
+  split
+  · unfold transientRidgeOffset
+    split <;> omega
+  · simp (disch := omega) [Stationary.bandOffset] <;> omega
+
+/-- The original chart is the regular chart plus a correction on valid bands. -/
+theorem bandOffset_eq_regular_add (q a d n : Int) (hq : 2 ≤ q)
+    (ha : 0 ≤ a) (hd : 2 ≤ d) (hn : 1 ≤ n) :
+    bandOffset q a d n = regularBandOffset a d n + bandCorrection q a d n := by
+  by_cases he : q ≤ 3 ∧ q - 1 ≤ a
+  · simp only [bandOffset, layerBandOffset, bandCorrection, he, ite_true]
+    unfold regularBandOffset stripBaseOffset
+    repeat' first | omega | split
+  by_cases hr : 2 ≤ a ∧ d = 6 ∧ n ≤ 4
+  · obtain ⟨ha2, rfl, hn4⟩ := hr
+    rw [bandOffset_ridge_eq_add q a n (by omega) ha2 ⟨hn, hn4⟩]
+    simp (disch := omega) [regularBandOffset, bandCorrection, he] <;> omega
+  have ht : ¬ (4 ≤ q ∧ q - 1 ≤ a ∧ d = 6 ∧ q + n ≤ 7) := by omega
+  unfold bandOffset layerBandOffset regularBandOffset bandCorrection
+  rw [ite_eq_right he, ite_eq_right ht, ite_eq_right he, ite_eq_right hr]
+  unfold Stationary.bandOffset
+  repeat' first | omega | split
+
+/-- Ridge corrections have uniformly bounded size, independent of width. -/
+theorem ridgeExcess_bounds (q a n : Int) (hq : 4 ≤ q) (ha : 2 ≤ a)
+    (hn : 1 ≤ n ∧ n ≤ 4) :
+    0 ≤ ridgeExcess q a n ∧ ridgeExcess q a n ≤ 3 := by
+  unfold ridgeExcess
+  repeat' first | omega | split
+
 private theorem ridge_floor (q a n : Int) (hq : 4 ≤ q) (ha : 4 ≤ a)
     (hn : 1 ≤ n ∧ n ≤ 4) :
     bandOffset (q - 1) 2 (a + 3) (n + 1) =
@@ -37,20 +95,14 @@ theorem ridge_residual_iff (q a n m : Int) (hq : 4 ≤ q)
         Stationary.bandOffset, transientRidgeOffset] at hle ⊢ <;>
       (repeat' first | omega | split at hle | split)
   rw [ite_eq_right he]
-  by_cases ht : q - 1 ≤ a ∧ q + n ≤ 7
-  · have hq' : q = 5 ∨ q = 6 := by omega
-    rcases hq' with rfl | rfl <;>
-      simp (disch := omega) [bandOffset, layerBandOffset, transientRidgeOffset] at hle ⊢ <;>
-      (repeat' first | omega | split at hle | split)
-  · have heval (q₀ a₀ n₀ : Int) (hq₀ : 4 ≤ q₀) (ha₀ : 2 ≤ a₀) (hn₀ : 1 ≤ n₀ ∧ n₀ ≤ 4)
-        (ht' : ¬ (q₀ - 1 ≤ a₀ ∧ q₀ + n₀ ≤ 7)) :
-        bandOffset q₀ a₀ 6 n₀ = a₀ + n₀ + n₀ % 2 + (if a₀ ≤ 4 ∧ n₀ ≤ 2 then 2 else 0) := by
-      unfold bandOffset layerBandOffset Stationary.bandOffset
-      simp (disch := omega) only [true_and, ite_eq_left, ite_eq_right]
-    rw [heval q a n hq ha hn ht] at hle ⊢
-    rw [heval (q - 1) (a - 1) (n + 1) (by omega) (by omega) (by omega) (by omega)]
-    by_cases h1 : a ≤ 4 ∧ n ≤ 2 <;> by_cases h2 : a - 1 ≤ 4 ∧ n + 1 ≤ 2 <;>
-      simp only [h1, h2, true_and, ite_true, ite_false] at hle ⊢ <;> omega
+  rw [bandOffset_ridge_eq_add q a n hq ha hn] at hle ⊢
+  rw [bandOffset_ridge_eq_add (q - 1) (a - 1) (n + 1)
+    (by omega) (by omega) (by omega)]
+  unfold ridgeExcess at hle ⊢
+  by_cases ht : 4 ≤ q ∧ q - 1 ≤ a ∧ q + n ≤ 7 <;>
+    by_cases hp : 4 ≤ q - 1 ∧ q - 1 - 1 ≤ a - 1 ∧ q - 1 + (n + 1) ≤ 7 <;>
+    simp only [ht, hp, ite_true, ite_false] at hle ⊢ <;>
+    (repeat' first | omega | split at hle | split)
 
 theorem ridge_bounds (q a n : Int)
     (hq : 4 ≤ q) (ha : 2 ≤ a) (hn : 1 ≤ n) (hn4 : n ≤ 4) :
