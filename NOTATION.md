@@ -81,9 +81,15 @@ definition names and separate mathematical relationships with underscores
 
 - Break after `:=` when a definition or local assignment has a long body.
 - Indent continued function arguments consistently.
-- Write standalone tactics on separate lines, but retain readable inline
-  proofs and compact tactic combinators.
-- Combine consecutive substitutions using `subst x y`.
+- Prefer simplifying proof structure to mechanically reformatting tactics.
+- Destructure hypotheses at introduction when their components are used
+  separately; use `rfl` patterns when they replace subsequent substitutions.
+- Use existing hypotheses and direct lemma applications rather than redundant
+  automation. Extract shared lemmas for repeated mathematical arguments.
+- Organize proofs by logical steps, not individual tactics. Keep short, closely
+  related tactic sequences inline when their intermediate states are unimportant.
+- Combine consecutive substitutions using `subst x y` when pattern matching
+  does not already eliminate them.
 - Put substantial `first` alternatives on separate lines.
 - Use a space after negation, as in `¬ (a = b)`.
 - Aim for lines of at most 100 characters without forcing awkward line breaks.

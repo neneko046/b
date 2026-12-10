@@ -128,6 +128,11 @@ theorem boundaryValueInt_comm (k c a b : Int) :
 
 def boundaryValue (k c a b : Nat) : Nat := (boundaryValueInt k c a b).toNat
 
+theorem boundaryValue_comm (k c a b : Nat) :
+    boundaryValue k c a b = boundaryValue k c b a := by
+  unfold boundaryValue
+  rw [boundaryValueInt_comm]
+
 end Finite
 
 -- Public closed formula for every finite board.
@@ -141,11 +146,9 @@ theorem finiteGrundyFormula_comm (k N a b : Nat) :
     finiteGrundyFormula k N a b = finiteGrundyFormula k N b a := by
   unfold finiteGrundyFormula
   split
-  · unfold Finite.boundaryValue
-    rw [Finite.boundaryValueInt_comm]
+  · exact Finite.boundaryValue_comm k 0 a b
   · split
-    · unfold Finite.boundaryValue
-      rw [Finite.boundaryValueInt_comm]
+    · exact Finite.boundaryValue_comm k 1 a b
     · exact infiniteGrundyFormula_comm k a b
 
 end CastleNim
@@ -209,19 +212,22 @@ end CastleNim.Formula
 
 namespace CastleNim.Finite
 
+theorem boundaryStripValue_nonneg (c r₁ r₂ : Int) (hc : 0 ≤ c) (hr₂ : 0 ≤ r₂) :
+    0 ≤ boundaryStripValue c r₁ r₂ := by
+  unfold boundaryStripValue
+  split
+  · omega
+  · exact Int.le_trans (show 0 ≤ 3 + c + r₂ by omega) (le_max_left _ _)
+
 theorem boundaryValueInt_nonneg (k c a b : Int) (hk : 0 < k) (hc : 0 ≤ c) :
     0 ≤ boundaryValueInt k c a b := by
   unfold boundaryValueInt
   have hr₁ := remainder_bounds k a hk
   have hr₂ := remainder_bounds k b hk
   split
-  · unfold boundaryStripValue
-    simp only [Int.max_def]
-    repeat' first | omega | split
+  · exact boundaryStripValue_nonneg c (a % k) (b % k) hc hr₂.1
   · split
-    · unfold boundaryStripValue
-      simp only [Int.max_def]
-      repeat' first | omega | split
+    · exact boundaryStripValue_nonneg c (b % k) (a % k) hc hr₁.1
     · exact Formula.infiniteGrundyFormulaInt_nonneg k a b hk
 
 end CastleNim.Finite

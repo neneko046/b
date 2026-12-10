@@ -67,18 +67,15 @@ theorem isMex_boundaryValue (k c : Nat) (hk : 2 ≤ k) (hc : c ≤ 1)
   by_cases h : a ≤ b
   · exact hordered a b h hb
   · obtain ⟨hno, hwit⟩ := hordered b a (by omega) ha
-    have hcomm (x y : Nat) : boundaryValue k c x y = boundaryValue k c y x := by
-      unfold boundaryValue
-      rw [boundaryValueInt_comm]
     constructor
     · intro p' hp' he
       exact hno (p'.2, p'.1) ((isFiniteMove_swap_iff k (3 * k + 1 + c) _ _).1 hp')
-        (by simpa only [hcomm] using he)
+        (by simpa only [boundaryValue_comm] using he)
     · intro m hm
-      rw [hcomm a b] at hm
+      rw [boundaryValue_comm k c a b] at hm
       obtain ⟨p', hp', he⟩ := hwit m hm
       exact ⟨(p'.2, p'.1), (isFiniteMove_swap_iff k (3 * k + 1 + c) _ _).1 hp',
-        (hcomm p'.2 p'.1).trans he⟩
+        (boundaryValue_comm k c p'.2 p'.1).trans he⟩
 end Finite
 
 end CastleNim
