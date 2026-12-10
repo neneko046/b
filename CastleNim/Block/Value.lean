@@ -20,9 +20,11 @@ theorem blockValue_quotientOne (k q₂ r₁ r₂ : Int) (hq₂ : 1 ≤ q₂) :
   simp [blockValue, orderedBlockValue, hq₂]
 
 /-- The descending quotient-one row has an interval and two exceptional labels. -/
-theorem quotientOneValue_two_image (k r₁ r₂ m : Int) (hr₂ : 0 ≤ r₂) (hr₁ : r₂ ≤ r₁ ∧ r₁ < k) :
+theorem quotientOneValue_two_image
+    (k r₁ r₂ m : Int) (hr₂ : 0 ≤ r₂) (hr₁ : r₂ ≤ r₁ ∧ r₁ < k) :
     (∃ r₂' : Int, r₂ ≤ r₂' ∧ r₂' < r₁ ∧ quotientOneValue k 2 r₁ r₂' = m) ↔
-    (max 3 (r₂ + 1) ≤ m ∧ m ≤ r₁) ∨ (r₂ ≤ 1 ∧ 2 ≤ r₁ ∧ m = k + 2) ∨
+      (max 3 (r₂ + 1) ≤ m ∧ m ≤ r₁) ∨
+      (r₂ ≤ 1 ∧ 2 ≤ r₁ ∧ m = k + 2) ∨
       (r₂ = 0 ∧ 1 ≤ r₁ ∧ m = k + 3) := by
   simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true]
   constructor
@@ -37,13 +39,18 @@ theorem blockValue_quotientZero (k q₂ r₁ r₂ : Int) (hq₂ : 0 ≤ q₂) :
     blockValue k 0 q₂ r₁ r₂ = if q₂ = 1 ∧ r₂ < r₁ then r₂ + 2 else q₂ % 2 := by
   simp [blockValue, orderedBlockValue, hq₂, adjacentStripValue, quotientParity]
 
-theorem blockValue_eq_quotientParity (k q₁ q₂ r₁ r₂ : Int) (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂)
-    (hd : ¬ (q₂ = q₁ + 1 ∧ r₂ < r₁)) : blockValue k q₁ q₂ r₁ r₂ = quotientParity q₁ q₂ := by
+theorem blockValue_eq_quotientParity
+    (k q₁ q₂ r₁ r₂ : Int)
+    (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂)
+    (hd : ¬ (q₂ = q₁ + 1 ∧ r₂ < r₁)) :
+    blockValue k q₁ q₂ r₁ r₂ = quotientParity q₁ q₂ := by
   simp [blockValue, orderedBlockValue, hqle, show q₁ ≠ 1 by omega, hd]
 
 /-- An adjacent strip above the bottom quotients has the same label in either coordinate order. -/
-theorem blockValue_adjacent_strip (k q₁ q₂ r₁ r₂ : Int) (hq₁ : 2 ≤ q₁) (hq₂ : q₂ = q₁ + 1)
-    (hrlt : r₂ < r₁) : blockValue k q₁ q₂ r₁ r₂ = 4 + stripOffset k q₁ r₁ r₂ ∧
+theorem blockValue_adjacent_strip
+    (k q₁ q₂ r₁ r₂ : Int)
+    (hq₁ : 2 ≤ q₁) (hq₂ : q₂ = q₁ + 1) (hrlt : r₂ < r₁) :
+    blockValue k q₁ q₂ r₁ r₂ = 4 + stripOffset k q₁ r₁ r₂ ∧
     blockValue k q₂ q₁ r₂ r₁ = 4 + stripOffset k q₁ r₁ r₂ := by
   subst q₂
   have hval : blockValue k q₁ (q₁ + 1) r₁ r₂ = 4 + stripOffset k q₁ r₁ r₂ := by

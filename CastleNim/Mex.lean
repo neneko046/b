@@ -97,7 +97,8 @@ theorem IntPosition.MexWithHeightBound.toWitnessCap (k a b : Nat) (cap : Int) (h
 
 theorem finite_mex_of_height_bound (k N : Nat) (p : Nat × Nat) (cap : Nat)
     (hp : InsideBoard N p) (h : CastleNim.MexWithHeightBound k p cap)
-    (hc : cap < N) : IsMex (IsFiniteMove k N p) (fun p' => infiniteGrundyFormula k p'.1 p'.2)
+    (hc : cap < N) :
+    IsMex (IsFiniteMove k N p) (fun p' => infiniteGrundyFormula k p'.1 p'.2)
       (infiniteGrundyFormula k p.1 p.2) := by
   refine ⟨fun p' hmove => h.1 p' hmove.2.1, ?_⟩
   intro m hm
