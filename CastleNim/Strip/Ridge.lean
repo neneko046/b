@@ -70,9 +70,9 @@ theorem ridge_residual_iff (q a n m : Int) (hq : 4 ≤ q)
   clear hfloor
   rcases (show a = 3 ∨ a = 4 ∨ a = 5 by omega) with rfl | rfl | rfl <;>
     by_cases h5 : q = 5 <;> by_cases h6 : q = 6 <;> by_cases h7 : q = 7 <;>
-    simp (disch := omega) only [ridgeExcess, ite_eq_left, ite_eq_right, true_and,
-      false_and, false_or] at hle ⊢ <;>
-    (repeat' first | omega | split at hle | split)
+    simp (disch := omega) only [ridgeExcess, ite_eq_left, ite_eq_right,
+      ite_true, ite_false] at hle ⊢ <;>
+    (repeat' first | contradiction | omega | split at hle | split)
 
 theorem ridge_bounds (q a n : Int)
     (hq : 4 ≤ q) (ha : 2 ≤ a) (hn : 1 ≤ n) (hn4 : n ≤ 4) :
