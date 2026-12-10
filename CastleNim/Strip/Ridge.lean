@@ -21,14 +21,59 @@ theorem bandOffset_ridge_eq_add (q a n : Int) (hq : 4 ≤ q) (ha : 2 ≤ a)
 private theorem ridgeInterior (q a n : Int) (hq : 5 ≤ q) (ha : 3 ≤ a)
     (hn : 1 ≤ n ∧ n ≤ 3) :
     let L := max 6 (a + n - 1)
-    let D := a + n + ridgeExcess (q - 1) (a - 1) (n + 1)
+    let D := bandOffset (q - 1) (a - 1) 6 (n + 1)
     L ≤ D ∧ D ≤ L + 2 ∧ (a = 3 → D = L) ∧
-      a + n + ridgeExcess q a n = L + (if D = L + 1 then 2 else 1) := by
+      bandOffset q a 6 n = L + (if D = L + 1 then 2 else 1) := by
   dsimp only
+  rw [bandOffset_ridge_eq_add q a n (by omega) (by omega) (by omega),
+    bandOffset_ridge_eq_add (q - 1) (a - 1) (n + 1) (by omega) (by omega) (by omega)]
   rcases (show q = 5 ∨ q = 6 ∨ q = 7 ∨ 8 ≤ q by omega) with rfl | rfl | rfl | hq8 <;>
     rcases (show n = 1 ∨ n = 2 ∨ n = 3 by omega) with rfl | rfl | rfl <;>
     rcases (show a = 3 ∨ a = 4 ∨ a = 5 ∨ 6 ≤ a by omega) with rfl | rfl | rfl | ha6 <;>
     simp (disch := omega) [ridgeExcess] <;> omega
+
+/-- All three boundary faces of the exceptional ridge have the same value. -/
+private theorem ridgeBoundary (q a n : Int) (hq : 4 ≤ q) (ha : 2 ≤ a)
+    (hn : 1 ≤ n ∧ n ≤ 4) (hb : a = 2 ∨ q = 4 ∨ n = 4) :
+    bandOffset q a 6 n = max 6 (a + n) := by
+  rw [bandOffset_ridge_eq_add q a n hq ha hn]
+  rcases hb with rfl | rfl | rfl <;>
+    simp (disch := omega) [ridgeExcess] <;> omega
+
+/-- A bounded recursive evaluator of the ridge, independent of the closed formula.
+    Every interior step increases the margin, so three steps suffice. -/
+def ridgeRec : Nat → Int → Int → Int → Int
+  | 0, _, a, n => max 6 (a + n)
+  | fuel + 1, q, a, n =>
+    if a ≤ 2 ∨ q ≤ 4 ∨ 4 ≤ n then max 6 (a + n)
+    else
+      let L := max 6 (a + n - 1)
+      let D := ridgeRec fuel (q - 1) (a - 1) (n + 1)
+      L + (if D = L + 1 then 2 else 1)
+
+/-- Fuel sufficient to reach the margin boundary gives the original ridge label. -/
+theorem bandOffset_eq_ridgeRec (fuel : Nat) (q a n : Int)
+    (hq : 4 ≤ q) (ha : 2 ≤ a) (hn : 1 ≤ n ∧ n ≤ 4)
+    (hf : 4 ≤ n + (fuel : Int)) :
+    bandOffset q a 6 n = ridgeRec fuel q a n := by
+  induction fuel generalizing q a n with
+  | zero =>
+    rw [ridgeRec]
+    exact ridgeBoundary q a n hq ha hn (by omega)
+  | succ fuel ih =>
+    by_cases hb : a ≤ 2 ∨ q ≤ 4 ∨ 4 ≤ n
+    · rw [ridgeRec, ite_eq_left hb]
+      exact ridgeBoundary q a n hq ha hn (by omega)
+    · rw [ridgeRec, ite_eq_right hb]
+      have h := ridgeInterior q a n (by omega) (by omega) (by omega)
+      dsimp only at h
+      rw [← ih (q - 1) (a - 1) (n + 1) (by omega) (by omega) (by omega) (by omega)]
+      exact h.2.2.2
+
+theorem bandOffset_eq_ridgeRec_three (q a n : Int) (hq : 4 ≤ q)
+    (ha : 2 ≤ a) (hn : 1 ≤ n ∧ n ≤ 4) :
+    bandOffset q a 6 n = ridgeRec 3 q a n :=
+  bandOffset_eq_ridgeRec 3 q a n hq ha hn (by omega)
 
 private theorem ridge_floor (q a n : Int) (hq : 4 ≤ q) (ha : 4 ≤ a)
     (hn : 1 ≤ n ∧ n ≤ 4) :
@@ -47,8 +92,7 @@ theorem ridge_residual_iff (q a n m : Int) (hq : 4 ≤ q)
       (4 ≤ a ∧ bandOffset (q - 1) 2 (a + 3) (n + 1) = m) ∨
       (3 ≤ a ∧ bandOffset (q - 1) (a - 1) 6 (n + 1) = m) := by
   by_cases ha2 : a = 2
-  · subst a
-    simp (disch := omega) [bandOffset, layerBandOffset, Stationary.bandOffset] at hle ⊢
+  · rw [ridgeBoundary q a n hq ha hn (Or.inl ha2)] at hle ⊢
     omega
   have ha3 : 3 ≤ a := by omega
   have hfloor : (4 ≤ a ∧ bandOffset (q - 1) 2 (a + 3) (n + 1) = m) ↔
@@ -60,10 +104,7 @@ theorem ridge_residual_iff (q a n m : Int) (hq : 4 ≤ q)
   simp only [ha3, true_and]
   by_cases he : q = 4 ∨ n = 4
   · rw [ite_eq_left he]
-    have hsrc : bandOffset q a 6 n = max 6 (a + n) := by
-      rw [bandOffset_ridge_eq_add q a n hq ha hn]
-      rcases he with rfl | rfl <;>
-        simp (disch := omega) [ridgeExcess] <;> omega
+    have hsrc := ridgeBoundary q a n hq ha hn (Or.inr he)
     have hdiag : bandOffset (q - 1) (a - 1) 6 (n + 1) =
         if q = 4 then n + 2 else 6 := by
       rcases he with rfl | rfl <;>
@@ -73,9 +114,6 @@ theorem ridge_residual_iff (q a n m : Int) (hq : 4 ≤ q)
     rw [hdiag]
     split <;> omega
   rw [ite_eq_right he]
-  rw [bandOffset_ridge_eq_add q a n hq ha hn] at hle ⊢
-  rw [bandOffset_ridge_eq_add (q - 1) (a - 1) (n + 1)
-    (by omega) (by omega) (by omega)]
   have h := ridgeInterior q a n (by omega) ha3 (by omega)
   dsimp only at h
   split at h <;> omega
