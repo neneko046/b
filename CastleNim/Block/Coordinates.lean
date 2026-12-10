@@ -19,7 +19,8 @@ theorem blockCoord_lt_of_quotient_lt (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < k)
 def LexLE (q₁ r₁ q₂ r₂ : Int) : Prop := q₁ < q₂ ∨ (q₁ = q₂ ∧ r₁ ≤ r₂)
 
 theorem LexLE.trans {q₁ r₁ q₂ r₂ q₃ r₃ : Int}
-    (h₁ : LexLE q₁ r₁ q₂ r₂) (h₂ : LexLE q₂ r₂ q₃ r₃) : LexLE q₁ r₁ q₃ r₃ := by
+    (h₁ : LexLE q₁ r₁ q₂ r₂) (h₂ : LexLE q₂ r₂ q₃ r₃) :
+    LexLE q₁ r₁ q₃ r₃ := by
   unfold LexLE at *
   omega
 
@@ -50,7 +51,8 @@ theorem blockCoord_eq_iff (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < k)
     rfl
 
 theorem blockCoord_nonneg_iff (k q r : Int) (hk : 0 < k)
-    (hr : 0 ≤ r ∧ r < k) : 0 ≤ q * k + r ↔ 0 ≤ q := by
+    (hr : 0 ≤ r ∧ r < k) :
+    0 ≤ q * k + r ↔ 0 ≤ q := by
   have hh := blockCoord_le_iff_lexLE k 0 q 0 r hk (by omega) hr
   simp only [Int.zero_mul, Int.zero_add, LexLE] at hh
   omega

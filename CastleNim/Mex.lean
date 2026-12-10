@@ -65,7 +65,8 @@ theorem nat_no_hit_of_int (f : Int → Int → Int) (a b : Nat) (p' : Nat × Nat
 
 theorem nat_witness_of_int (f : Int → Int → Int) (k a b : Nat) (cap : Int)
     (hwit : ∀ m : Int, 0 ≤ m → m < f a b →
-      ∃ a' b', IntPosition.IsMove k a b a' b' ∧ max a' b' ≤ cap ∧ f a' b' = m)
+      ∃ a' b', IntPosition.IsMove k a b a' b' ∧
+        max a' b' ≤ cap ∧ f a' b' = m)
     (m : Nat) (hm : m < (f a b).toNat) :
     ∃ p' : Nat × Nat, IsMove k (a, b) p' ∧ (f p'.1 p'.2).toNat = m ∧
       (max p'.1 p'.2 : Int) ≤ cap := by

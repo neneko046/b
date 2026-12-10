@@ -17,13 +17,17 @@ def MexAtSourceHeight (k q₁ q₂ r₁ r₂ : Int) : Prop :=
   Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂
 
 /-- Low labels of the initial strip have witnesses unchanged by the boundary correction. -/
-theorem initialStrip_low_witness (k r₁ r₂ capr m : Int) (hr₂ : 0 ≤ r₂)
+theorem initialStrip_low_witness
+    (k r₁ r₂ capr m : Int) (hr₂ : 0 ≤ r₂)
     (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hr₂cap : r₂ ≤ capr)
     (hcaprk : capr < k) (hm0 : 0 ≤ m) (hm4 : m ≤ 4)
     (hmcap : m ≤ capr + 2) (hfour : m = 4 → 4 ≤ k) :
     ∃ q₁' q₂' r₁' r₂', IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂' ∧
-      LexLE q₁' r₁' 3 capr ∧ LexLE q₂' r₂' 3 capr ∧ blockValue k q₁' q₂' r₁' r₂' = m ∧
-      ((q₁' = 2 ∧ q₂' = 2) ∨ (q₁' = 3 ∧ q₂' = 2 ∧ r₁' = r₂') ∨ (q₁' = 1 ∧ q₂' = 3)) := by
+      LexLE q₁' r₁' 3 capr ∧ LexLE q₂' r₂' 3 capr ∧
+      blockValue k q₁' q₂' r₁' r₂' = m ∧
+      ((q₁' = 2 ∧ q₂' = 2) ∨
+        (q₁' = 3 ∧ q₂' = 2 ∧ r₁' = r₂') ∨
+        (q₁' = 1 ∧ q₂' = 3)) := by
   rcases (show m = 0 ∨ m = 1 ∨ 2 ≤ m by omega) with rfl | rfl | hm
   case' inl => refine ⟨2, 2, 0, r₂, ?_, ?_, ?_, rfl, by omega⟩
   case' inr.inl =>
@@ -39,12 +43,14 @@ theorem initialStrip_low_witness (k r₁ r₂ capr m : Int) (hr₂ : 0 ≤ r₂)
     | (unfold LexLE; omega)
 
 /-- Ordinary blocks and later strips share the same capped parity witnesses. -/
-theorem parity_witness (k q₁ q₂ r₁ r₂ m : Int) (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂)
+theorem parity_witness
+    (k q₁ q₂ r₁ r₂ m : Int) (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂)
     (ho : q₁ < q₂ ∨ r₁ ≤ r₂) (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (hm : 0 ≤ m ∧ m < 4)
     (hc : m < quotientParity q₁ q₂ ∨ (3 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁)) :
     ∃ q₁' q₂' r₁' r₂', IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ∧
-      LexLE q₁' r₁' q₂ r₂ ∧ LexLE q₂' r₂' q₂ r₂ ∧ blockValue k q₁' q₂' r₁' r₂' = m := by
+      LexLE q₁' r₁' q₂ r₂ ∧ LexLE q₂' r₂' q₂ r₂ ∧
+      blockValue k q₁' q₂' r₁' r₂' = m := by
   unfold quotientParity at hc
   by_cases hbit : m / 2 = q₁ % 2
   · by_cases hm1 : m % 2 = 1
@@ -80,15 +86,18 @@ theorem parity_witness (k q₁ q₂ r₁ r₂ m : Int) (hq₁ : 2 ≤ q₁) (hql
 
 /-- Transport successor labels. `bounded` is `False` for unrestricted hits
     and `True` for capped hits. -/
-theorem hitsValue_iff (k q₁ q₂ r₁ r₂ capq capr : Int) (hk : 0 < k)
+theorem hitsValue_iff
+    (k q₁ q₂ r₁ r₂ capq capr : Int) (hk : 0 < k)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) (hcapr : 0 ≤ capr ∧ capr < k)
     (f : Int → Int → Int) (g : Int → Int → Int → Int → Int)
-    (he : ∀ q₁' q₂' r₁' r₂', 0 ≤ r₁' ∧ r₁' < k → 0 ≤ r₂' ∧ r₂' < k →
+    (he : ∀ q₁' q₂' r₁' r₂',
+      0 ≤ r₁' ∧ r₁' < k → 0 ≤ r₂' ∧ r₂' < k →
       f (q₁' * k + r₁') (q₂' * k + r₂') = g q₁' q₂' r₁' r₂') (bounded : Prop) (m : Int) :
     (∃ a' b', IntPosition.IsMove k (q₁ * k + r₁) (q₂ * k + r₂) a' b' ∧
       (bounded → max a' b' ≤ capq * k + capr) ∧ f a' b' = m) ↔
-    ∃ q₁' q₂' r₁' r₂', IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ∧
-      (bounded → LexLE q₁' r₁' capq capr ∧ LexLE q₂' r₂' capq capr) ∧ g q₁' q₂' r₁' r₂' = m := by
+      ∃ q₁' q₂' r₁' r₂', IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ∧
+        (bounded → LexLE q₁' r₁' capq capr ∧ LexLE q₂' r₂' capq capr) ∧
+        g q₁' q₂' r₁' r₂' = m := by
   have hbounds (q₁' q₂' r₁' r₂' : Int) (hr₁' : 0 ≤ r₁' ∧ r₁' < k) (hr₂' : 0 ≤ r₂' ∧ r₂' < k) :
       max (q₁' * k + r₁') (q₂' * k + r₂') ≤ capq * k + capr ↔
         LexLE q₁' r₁' capq capr ∧ LexLE q₂' r₂' capq capr := by

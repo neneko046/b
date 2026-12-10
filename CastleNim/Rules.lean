@@ -12,9 +12,10 @@ def IsMove (k : Nat) (p p' : Nat × Nat) : Prop :=
     p'.1 + p'.2 < p.1 + p.2
 
 /-- Directional characterization of a legal move. -/
-theorem isMove_iff (k : Nat) (p p' : Nat × Nat) : IsMove k p p' ↔
-  (p'.1 + k = p.1 ∧ p.2 ≤ p'.2 + k ∧ p'.2 < p.2 + k) ∨
-  (p'.2 + k = p.2 ∧ p.1 ≤ p'.1 + k ∧ p'.1 < p.1 + k) := by
+theorem isMove_iff (k : Nat) (p p' : Nat × Nat) :
+    IsMove k p p' ↔
+      (p'.1 + k = p.1 ∧ p.2 ≤ p'.2 + k ∧ p'.2 < p.2 + k) ∨
+      (p'.2 + k = p.2 ∧ p.1 ≤ p'.1 + k ∧ p'.1 < p.1 + k) := by
   unfold IsMove
   omega
 

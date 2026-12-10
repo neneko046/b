@@ -5,11 +5,13 @@ namespace CastleNim.Strip
 open Block
 
 /-- Every high-valued strip move belongs to one of the three rays and is capped. -/
-theorem stripHits_and_caps_of_blockValue_eq (k q r₁ r₂ q₁' q₂' r₁' r₂' m : Int) (hq : 3 ≤ q)
+theorem stripHits_and_caps_of_blockValue_eq
+    (k q r₁ r₂ q₁' q₂' r₁' r₂' m : Int) (hq : 3 ≤ q)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hm0 : 0 ≤ m)
     (hm : IsBlockMove k q (q + 1) r₁ r₂ q₁' q₂' r₁' r₂')
     (hv : blockValue k q₁' q₂' r₁' r₂' = 4 + m) :
-    StripHits k q r₁ r₂ m ∧ LexLE q₁' r₁' (q + 1) r₂ ∧ LexLE q₂' r₂' (q + 1) r₂ := by
+    StripHits k q r₁ r₂ m ∧
+    LexLE q₁' r₁' (q + 1) r₂ ∧ LexLE q₂' r₂' (q + 1) r₂ := by
   unfold IsBlockMove IsBlockShift at hm
   have hg := (blockValue_ge_four_iff_adjacent k q₁' q₂' r₁' r₂'
     (by omega) (by omega) (by omega)).1 (by omega)
