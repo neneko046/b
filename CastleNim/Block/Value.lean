@@ -6,6 +6,15 @@ namespace CastleNim.Block
 def blockValue (k q₁ q₂ r₁ r₂ : Int) : Int :=
   if q₁ ≤ q₂ then orderedBlockValue k q₁ q₂ r₁ r₂ else orderedBlockValue k q₂ q₁ r₂ r₁
 
+theorem blockValue_comm (k q₁ q₂ r₁ r₂ : Int) :
+    blockValue k q₁ q₂ r₁ r₂ = blockValue k q₂ q₁ r₂ r₁ := by
+  rcases Int.lt_trichotomy q₁ q₂ with h | rfl | h
+  · simp [blockValue, show q₁ ≤ q₂ by omega, show ¬ q₂ ≤ q₁ by omega]
+  · by_cases h : q₁ = 1 <;>
+      simp [blockValue, orderedBlockValue, quotientOneValue, h, Int.max_comm,
+        show q₁ ≠ q₁ + 1 by omega]
+  · simp [blockValue, show q₂ ≤ q₁ by omega, show ¬ q₁ ≤ q₂ by omega]
+
 theorem blockValue_quotientOne (k q₂ r₁ r₂ : Int) (hq₂ : 1 ≤ q₂) :
     blockValue k 1 q₂ r₁ r₂ = quotientOneValue k q₂ r₁ r₂ := by
   simp [blockValue, orderedBlockValue, hq₂]
@@ -44,13 +53,8 @@ theorem infiniteGrundyFormulaInt_eq_blockValue (k q₁ q₂ r₁ r₂ : Int) (hk
   · have hba : q₂ * k + r₂ ≤ q₁ * k + r₁ := by omega
     have hq := Int.ediv_le_ediv hk hba
     rw [hq₂, hq₁] at hq
+    rw [blockValue_comm k q₁ q₂ r₁ r₂]
     simp only [infiniteGrundyFormulaInt, Int.min_eq_right hba, Int.max_eq_left hba,
-      hq₁, hq₂, hrem₁, hrem₂, blockValue]
-    split
-    · have he : q₁ = q₂ := by omega
-      subst q₂
-      by_cases hq₁one : q₁ = 1 <;>
-        simp [orderedBlockValue, quotientOneValue, hq₁one, Int.max_comm, show q₁ ≠ q₁ + 1 by omega]
-    · rfl
+      hq₁, hq₂, hrem₁, hrem₂, blockValue, ite_eq_left hq]
 
 end CastleNim.Block

@@ -8,8 +8,10 @@ private theorem blockValue_adjacent_strip (k q₁ q₂ r₁ r₂ : Int) (hq₁ :
     (hrlt : r₂ < r₁) : blockValue k q₁ q₂ r₁ r₂ = 4 + stripOffset k q₁ r₁ r₂ ∧
     blockValue k q₂ q₁ r₂ r₁ = 4 + stripOffset k q₁ r₁ r₂ := by
   subst q₂
-  simp [blockValue, orderedBlockValue, adjacentStripValue, show q₁ ≤ q₁ + 1 by omega,
-    show ¬ q₁ + 1 ≤ q₁ by omega, show q₁ ≠ 1 by omega, show q₁ ≠ 0 by omega, hrlt]
+  have hval : blockValue k q₁ (q₁ + 1) r₁ r₂ = 4 + stripOffset k q₁ r₁ r₂ := by
+    simp [blockValue, orderedBlockValue, adjacentStripValue, show q₁ ≤ q₁ + 1 by omega,
+      show q₁ ≠ 1 by omega, show q₁ ≠ 0 by omega, hrlt]
+  exact ⟨hval, (blockValue_comm k (q₁ + 1) q₁ r₂ r₁).trans hval⟩
 
 /-- Every high-valued strip move belongs to one of the three rays and is capped. -/
 theorem stripHits_and_caps_of_blockValue_eq (k q r₁ r₂ q₁' q₂' r₁' r₂' m : Int) (hq : 3 ≤ q)
@@ -49,25 +51,20 @@ theorem stripHits_iff_exists_capped_blockMove (k q r₁ r₂ m : Int) (hq : 3 �
         blockValue k q₁' q₂' r₁' r₂' = 4 + m := by
   constructor
   · intro hhit
+    suffices hwit : ∃ q₁' q₂' r₁' r₂',
+        IsBlockMove k q (q + 1) r₁ r₂ q₁' q₂' r₁' r₂' ∧
+        blockValue k q₁' q₂' r₁' r₂' = 4 + m by
+      obtain ⟨q₁', q₂', r₁', r₂', hmove, hv⟩ := hwit
+      obtain ⟨_, hcap₁, hcap₂⟩ := stripHits_and_caps_of_blockValue_eq k q r₁ r₂
+        q₁' q₂' r₁' r₂' m hq hr₂ hrlt hr₁k hm0 hmove hv
+      exact ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hv⟩
     rcases (stripHits_iff_rays k q r₁ r₂ m hr₂ hr₁k).1 hhit with
       ⟨r', hlo, hhi, hv⟩ | ⟨r', hlo, hhi, hv⟩ | ⟨r', hlo, hhi, hv⟩
-    · refine ⟨q - 1, q, r₁, r', ?_, ?_, ?_, ?_⟩ <;>
-        first
-        | (unfold IsBlockMove IsBlockShift; omega)
-        | (unfold LexLE; omega)
-        | skip
+    · refine ⟨q - 1, q, r₁, r', by unfold IsBlockMove IsBlockShift; omega, ?_⟩
       rw [(blockValue_adjacent_strip k (q - 1) q r₁ r' (by omega) (by omega) (by omega)).1, hv]
-    · refine ⟨q - 1, q, r', r₂, ?_, ?_, ?_, ?_⟩ <;>
-        first
-        | (unfold IsBlockMove IsBlockShift; omega)
-        | (unfold LexLE; omega)
-        | skip
+    · refine ⟨q - 1, q, r', r₂, by unfold IsBlockMove IsBlockShift; omega, ?_⟩
       rw [(blockValue_adjacent_strip k (q - 1) q r' r₂ (by omega) (by omega) (by omega)).1, hv]
-    · refine ⟨q + 1, q, r', r₂, ?_, ?_, ?_, ?_⟩ <;>
-        first
-        | (unfold IsBlockMove IsBlockShift; omega)
-        | (unfold LexLE; omega)
-        | skip
+    · refine ⟨q + 1, q, r', r₂, by unfold IsBlockMove IsBlockShift; omega, ?_⟩
       rw [(blockValue_adjacent_strip k q (q + 1) r₂ r' (by omega) rfl (by omega)).2, hv]
   · rintro ⟨q₁', q₂', r₁', r₂', hm, _, _, hv⟩
     exact (stripHits_and_caps_of_blockValue_eq k q r₁ r₂ q₁' q₂' r₁' r₂' m
