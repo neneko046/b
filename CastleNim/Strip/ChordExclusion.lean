@@ -41,9 +41,9 @@ theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
   · have hcase := hordinary hvpos hord
     have hcase' := hordinary' hvpos hord
     clear hordinary hordinary' hexceptional hexceptional'
-    unfold IsOrdinaryLevelLine at hcase hcase'
-    rcases hcase with hcase | hcase | hcase <;>
-      rcases hcase' with hcase' | hcase' | hcase' <;> omega
+    have hlt := (ordinaryLevelLine_intersection_iff k q a b v v hq ha1
+      (by omega) (by omega) hvpos (Int.le_refl _) hcase).1 ⟨a', b', hm, ha'1, hcase'⟩
+    omega
   have hcase := hexceptional hq (by omega) (by omega)
   have hq4 : 4 ≤ q := by rcases hcase with hcase | hcase <;> omega
   have hcase' := hexceptional' (by omega) (by omega) (by omega)

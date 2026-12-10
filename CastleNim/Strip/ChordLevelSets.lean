@@ -69,4 +69,33 @@ theorem orderedChordOffset_eq_ordinary_iff (k q a b v : Int)
           (by omega) (by omega) (by omega)]
         omega
 
+/-- Below or at an ordinary source label, a legal successor ray meets a
+    positive target level line exactly when the target label is strictly smaller. -/
+theorem ordinaryLevelLine_intersection_iff (k q a b v m : Int)
+    (hq : 3 ≤ q) (ha : 1 ≤ a) (hd : 2 ≤ b - a) (hn : 1 ≤ k + 2 - b)
+    (hm : 0 < m) (hle : m ≤ v) (hv : IsOrdinaryLevelLine k q a b v) :
+    (∃ x y, IsChordMove k a b x y ∧ 1 ≤ x ∧
+      IsOrdinaryLevelLine k (q - 1) x y m) ↔ m < v := by
+  constructor
+  · rintro ⟨x, y, hmove, hx, ht⟩
+    by_cases he : m = v
+    · subst m
+      unfold IsChordMove at hmove
+      unfold IsOrdinaryLevelLine at hv ht
+      rcases hv with hv | hv | hv <;> rcases ht with ht | ht | ht <;> omega
+    · omega
+  · intro hlt
+    unfold IsOrdinaryLevelLine at hv
+    rcases hv with hv | hv | ⟨haeq, hb, hb', hleft, _⟩
+    · refine ⟨b - 1, k - 3 - m, ?_, by omega, ?_⟩
+      · unfold IsChordMove; omega
+      · unfold IsOrdinaryLevelLine; omega
+    · refine ⟨b - 1, k + 2 - m, ?_, by omega, ?_⟩
+      · unfold IsChordMove; omega
+      · unfold IsOrdinaryLevelLine; omega
+    · have ha2 := hleft hq
+      refine ⟨a - 1, k - 3 - m, ?_, by omega, ?_⟩
+      · unfold IsChordMove; omega
+      · unfold IsOrdinaryLevelLine; omega
+
 end CastleNim.Strip.Chord

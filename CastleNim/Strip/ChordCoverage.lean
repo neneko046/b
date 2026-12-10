@@ -13,7 +13,6 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
   obtain ⟨⟨_, hzero⟩, hordinary, hexceptional⟩ :=
     bandOffset_level_cases k q a b v
       (by omega) (by omega) (by omega) (by omega) hval
-  unfold IsOrdinaryLevelLine at hordinary
   change m < v at hlt
   have ha : 1 ≤ a := by omega
   by_cases hz : m = 0
@@ -25,14 +24,13 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
       orderedChordOffset k (q - 1) x y = m :=
     (orderedChordOffset_eq_ordinary_iff k (q - 1) x y m (by omega) hx hd hn (by omega) ho).2 h
   unfold IsOrdinaryLevelLine at hline
-  by_cases hl : 2 ≤ a ∧ k - 3 ≤ b ∧ m < k - 3 - a
-  · exact ⟨a - 1, k - 3 - m, by unfold IsChordMove; omega, by apply hline <;> omega⟩
   by_cases ho : v ≤ 5 ∨ v ≤ k - 5
-  · rcases hordinary (by omega) ho with h | h | ⟨ha_eq, hb_lower, hb_bound, hleft, _⟩
-    · exact ⟨b - 1, k - 3 - m, by unfold IsChordMove; omega, by apply hline <;> omega⟩
-    · exact ⟨b - 1, k + 2 - m, by unfold IsChordMove; omega, by apply hline <;> omega⟩
-    · have ha₂ := hleft hq
-      omega
+  · obtain ⟨x, y, hmove, hx, hlevel⟩ :=
+      (ordinaryLevelLine_intersection_iff k q a b v m hq ha (by omega) (by omega)
+        (by omega) (by omega) (hordinary (by omega) ho)).2 hlt
+    have hgeom := hmove
+    unfold IsChordMove at hgeom
+    exact ⟨x, y, hmove, hline x y hx (by omega) (by omega) (by omega) hlevel⟩
   rcases hexceptional hq (by omega) (by omega) with h | h
   · exact ⟨1, k + 2 - m, by unfold IsChordMove; omega, by apply hline <;> omega⟩
   · obtain ⟨hq4, ha2, hd, hn, _, _, hvalue⟩ := h
