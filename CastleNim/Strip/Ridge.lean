@@ -17,14 +17,18 @@ theorem bandOffset_ridge_eq_add (q a n : Int) (hq : 4 ≤ q) (ha : 2 ≤ a)
       Stationary.bandOffset, ridgeExcess, ite_eq_left, ite_eq_right, true_and] <;>
     (repeat' first | omega | split)
 
-/-- In the large ridge, diagonal moves exchange the two excess bits. -/
-private theorem ridgeExcess_diagonal (q a n : Int) (hq : 5 ≤ q) (ha : 6 ≤ a)
+/-- The residual mex is determined by the diagonal label relative to the floor. -/
+private theorem ridgeInterior (q a n : Int) (hq : 5 ≤ q) (ha : 3 ≤ a)
     (hn : 1 ≤ n ∧ n ≤ 3) :
-    0 ≤ ridgeExcess q a n ∧ 0 ≤ ridgeExcess (q - 1) (a - 1) (n + 1) ∧
-      ridgeExcess q a n + ridgeExcess (q - 1) (a - 1) (n + 1) = 1 := by
-  by_cases h5 : q = 5 <;> by_cases h6 : q = 6 <;> by_cases h7 : q = 7 <;>
-    simp (disch := omega) only [ridgeExcess, ite_eq_left, ite_eq_right, true_and] <;>
-    (repeat' first | omega | split)
+    let L := max 6 (a + n - 1)
+    let D := a + n + ridgeExcess (q - 1) (a - 1) (n + 1)
+    L ≤ D ∧ D ≤ L + 2 ∧ (a = 3 → D = L) ∧
+      a + n + ridgeExcess q a n = L + (if D = L + 1 then 2 else 1) := by
+  dsimp only
+  rcases (show q = 5 ∨ q = 6 ∨ q = 7 ∨ 8 ≤ q by omega) with rfl | rfl | rfl | hq8 <;>
+    rcases (show n = 1 ∨ n = 2 ∨ n = 3 by omega) with rfl | rfl | rfl <;>
+    simp (disch := omega) only [ridgeExcess, ite_eq_left, ite_eq_right, ite_true, ite_false] <;>
+    (repeat' first | contradiction | omega | split)
 
 private theorem ridge_floor (q a n : Int) (hq : 4 ≤ q) (ha : 4 ≤ a)
     (hn : 1 ≤ n ∧ n ≤ 4) :
@@ -64,15 +68,9 @@ theorem ridge_residual_iff (q a n m : Int) (hq : 4 ≤ q)
   rw [bandOffset_ridge_eq_add q a n hq ha hn] at hle ⊢
   rw [bandOffset_ridge_eq_add (q - 1) (a - 1) (n + 1)
     (by omega) (by omega) (by omega)]
-  by_cases hlarge : 6 ≤ a
-  · have hbit := ridgeExcess_diagonal q a n (by omega) hlarge (by omega)
-    omega
-  clear hfloor
-  rcases (show a = 3 ∨ a = 4 ∨ a = 5 by omega) with rfl | rfl | rfl <;>
-    by_cases h5 : q = 5 <;> by_cases h6 : q = 6 <;> by_cases h7 : q = 7 <;>
-    simp (disch := omega) only [ridgeExcess, ite_eq_left, ite_eq_right,
-      ite_true, ite_false] at hle ⊢ <;>
-    (repeat' first | contradiction | omega | split at hle | split)
+  have h := ridgeInterior q a n (by omega) ha3 (by omega)
+  dsimp only at h
+  split at h <;> omega
 
 theorem ridge_bounds (q a n : Int)
     (hq : 4 ≤ q) (ha : 2 ≤ a) (hn : 1 ≤ n) (hn4 : n ≤ 4) :
