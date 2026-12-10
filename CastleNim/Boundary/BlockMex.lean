@@ -1,4 +1,5 @@
 import CastleNim.Formula
+import CastleNim.Mex.Basic
 import CastleNim.Block.NonStrip
 
 namespace CastleNim.Finite
@@ -186,10 +187,26 @@ theorem isMex_boundaryBlockValue
       Block.NonStrip.mexAtSourceHeight k q₁ q₂ r₁ r₂
         (by omega) hin₁.1 ho hsort
         ⟨hin₁.2.1, hin₁.2.2.1⟩ ⟨hin₂.2.1, hin₂.2.2.1⟩ hn
-    -- The boundary correction preserves every label at or below the source value.
-    have hsameLabel (q₁' q₂' r₁' r₂' m : Int)
-        (hm : IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂')
-        (hle : m ≤ blockValue k q₁ q₂ r₁ r₂) :
+    -- First restrict the original successor image to the finite board.
+    let baseHits (m : Int) : Prop :=
+      ∃ q₁' q₂' r₁' r₂', IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ∧
+        blockValue k q₁' q₂' r₁' r₂' = m
+    have hbase : IsIntMex baseHits (blockValue k q₁ q₂ r₁ r₂) := by
+      constructor
+      · rintro ⟨q₁', q₂', r₁', r₂', hm, he⟩
+        exact hno q₁' q₂' r₁' r₂'
+          ((isBoundaryBlockMove_iff k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂').1 hm).1 he
+      · intro m hm0 hm
+        obtain ⟨q₁', q₂', r₁', r₂', hblockMove, hcap₁, hcap₂, hval⟩ := hwit m hm0 hm
+        have hcap : LexLE q₂ r₂ 3 c := hin₂.2.2.2
+        exact ⟨q₁', q₂', r₁', r₂',
+          (isBoundaryBlockMove_iff k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂').2
+            ⟨hblockMove, hcap₁.trans hcap, hcap₂.trans hcap⟩, hval⟩
+    -- Then transport the certificate through changes above the source label.
+    refine hbase.transport (hits' := HitsBlockValue k c q₁ q₂ r₁ r₂) ?_
+    intro m hle
+    have hsameLabel (q₁' q₂' r₁' r₂' : Int)
+        (hm : IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂') :
         blockValue k q₁' q₂' r₁' r₂' = m ↔ boundaryBlockValue k c q₁' q₂' r₁' r₂' = m := by
       by_cases hd : blockValue k q₁' q₂' r₁' r₂' = boundaryBlockValue k c q₁' q₂' r₁' r₂'
       · rw [hd]
@@ -199,14 +216,8 @@ theorem isMex_boundaryBlockValue
         omega
     constructor
     · rintro ⟨q₁', q₂', r₁', r₂', hm, he⟩
-      exact hno q₁' q₂' r₁' r₂' ((isBoundaryBlockMove_iff k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂').1 hm).1
-        ((hsameLabel q₁' q₂' r₁' r₂' _ hm (by omega)).2 he)
-    · intro m hm0 hm
-      obtain ⟨q₁', q₂', r₁', r₂', hblockMove, hcap₁, hcap₂, hval⟩ := hwit m hm0 hm
-      have hcap : LexLE q₂ r₂ 3 c := hin₂.2.2.2
-      have hmove :=
-        (isBoundaryBlockMove_iff k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂').2
-          ⟨hblockMove, hcap₁.trans hcap, hcap₂.trans hcap⟩
-      exact ⟨q₁', q₂', r₁', r₂', hmove, (hsameLabel q₁' q₂' r₁' r₂' m hmove (by omega)).1 hval⟩
+      exact ⟨q₁', q₂', r₁', r₂', hm, (hsameLabel q₁' q₂' r₁' r₂' hm).1 he⟩
+    · rintro ⟨q₁', q₂', r₁', r₂', hm, he⟩
+      exact ⟨q₁', q₂', r₁', r₂', hm, (hsameLabel q₁' q₂' r₁' r₂' hm).2 he⟩
 
 end CastleNim.Finite
