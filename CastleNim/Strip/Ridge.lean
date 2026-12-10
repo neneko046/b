@@ -27,8 +27,8 @@ private theorem ridgeInterior (q a n : Int) (hq : 5 ≤ q) (ha : 3 ≤ a)
   dsimp only
   rcases (show q = 5 ∨ q = 6 ∨ q = 7 ∨ 8 ≤ q by omega) with rfl | rfl | rfl | hq8 <;>
     rcases (show n = 1 ∨ n = 2 ∨ n = 3 by omega) with rfl | rfl | rfl <;>
-    simp (disch := omega) only [ridgeExcess, ite_eq_left, ite_eq_right, ite_true, ite_false] <;>
-    (repeat' first | contradiction | omega | split)
+    rcases (show a = 3 ∨ a = 4 ∨ a = 5 ∨ 6 ≤ a by omega) with rfl | rfl | rfl | ha6 <;>
+    simp (disch := omega) [ridgeExcess] <;> omega
 
 private theorem ridge_floor (q a n : Int) (hq : 4 ≤ q) (ha : 4 ≤ a)
     (hn : 1 ≤ n ∧ n ≤ 4) :
@@ -60,10 +60,18 @@ theorem ridge_residual_iff (q a n m : Int) (hq : 4 ≤ q)
   simp only [ha3, true_and]
   by_cases he : q = 4 ∨ n = 4
   · rw [ite_eq_left he]
-    rcases he with rfl | rfl <;>
-      simp (disch := omega) [bandOffset, layerBandOffset, stripBaseOffset,
-        Stationary.bandOffset, transientRidgeOffset] at hle ⊢ <;>
-      (repeat' first | omega | split at hle | split)
+    have hsrc : bandOffset q a 6 n = max 6 (a + n) := by
+      rw [bandOffset_ridge_eq_add q a n hq ha hn]
+      rcases he with rfl | rfl <;>
+        simp (disch := omega) [ridgeExcess] <;> omega
+    have hdiag : bandOffset (q - 1) (a - 1) 6 (n + 1) =
+        if q = 4 then n + 2 else 6 := by
+      rcases he with rfl | rfl <;>
+        simp (disch := omega) [bandOffset, layerBandOffset, stripBaseOffset,
+          Stationary.bandOffset] <;> (repeat' first | omega | split)
+    rw [hsrc] at hle ⊢
+    rw [hdiag]
+    split <;> omega
   rw [ite_eq_right he]
   rw [bandOffset_ridge_eq_add q a n hq ha hn] at hle ⊢
   rw [bandOffset_ridge_eq_add (q - 1) (a - 1) (n + 1)
