@@ -22,7 +22,8 @@ def InsideBoundaryCoord (k c q r : Int) : Prop :=
   0 ≤ q ∧ 0 ≤ r ∧ r < k ∧ (q < 3 ∨ q = 3 ∧ r ≤ c)
 
 theorem insideBoundaryCoord_iff (k c q r : Int) (hk : 0 < k) (hc : 0 ≤ c ∧ c < k)
-    (hr : 0 ≤ r ∧ r < k) : InsideBoundaryCoord k c q r ↔ 0 ≤ q * k + r ∧ q * k + r ≤ 3 * k + c := by
+    (hr : 0 ≤ r ∧ r < k) :
+    InsideBoundaryCoord k c q r ↔ 0 ≤ q * k + r ∧ q * k + r ≤ 3 * k + c := by
   rw [blockCoord_nonneg_iff k q r hk hr, blockCoord_le_iff_lexLE k q 3 r c hk hr hc]
   unfold InsideBoundaryCoord LexLE
   omega
@@ -93,7 +94,8 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : Int)
     simpa [boundaryBlockValue, blockValue, orderedBlockValue] using he
 
 -- At any ordered nonstrip source, the corrected source value is unchanged.
-theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip (k c q₁ q₂ r₁ r₂ : Int) (ho : q₁ ≤ q₂)
+theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip
+    (k c q₁ q₂ r₁ r₂ : Int) (ho : q₁ ≤ q₂)
     (hn : ¬ (q₁ = 2 ∧ q₂ = 3 ∧ r₂ < r₁)) :
     boundaryBlockValue k c q₁ q₂ r₁ r₂ = blockValue k q₁ q₂ r₁ r₂ := by
   unfold boundaryBlockValue
@@ -115,14 +117,16 @@ private theorem strip_target_values_gt_two (k c r₁ r₂ : Int)
   omega
 
 -- Any change accessible from a nonstrip source is above its mex.
-theorem blockValue_le_two_of_boundaryBlockValue_ne (k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : Int)
+theorem blockValue_le_two_of_boundaryBlockValue_ne
+    (k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : Int)
     (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1) (hin₁ : InsideBoundaryCoord k c q₁ r₁)
     (hin₂ : InsideBoundaryCoord k c q₂ r₂)
     (ho : q₁ ≤ q₂) (hn : ¬ (q₁ = 2 ∧ q₂ = 3 ∧ r₂ < r₁))
     (hm : IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂')
     (hd : blockValue k q₁' q₂' r₁' r₂' ≠ boundaryBlockValue k c q₁' q₂' r₁' r₂') :
-    blockValue k q₁ q₂ r₁ r₂ ≤ 2 ∧ 2 < blockValue k q₁' q₂' r₁' r₂' ∧
-      2 < boundaryBlockValue k c q₁' q₂' r₁' r₂' := by
+    blockValue k q₁ q₂ r₁ r₂ ≤ 2 ∧
+    2 < blockValue k q₁' q₂' r₁' r₂' ∧
+    2 < boundaryBlockValue k c q₁' q₂' r₁' r₂' := by
   have htarget : (q₁' = 2 ∧ q₂' = 3) ∨ (q₁' = 3 ∧ q₂' = 2) := by
     by_cases h23 : q₁' = 2 ∧ q₂' = 3
     · exact Or.inl h23
@@ -150,7 +154,8 @@ theorem blockValue_le_two_of_boundaryBlockValue_ne (k c q₁ q₂ r₁ r₂ q₁
           quotientParity, boundaryStripValue, hlt, show r₂' ≤ r₁' by omega]))
 
 -- No separate nonstrip hypothesis: use the original source-height theorem.
-theorem isMex_boundaryBlockValue (k c q₁ q₂ r₁ r₂ : Int) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1)
+theorem isMex_boundaryBlockValue
+    (k c q₁ q₂ r₁ r₂ : Int) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1)
     (hcase : c = 0 ∨ 4 ≤ k) (hin₁ : InsideBoundaryCoord k c q₁ r₁)
     (hin₂ : InsideBoundaryCoord k c q₂ r₂)
     (ho : q₁ ≤ q₂) (hsort : q₁ < q₂ ∨ r₁ ≤ r₂) :

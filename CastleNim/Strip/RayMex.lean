@@ -16,7 +16,8 @@ def OffsetMex (k d n : Int) (first second : Int → Int) : Prop :=
 theorem OffsetMex.transport {k d n : Int} {first second first' second' : Int → Int}
     (ha : ∀ j, 2 ≤ j → j ≤ d → ∀ m, m ≤ n → (first' j = m ↔ first j = m))
     (hb : ∀ j, d ≤ j → j ≤ k → ∀ m, m ≤ n → (second' j = m ↔ second j = m))
-    (hm : OffsetMex k d n first second) : OffsetMex k d n first' second' := by
+    (hm : OffsetMex k d n first second) :
+    OffsetMex k d n first' second' := by
   refine ⟨?_, ?_, ?_⟩
   · intro j hlo hhi he
     exact hm.1 j hlo hhi ((ha j hlo hhi n (by omega)).mp he)
@@ -73,7 +74,8 @@ theorem stripMexAt_of_chord_successors (k q r₁ r₂ : Int)
       let curr := layerOffset k q (q - r' - 3) (q - r₂ - 4)
       let src := layerOffset k q (q - r₂ - 3) (q - r₁ - 4)
       curr = prev ∨ (src < curr ∧ src < prev))
-    (hm : ChordMexAt (layerOffset k q) (layerOffset k (q - 1)) k (q - r₂ - 3) (r₁ - r₂ + 1)) :
+    (hm : ChordMexAt (layerOffset k q) (layerOffset k (q - 1))
+      k (q - r₂ - 3) (r₁ - r₂ + 1)) :
     StripMexAt k q r₁ r₂ := by
   have ha : ∀ j, 2 ≤ j → j ≤ r₁ - r₂ + 1 → ∀ m, m ≤ stripOffset k q r₁ r₂ →
       (firstSuccessorOffset k q r₁ j = m ↔

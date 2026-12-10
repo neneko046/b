@@ -4,7 +4,8 @@ namespace CastleNim.Block.NonStrip
 
 /-- For low source quotients, the target has at most two as its smaller quotient.
     Abstract the strip offset before comparing the labels. -/
-private theorem low_no_hit (k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : Int) (hk : 0 < k)
+private theorem low_no_hit
+    (k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : Int) (hk : 0 < k)
     (hq₁ : 0 ≤ q₁ ∧ q₁ ≤ 1) (hq₂ : q₁ ≤ q₂)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (hm : IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂') :
@@ -35,7 +36,8 @@ private theorem bottom_witness (k q₁ r₁ r₂ m : Int) (hq₁ : q₁ = 0 ∨ 
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (ho : q₁ = 1 → r₁ ≤ r₂) (hm0 : 0 ≤ m) (hm : m < blockValue k q₁ 1 r₁ r₂) :
     ∃ q₁' q₂' r₁' r₂', IsBlockMove k q₁ 1 r₁ r₂ q₁' q₂' r₁' r₂' ∧
-      LexLE q₁' r₁' 1 r₂ ∧ LexLE q₂' r₂' 1 r₂ ∧ blockValue k q₁' q₂' r₁' r₂' = m := by
+      LexLE q₁' r₁' 1 r₂ ∧ LexLE q₂' r₂' 1 r₂ ∧
+      blockValue k q₁' q₂' r₁' r₂' = m := by
   by_cases hz : m = 0
   · refine ⟨0, 0, r₁, r₂, ?_, ?_, ?_, ?_⟩
     · unfold IsBlockMove CastleNim.Block.IsBlockShift
@@ -70,12 +72,14 @@ private theorem bottom_witness (k q₁ r₁ r₂ m : Int) (hq₁ : q₁ = 0 ∨ 
     repeat' first | omega | split
 
 /-- The two low quotients use one parity rule for labels zero and one. -/
-private theorem low_quotient_witness (k q₁ q₂ r₁ r₂ m : Int) (hq₁ : 0 ≤ q₁ ∧ q₁ ≤ 1)
+private theorem low_quotient_witness
+    (k q₁ q₂ r₁ r₂ m : Int) (hq₁ : 0 ≤ q₁ ∧ q₁ ≤ 1)
     (hqle : q₁ ≤ q₂)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (ho : q₁ < q₂ ∨ r₁ ≤ r₂) (hm0 : 0 ≤ m) (hm : m < blockValue k q₁ q₂ r₁ r₂) :
     ∃ q₁' q₂' r₁' r₂', IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ∧
-      LexLE q₁' r₁' q₂ r₂ ∧ LexLE q₂' r₂' q₂ r₂ ∧ blockValue k q₁' q₂' r₁' r₂' = m := by
+      LexLE q₁' r₁' q₂ r₂ ∧ LexLE q₂' r₂' q₂ r₂ ∧
+      blockValue k q₁' q₂' r₁' r₂' = m := by
   by_cases hq₂one : q₂ = 1
   · subst q₂
     exact bottom_witness k q₁ r₁ r₂ m (by omega) hr₁ hr₂ (by omega) hm0 hm

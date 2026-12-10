@@ -96,7 +96,8 @@ private theorem initial_witness (k r₁ r₂ m : Int) (hk : 2 ≤ k)
     (hm : m < blockValue k 2 3 r₁ r₂) :
     ∃ q₁' q₂' r₁' r₂', IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂' ∧
       LexLE q₁' r₁' 3 (max r₂ (if k ≤ 3 then 1 else 2)) ∧
-      LexLE q₂' r₂' 3 (max r₂ (if k ≤ 3 then 1 else 2)) ∧ blockValue k q₁' q₂' r₁' r₂' = m := by
+      LexLE q₂' r₂' 3 (max r₂ (if k ≤ 3 then 1 else 2)) ∧
+      blockValue k q₁' q₂' r₁' r₂' = m := by
   have hr₂cap : r₂ ≤ max r₂ (if k ≤ 3 then 1 else 2) := Int.le_max_left _ _
   have hcaprk : max r₂ (if k ≤ 3 then 1 else 2) < k := by split <;> omega
   rw [blockValue_two_three k r₁ r₂ hk (by omega) (by omega), ite_eq_left hrlt] at hm

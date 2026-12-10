@@ -22,7 +22,8 @@ def IsBlockMove (k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : Int) : Prop :=
   ((q₁' = q₁ - 1 ∧ r₁' = r₁ ∧ IsBlockShift q₂ r₂ q₂' r₂') ∨
    (q₂' = q₂ - 1 ∧ r₂' = r₂ ∧ IsBlockShift q₁ r₁ q₁' r₁'))
 
-theorem intMove_iff_isBlockMove (k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : Int) (hk : 0 < k)
+theorem intMove_iff_isBlockMove
+    (k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : Int) (hk : 0 < k)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (hr₁' : 0 ≤ r₁' ∧ r₁' < k) (hr₂' : 0 ≤ r₂' ∧ r₂' < k) :
     IntPosition.IsMove k (q₁ * k + r₁) (q₂ * k + r₂) (q₁' * k + r₁') (q₂' * k + r₂') ↔

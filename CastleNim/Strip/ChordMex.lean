@@ -64,10 +64,13 @@ private theorem chordMexAt_of_swap (k q t d : Int) :
     · exact Or.inr ⟨k + 2 - j, by omega, by omega, he⟩
     · exact Or.inl ⟨k + 2 - j, by omega, by omega, he⟩
 
-theorem chordMexAt_of_noHit_of_witness (k q t d : Int) (hk : 5 ≤ k) (hd : 2 ≤ d) (hdk : d ≤ k)
+theorem chordMexAt_of_noHit_of_witness
+    (k q t d : Int) (hk : 5 ≤ k) (hd : 2 ≤ d) (hdk : d ≤ k)
     (hno : NoHit k q)
-    (hwit : ∀ a b m, IsValidChord k a b → 0 ≤ m → m < orderedChordOffset k q a b →
-      HitsChordOffset k q a b m) : ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k t d := by
+    (hwit : ∀ a b m, IsValidChord k a b →
+      0 ≤ m → m < orderedChordOffset k q a b →
+      HitsChordOffset k q a b m) :
+    ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k t d := by
   apply (chordMexAt_emod_iff _ _ k t d).mpr
   let t' := t % (k + 2)
   have ht'0 : 0 ≤ t' := Int.emod_nonneg _ (by omega)
