@@ -65,13 +65,10 @@ theorem blockMove_value_cases (k r₁ r₂ q₁' q₂' r₁' r₂' : Int)
     exact Or.inl ⟨hq₂cases, hsh, blockValue_quotientOne k q₂' r₁ r₂' (by omega)⟩
   · subst q₂' r₂'
     unfold CastleNim.Block.IsBlockShift at hsh
-    rcases hsh with ⟨hq₁', hrle⟩ | hq₁' | ⟨hq₁', hrlt'⟩
-    · subst q₁'
-      exact Or.inr (Or.inl ⟨hrle, blockValue_quotientOne k 2 r₁' r₂ (by omega)⟩)
-    · subst q₁'
-      exact Or.inr (Or.inr (Or.inl rfl))
-    · subst q₁'
-      exact Or.inr (Or.inr (Or.inr ⟨hrlt', rfl⟩))
+    rcases hsh with ⟨rfl, hrle⟩ | rfl | ⟨rfl, hrlt'⟩
+    · exact Or.inr (Or.inl ⟨hrle, blockValue_quotientOne k 2 r₁' r₂ (by omega)⟩)
+    · exact Or.inr (Or.inr (Or.inl rfl))
+    · exact Or.inr (Or.inr (Or.inr ⟨hrlt', rfl⟩))
 
 theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : Int) (hk : 2 ≤ k)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k)
@@ -144,9 +141,7 @@ theorem mexAtWitnessCap (k r₁ r₂ : Nat) (hk : 0 < k)
     (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
     MexAtWitnessCap k (2 * k + r₁, 2 * k + k + r₂) := by
   let capr : Int := max (r₂ : Int) (if (k : Int) ≤ 3 then 1 else 2)
-  have hcapr : 0 ≤ capr ∧ capr < (k : Int) := by
-    dsimp [capr]
-    split <;> omega
+  have hcapr : 0 ≤ capr ∧ capr < (k : Int) := by dsimp [capr]; split <;> omega
   rw [show 2 * k + k + r₂ = 3 * k + r₂ by omega]
   apply Block.mexAtWitnessCap_of_heightBound k 2 3 r₁ r₂ 3 capr hk hr₁k (by omega) hcapr
   · unfold witnessCap
