@@ -18,7 +18,7 @@ theorem stripOffset_two (k r₁ r₂ : Int) (hk : 5 ≤ k)
     show max (2 - r₂ - 3 + (k + 2)) (2 - r₁ - 4 + (k + 2)) = 2 - r₂ - 3 + (k + 2) by omega]
   unfold Chord.orderedChordOffset Chord.layerBandOffset stripBaseOffset
   simp (disch := omega) only [ite_eq_left]
-  repeat' first | omega | split
+  omega
 
 def value (r₁ r₂ : Int) : Int :=
   if r₂ ≤ 4 then max (r₂ + 5) (r₁ + 1) else r₂

@@ -67,7 +67,7 @@ private theorem bottom_witness (k q₁ r₁ r₂ m : Int) (hq₁ : q₁ = 0 ∨ 
   · change blockValue k 0 1 r₂ r₁' = m
     rw [blockValue_quotientZero k 1 r₂ r₁' (by omega)]
     dsimp [r₁']
-    repeat' first | omega | split
+    omega
 
 /-- The two low quotients use one parity rule for labels zero and one. -/
 private theorem low_quotient_witness (k q₁ q₂ r₁ r₂ m : Int) (hq₁ : 0 ≤ q₁ ∧ q₁ ≤ 1)

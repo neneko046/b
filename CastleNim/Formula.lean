@@ -165,7 +165,7 @@ theorem quotientOneValue_ge_two
     (hr₁0 : 0 ≤ r₁) (hr₂0 : 0 ≤ r₂) :
     2 ≤ quotientOneValue k q₂ r₁ r₂ := by
   unfold quotientOneValue
-  repeat' split <;> omega
+  omega
 
 theorem stripOffset_nonneg (k q r₁ r₂ : Int) (hk : 0 < k) :
     0 ≤ stripOffset k q r₁ r₂ := by

@@ -20,10 +20,8 @@ theorem stripHits_and_caps_of_blockValue_eq (k q r₁ r₂ q₁' q₂' r₁' r�
     (hv : blockValue k q₁' q₂' r₁' r₂' = 4 + m) :
     StripHits k q r₁ r₂ m ∧ LexLE q₁' r₁' (q + 1) r₂ ∧ LexLE q₂' r₂' (q + 1) r₂ := by
   unfold IsBlockMove IsBlockShift at hm
-  have hg : (q₂' = q₁' + 1 ∧ r₂' < r₁') ∨ (q₁' = q₂' + 1 ∧ r₁' < r₂') := by
-    unfold blockValue orderedBlockValue quotientParity at hv
-    simp only [show q₁' ≠ 1 by omega, show q₂' ≠ 1 by omega, ite_false] at hv
-    repeat' first | omega | split at hv
+  have hg := (blockValue_ge_four_iff_adjacent k q₁' q₂' r₁' r₂'
+    (by omega) (by omega) (by omega)).1 (by omega)
   refine ⟨(stripHits_iff_rays k q r₁ r₂ m hr₂ hr₁k).2 ?_,
     by unfold LexLE; omega, by unfold LexLE; omega⟩
   have hcases :
