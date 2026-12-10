@@ -4,15 +4,6 @@ import CastleNim.Block.Mex
 namespace CastleNim.Strip
 open Block
 
-private theorem blockValue_adjacent_strip (k q₁ q₂ r₁ r₂ : Int) (hq₁ : 2 ≤ q₁) (hq₂ : q₂ = q₁ + 1)
-    (hrlt : r₂ < r₁) : blockValue k q₁ q₂ r₁ r₂ = 4 + stripOffset k q₁ r₁ r₂ ∧
-    blockValue k q₂ q₁ r₂ r₁ = 4 + stripOffset k q₁ r₁ r₂ := by
-  subst q₂
-  have hval : blockValue k q₁ (q₁ + 1) r₁ r₂ = 4 + stripOffset k q₁ r₁ r₂ := by
-    simp [blockValue, orderedBlockValue, adjacentStripValue, show q₁ ≤ q₁ + 1 by omega,
-      show q₁ ≠ 1 by omega, show q₁ ≠ 0 by omega, hrlt]
-  exact ⟨hval, (blockValue_comm k (q₁ + 1) q₁ r₂ r₁).trans hval⟩
-
 /-- Every high-valued strip move belongs to one of the three rays and is capped. -/
 theorem stripHits_and_caps_of_blockValue_eq (k q r₁ r₂ q₁' q₂' r₁' r₂' m : Int) (hq : 3 ≤ q)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hm0 : 0 ≤ m)
