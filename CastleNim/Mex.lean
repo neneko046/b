@@ -89,8 +89,8 @@ theorem IntPosition.MexWithHeightBound.toNat (k a b : Nat) (cap : Int) (C : Nat)
       (fun x y => Formula.infiniteGrundyFormulaInt_nonneg k x y (by omega))
       (hm.1 p'.1 p'.2 ((isMove_iff_intPositionIsMove k (a, b) p').1 hp'))
   · intro m hlt
-    obtain ⟨p', hmove, hval, hcap⟩ := nat_witness_of_int (infiniteGrundyFormulaInt k) k a b cap
-      hm.2 m hlt
+    obtain ⟨p', hmove, hval, hcap⟩ :=
+      nat_witness_of_int (infiniteGrundyFormulaInt k) k a b cap hm.2 m hlt
     exact ⟨p', hmove, hval, by omega⟩
 
 theorem IntPosition.MexWithHeightBound.toWitnessCap (k a b : Nat) (cap : Int) (hk : 0 < k)

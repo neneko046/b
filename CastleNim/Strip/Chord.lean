@@ -25,11 +25,13 @@ theorem orderedChordOffset_eq_bandOffset (k q a b : Int) :
   unfold orderedChordOffset bandOffset
   rw [show a + (b - a) + (k + 2 - b) - 2 = k by omega]
 
-def HitsChordOffset (k q a b m : Int) : Prop := ∃ a' b', IsChordMove k a b a' b' ∧
-  orderedChordOffset k (q - 1) a' b' = m
+def HitsChordOffset (k q a b m : Int) : Prop :=
+  ∃ a' b', IsChordMove k a b a' b' ∧
+    orderedChordOffset k (q - 1) a' b' = m
 
-def NoHit (k q : Int) : Prop := ∀ a b a' b', IsValidChord k a b → IsChordMove k a b a' b' →
-  orderedChordOffset k (q - 1) a' b' ≠ orderedChordOffset k q a b
+def NoHit (k q : Int) : Prop :=
+  ∀ a b a' b', IsValidChord k a b → IsChordMove k a b a' b' →
+    orderedChordOffset k (q - 1) a' b' ≠ orderedChordOffset k q a b
 
 
 -- Uniform evaluation lemmas, independent of the transition number.
