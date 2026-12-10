@@ -40,7 +40,8 @@ theorem bandOffset_eq_regular_add (q a d n : Int) (hq : 2 ≤ q)
     (ha : 0 ≤ a) (hd : 2 ≤ d) (hn : 1 ≤ n) :
     bandOffset q a d n = regularBandOffset a d n + bandCorrection q a d n := by
   by_cases he : q ≤ 3 ∧ q - 1 ≤ a
-  · simp only [bandOffset, layerBandOffset, bandCorrection, he, ite_true]
+  · unfold bandOffset layerBandOffset bandCorrection
+    simp only [ite_eq_left he]
     unfold regularBandOffset stripBaseOffset
     repeat' first | omega | split
   by_cases hr : 2 ≤ a ∧ d = 6 ∧ n ≤ 4
@@ -57,6 +58,34 @@ theorem bandOffset_eq_regular_add (q a d n : Int) (hq : 2 ≤ q)
 theorem ridgeExcess_bounds (q a n : Int) (hq : 4 ≤ q) (ha : 2 ≤ a)
     (hn : 1 ≤ n ∧ n ≤ 4) :
     0 ≤ ridgeExcess q a n ∧ ridgeExcess q a n ≤ 3 := by
+  unfold ridgeExcess
+  repeat' first | omega | split
+
+/-- The excess is determined by at most four layers and five left endpoints. -/
+theorem ridgeExcess_clamp (q a n : Int) (hq : 4 ≤ q) (ha : 2 ≤ a)
+    (hn : 1 ≤ n ∧ n ≤ 4) :
+    ridgeExcess q a n = ridgeExcess (min q 7) (min a 6) n := by
+  by_cases hq7 : q ≤ 7 <;> by_cases ha6 : a ≤ 6 <;>
+    simp (disch := omega) only [Int.min_eq_left, Int.min_eq_right] <;>
+    unfold ridgeExcess <;>
+    (repeat' first | omega | split)
+
+/-- On the unbounded part of the ridge, the excess is a single bit. -/
+theorem ridgeExcess_large (q a n : Int) (hq : 4 ≤ q) (ha : 6 ≤ a)
+    (hn : 1 ≤ n ∧ n ≤ 4) :
+    ridgeExcess q a n =
+      if q = 4 then 0
+      else if q = 5 ∧ n ≤ 2 then 1
+      else if q = 6 ∧ n = 1 then 0
+      else n % 2 := by
+  unfold ridgeExcess
+  repeat' first | omega | split
+
+/-- Away from the finite corner, a diagonal move complements the excess bit. -/
+theorem ridgeExcess_diagonal (q a n : Int) (hq : 5 ≤ q) (ha : 6 ≤ a)
+    (hn : 1 ≤ n ∧ n ≤ 3) :
+    ridgeExcess q a n + ridgeExcess (q - 1) (a - 1) (n + 1) = 1 := by
+  rw [ridgeExcess_large q a n (by omega) ha (by omega)]
   unfold ridgeExcess
   repeat' first | omega | split
 
@@ -98,11 +127,15 @@ theorem ridge_residual_iff (q a n m : Int) (hq : 4 ≤ q)
   rw [bandOffset_ridge_eq_add q a n hq ha hn] at hle ⊢
   rw [bandOffset_ridge_eq_add (q - 1) (a - 1) (n + 1)
     (by omega) (by omega) (by omega)]
+  by_cases hlarge : 6 ≤ a
+  · have hbit := ridgeExcess_diagonal q a n (by omega) hlarge (by omega)
+    have hbounds := ridgeExcess_bounds q a n hq ha hn
+    have hprev := ridgeExcess_bounds (q - 1) (a - 1) (n + 1)
+      (by omega) (by omega) (by omega)
+    omega
+  -- Only the finite corner a = 3, 4, 5 remains.
   unfold ridgeExcess at hle ⊢
-  by_cases ht : 4 ≤ q ∧ q - 1 ≤ a ∧ q + n ≤ 7 <;>
-    by_cases hp : 4 ≤ q - 1 ∧ q - 1 - 1 ≤ a - 1 ∧ q - 1 + (n + 1) ≤ 7 <;>
-    simp only [ht, hp, ite_true, ite_false] at hle ⊢ <;>
-    (repeat' first | omega | split at hle | split)
+  repeat' first | omega | split at hle | split
 
 theorem ridge_bounds (q a n : Int)
     (hq : 4 ≤ q) (ha : 2 ≤ a) (hn : 1 ≤ n) (hn4 : n ≤ 4) :
