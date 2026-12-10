@@ -19,10 +19,8 @@ local instance decidableBoundedForall (lo hi : Int) (P : Int → Prop)
     · intro hall j hlo hhi
       simpa only [show lo + ((j - lo).toNat : Int) = j by omega] using
         hall ⟨(j - lo).toNat, by omega⟩
-    · intro hall i
-      exact hall _ (by omega) (by
-        have := i.isLt
-        omega))
+    · rintro hall ⟨i, hi⟩
+      exact hall _ (by omega) (by omega))
 
 local instance decidableBoundedExists (lo hi : Int) (P : Int → Prop)
     [DecidablePred P] :
@@ -38,8 +36,7 @@ local instance decidableBoundedForallLt (lo hi : Int) (P : Int → Prop)
     simp only [show ∀ j : Int, j ≤ hi - 1 ↔ j < hi by intro; omega])
 
 local instance (f g : Int → Int → Int) (k t d : Int) : Decidable (ChordMexAt f g k t d) := by
-  unfold ChordMexAt OffsetMex HitsOffset
-  infer_instance
+  unfold ChordMexAt OffsetMex HitsOffset; infer_instance
 
 private theorem small_layer_mex (k q t d : Int) (hk : k ≤ 4) (hq : 3 ≤ q)
     (hd : 2 ≤ d) (hdk : d ≤ k) : ChordMexAt (layerOffset k q) (layerOffset k (q - 1)) k t d := by
@@ -54,8 +51,7 @@ private theorem small_layer_mex (k q t d : Int) (hk : k ≤ 4) (hq : 3 ≤ q)
     have ht := Int.emod_lt_of_pos t (show 0 < k + 2 by omega)
     exact hbounded _ (Int.emod_nonneg _ (by omega)) (by omega) d hd hdk
   by_cases h3 : q = 3
-  · subst q
-    exact hcheck 2 (Or.inl rfl)
+  · subst q; exact hcheck 2 (Or.inl rfl)
   · rw [layerOffset_eq_of_ne_two k (q - 1) hk (by omega)]
     exact hcheck 4 (Or.inr rfl)
 
