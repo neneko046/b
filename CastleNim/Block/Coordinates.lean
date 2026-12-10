@@ -27,11 +27,10 @@ theorem blockCoord_le_iff_lexLE (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < k)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) :
     q₁ * k + r₁ ≤ q₂ * k + r₂ ↔ LexLE q₁ r₁ q₂ r₂ := by
   unfold LexLE
-  rcases Int.lt_trichotomy q₁ q₂ with h | h | h
+  rcases Int.lt_trichotomy q₁ q₂ with h | rfl | h
   · have hh := blockCoord_lt_of_quotient_lt k q₁ q₂ r₁ r₂ hk h hr₁.2 hr₂.1
     omega
-  · subst q₂
-    omega
+  · omega
   · have hh := blockCoord_lt_of_quotient_lt k q₂ q₁ r₂ r₁ hk h hr₂.2 hr₁.1
     omega
 
