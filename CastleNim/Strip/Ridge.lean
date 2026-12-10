@@ -2,7 +2,26 @@ import CastleNim.Strip.Chord
 
 namespace CastleNim.Strip.Chord
 
-/-- The residual mex is determined by the diagonal label relative to the floor. -/
+/-- Number of diagonal steps to the nearest boundary face. -/
+def ridgeDistance (q a n : Int) : Int := min (q - 4) (min (a - 2) (4 - n))
+
+/-- The invariant sum and parity of the distance determine the ridge label. -/
+def ridgeDistanceValue (s t : Int) : Int :=
+  if 7 ≤ s then s + t % 2
+  else if t = 0 then 6 else 7 + (t - 1) % 2
+
+theorem bandOffset_eq_ridgeDistance (q a n : Int) (hq : 4 ≤ q) (ha : 2 ≤ a)
+    (hn : 1 ≤ n ∧ n ≤ 4) :
+    bandOffset q a 6 n = ridgeDistanceValue (a + n) (ridgeDistance q a n) := by
+  rcases (show q = 4 ∨ q = 5 ∨ q = 6 ∨ 7 ≤ q by omega) with rfl | rfl | rfl | hq7 <;>
+    rcases (show n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 by omega) with rfl | rfl | rfl | rfl <;>
+    rcases (show a = 2 ∨ a = 3 ∨ a = 4 ∨ a = 5 ∨ 6 ≤ a by omega) with
+      rfl | rfl | rfl | rfl | ha6 <;>
+    simp (disch := omega) [bandOffset, layerBandOffset, transientRidgeOffset,
+      Stationary.bandOffset, ridgeDistance, ridgeDistanceValue,
+      Int.min_eq_left, Int.min_eq_right] <;> omega
+
+/-- The residual mex is a parity calculation along a diagonal. -/
 private theorem ridgeInterior (q a n : Int) (hq : 5 ≤ q) (ha : 3 ≤ a)
     (hn : 1 ≤ n ∧ n ≤ 3) :
     let L := max 6 (a + n - 1)
@@ -10,54 +29,27 @@ private theorem ridgeInterior (q a n : Int) (hq : 5 ≤ q) (ha : 3 ≤ a)
     L ≤ D ∧ D ≤ L + 2 ∧ (a = 3 → D = L) ∧
       bandOffset q a 6 n = L + (if D = L + 1 then 2 else 1) := by
   dsimp only
-  rcases (show q = 5 ∨ q = 6 ∨ q = 7 ∨ 8 ≤ q by omega) with rfl | rfl | rfl | hq8 <;>
-    rcases (show n = 1 ∨ n = 2 ∨ n = 3 by omega) with rfl | rfl | rfl <;>
-    rcases (show a = 3 ∨ a = 4 ∨ a = 5 ∨ 6 ≤ a by omega) with rfl | rfl | rfl | ha6 <;>
-    simp (disch := omega) [bandOffset, layerBandOffset, transientRidgeOffset,
-      Stationary.bandOffset] <;> omega
+  rw [bandOffset_eq_ridgeDistance q a n (by omega) (by omega) (by omega),
+    bandOffset_eq_ridgeDistance (q - 1) (a - 1) (n + 1) (by omega) (by omega) (by omega)]
+  have hstep : ridgeDistance (q - 1) (a - 1) (n + 1) = ridgeDistance q a n - 1 := by
+    unfold ridgeDistance
+    omega
+  have hpos : 1 ≤ ridgeDistance q a n := by unfold ridgeDistance; omega
+  have hleft : a = 3 → ridgeDistance q a n = 1 := by unfold ridgeDistance; omega
+  rw [hstep, show a - 1 + (n + 1) = a + n by omega]
+  generalize ht : ridgeDistance q a n = t at *
+  by_cases hs : 7 ≤ a + n <;> by_cases ht1 : t = 1 <;>
+    simp (disch := omega) [ridgeDistanceValue, hs, ht1] <;>
+    (repeat' first | contradiction | omega | split)
 
 /-- All three boundary faces of the exceptional ridge have the same value. -/
 private theorem ridgeBoundary (q a n : Int) (hq : 4 ≤ q) (ha : 2 ≤ a)
     (hn : 1 ≤ n ∧ n ≤ 4) (hb : a = 2 ∨ q = 4 ∨ n = 4) :
     bandOffset q a 6 n = max 6 (a + n) := by
-  rcases hb with rfl | rfl | rfl <;>
-    simp (disch := omega) [bandOffset, layerBandOffset, transientRidgeOffset,
-      Stationary.bandOffset] <;> omega
-
-/-- A bounded recursive evaluator of the ridge, independent of the closed formula.
-    Every interior step increases the margin, so three steps suffice. -/
-def ridgeRec : Nat → Int → Int → Int → Int
-  | 0, _, a, n => max 6 (a + n)
-  | fuel + 1, q, a, n =>
-    if a ≤ 2 ∨ q ≤ 4 ∨ 4 ≤ n then max 6 (a + n)
-    else
-      let L := max 6 (a + n - 1)
-      let D := ridgeRec fuel (q - 1) (a - 1) (n + 1)
-      L + (if D = L + 1 then 2 else 1)
-
-/-- Fuel sufficient to reach the margin boundary gives the original ridge label. -/
-theorem bandOffset_eq_ridgeRec (fuel : Nat) (q a n : Int)
-    (hq : 4 ≤ q) (ha : 2 ≤ a) (hn : 1 ≤ n ∧ n ≤ 4)
-    (hf : 4 ≤ n + (fuel : Int)) :
-    bandOffset q a 6 n = ridgeRec fuel q a n := by
-  induction fuel generalizing q a n with
-  | zero =>
-    rw [ridgeRec]
-    exact ridgeBoundary q a n hq ha hn (by omega)
-  | succ fuel ih =>
-    by_cases hb : a ≤ 2 ∨ q ≤ 4 ∨ 4 ≤ n
-    · rw [ridgeRec, ite_eq_left hb]
-      exact ridgeBoundary q a n hq ha hn (by omega)
-    · rw [ridgeRec, ite_eq_right hb]
-      have h := ridgeInterior q a n (by omega) (by omega) (by omega)
-      dsimp only at h
-      rw [← ih (q - 1) (a - 1) (n + 1) (by omega) (by omega) (by omega) (by omega)]
-      exact h.2.2.2
-
-theorem bandOffset_eq_ridgeRec_three (q a n : Int) (hq : 4 ≤ q)
-    (ha : 2 ≤ a) (hn : 1 ≤ n ∧ n ≤ 4) :
-    bandOffset q a 6 n = ridgeRec 3 q a n :=
-  bandOffset_eq_ridgeRec 3 q a n hq ha hn (by omega)
+  rw [bandOffset_eq_ridgeDistance q a n hq ha hn]
+  have ht : ridgeDistance q a n = 0 := by unfold ridgeDistance; omega
+  rw [ht]
+  simp (disch := omega) [ridgeDistanceValue] <;> omega
 
 private theorem ridge_floor (q a n : Int) (hq : 4 ≤ q) (ha : 4 ≤ a)
     (hn : 1 ≤ n ∧ n ≤ 4) :
