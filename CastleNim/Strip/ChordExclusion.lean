@@ -41,6 +41,7 @@ theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
   · have hcase := hordinary hvpos hord
     have hcase' := hordinary' hvpos hord
     clear hordinary hordinary' hexceptional hexceptional'
+    unfold IsOrdinaryLevelLine at hcase hcase'
     rcases hcase with hcase | hcase | hcase <;>
       rcases hcase' with hcase' | hcase' | hcase' <;> omega
   have hcase := hexceptional hq (by omega) (by omega)
