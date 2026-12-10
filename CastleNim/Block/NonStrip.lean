@@ -148,10 +148,14 @@ private theorem low_quotient_witness (k q₁ q₂ r₁ r₂ m : Int) (hq₁ : 0 
     are excluded by their lower bounds, before looking at their exact value.
     The primed pairs describe the successor ordered by quotient, so their indices need not
     match the original coordinate identities. -/
-private theorem parity_successor_ne (k q₁ q₂ q₁' q₂' r₁' r₂' : Int) (hk : 0 < k)
+private theorem parity_successor_ne
+    (k q₁ q₂ q₁' q₂' r₁' r₂' : Int) (hk : 0 < k)
     (hq₁ : 2 ≤ q₁) (hqle' : q₁' ≤ q₂') (hmin : q₁ - 1 ≤ q₁')
     (hr₁' : 0 ≤ r₁' ∧ r₁' < k) (hr₂' : 0 ≤ r₂' ∧ r₂' < k)
-    (hstep : q₁' % 2 ≠ q₁ % 2 ∨ (q₁' + q₂') % 2 ≠ (q₁ + q₂) % 2 ∨ (q₂' = q₁' + 1 ∧ r₂' < r₁')) :
+    (hstep :
+      q₁' % 2 ≠ q₁ % 2 ∨
+      (q₁' + q₂') % 2 ≠ (q₁ + q₂) % 2 ∨
+      (q₂' = q₁' + 1 ∧ r₂' < r₁')) :
     blockValue k q₁' q₂' r₁' r₂' ≠ quotientParity q₁ q₂ := by
   rw [blockValue, ite_eq_left hqle']
   unfold orderedBlockValue
@@ -172,7 +176,8 @@ private theorem parity_successor_ne (k q₁ q₂ q₁' q₂' r₁' r₂' : Int) 
 theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < k)
     (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂) (horder : q₁ < q₂ ∨ r₁ ≤ r₂)
     (hd : ¬ (q₂ = q₁ + 1 ∧ r₂ < r₁))
-    (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) : Block.MexAtSourceHeight k q₁ q₂ r₁ r₂ := by
+    (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) :
+    Block.MexAtSourceHeight k q₁ q₂ r₁ r₂ := by
   have hsrc := blockValue_eq_quotientParity k q₁ q₂ r₁ r₂ hq₁ hqle hd
   constructor
   · intro q₁' q₂' r₁' r₂' hmove
@@ -192,7 +197,8 @@ theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < k)
 theorem mexAtSourceHeight (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < k)
     (hq₁ : 0 ≤ q₁) (hqle : q₁ ≤ q₂) (ho : q₁ < q₂ ∨ r₁ ≤ r₂)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
-    (hc : ¬ (2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁)) : Block.MexAtSourceHeight k q₁ q₂ r₁ r₂ := by
+    (hc : ¬ (2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁)) :
+    Block.MexAtSourceHeight k q₁ q₂ r₁ r₂ := by
   by_cases hlow : q₁ ≤ 1
   · refine ⟨fun q₁' q₂' r₁' r₂' hm =>
       low_no_hit k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' hk ⟨hq₁, hlow⟩ hqle hr₁ hr₂ hm, ?_⟩

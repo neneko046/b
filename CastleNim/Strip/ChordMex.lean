@@ -96,7 +96,8 @@ theorem chordMexAt_of_noHit_of_witness (k q t d : Int) (hk : 5 ≤ k) (hd : 2 �
 
 -- One layer-to-layer mex theorem covers all transitions.
 theorem chordMexAt_chordOffset (k q t d : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
-    (hd : 2 ≤ d) (hdk : d ≤ k) : ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k t d := by
+    (hd : 2 ≤ d) (hdk : d ≤ k) :
+    ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k t d := by
   exact chordMexAt_of_noHit_of_witness k q t d hk hd hdk (Direct.noHit k q hq)
     (fun a b m hv hm hlt => hitsChordOffset_of_lt k q a b m hk hq hv hm hlt)
 

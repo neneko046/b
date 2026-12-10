@@ -39,7 +39,8 @@ local instance (f g : Int → Int → Int) (k t d : Int) : Decidable (ChordMexAt
   unfold ChordMexAt OffsetMex HitsOffset; infer_instance
 
 private theorem small_layer_mex (k q t d : Int) (hk : k ≤ 4) (hq : 3 ≤ q)
-    (hd : 2 ≤ d) (hdk : d ≤ k) : ChordMexAt (layerOffset k q) (layerOffset k (q - 1)) k t d := by
+    (hd : 2 ≤ d) (hdk : d ≤ k) :
+    ChordMexAt (layerOffset k q) (layerOffset k (q - 1)) k t d := by
   have hcases : k = 2 ∨ k = 3 ∨ k = 4 := by omega
   rw [layerOffset_eq_of_ne_two k q hk (by omega)]
   have hcheck (q₀ : Int) (hq₀ : q₀ = 2 ∨ q₀ = 4) :

@@ -3,7 +3,8 @@ import CastleNim.Strip.Chord
 namespace CastleNim.Strip.Chord
 
 private theorem ridge_floor (q a n : Int) (hq : 4 ≤ q) (ha : 4 ≤ a)
-    (hn : 1 ≤ n ∧ n ≤ 4) : bandOffset (q - 1) 2 (a + 3) (n + 1) =
+    (hn : 1 ≤ n ∧ n ≤ 4) :
+    bandOffset (q - 1) 2 (a + 3) (n + 1) =
       if q = 4 ∨ n = 4 then a + n - 1 else max 6 (a + n - 1) := by
   by_cases hq4 : q = 4 <;> by_cases hn4 : n = 4 <;>
     simp (disch := omega) [bandOffset, layerBandOffset, stripBaseOffset,

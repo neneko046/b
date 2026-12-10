@@ -51,7 +51,8 @@ theorem blockValue_two_three (k r₁ r₂ : Int) (hk : 2 ≤ k)
 
 theorem blockMove_value_cases (k r₁ r₂ q₁' q₂' r₁' r₂' : Int)
     (hm : IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂') :
-    ((q₂' = 2 ∨ q₂' = 3 ∨ q₂' = 4) ∧ CastleNim.Block.IsBlockShift 3 r₂ q₂' r₂' ∧
+    ((q₂' = 2 ∨ q₂' = 3 ∨ q₂' = 4) ∧
+      CastleNim.Block.IsBlockShift 3 r₂ q₂' r₂' ∧
       blockValue k q₁' q₂' r₁' r₂' = quotientOneValue k q₂' r₁ r₂') ∨
     (r₁ ≤ r₁' ∧ blockValue k q₁' q₂' r₁' r₂' = quotientOneValue k 2 r₁' r₂) ∨
     blockValue k q₁' q₂' r₁' r₂' = 0 ∨
