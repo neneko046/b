@@ -35,6 +35,25 @@ theorem quotientOneValue_two_image
     · exact ⟨1, by omega, by omega, by omega⟩
     · exact ⟨0, by omega, by omega, by omega⟩
 
+/-- Including the diagonal adds exactly one label to the descending row image. -/
+theorem quotientOneValue_two_closed_image (k r m : Int) (hr : 0 ≤ r ∧ r < k) :
+    (∃ s : Int, 0 ≤ s ∧ s ≤ r ∧ quotientOneValue k 2 r s = m) ↔
+      (if r = 0 then k + 2 else 2) = m ∨ (3 ≤ m ∧ m ≤ r) ∨
+      (2 ≤ r ∧ m = k + 2) ∨ (1 ≤ r ∧ m = k + 3) := by
+  have hd : quotientOneValue k 2 r r = (if r = 0 then k + 2 else 2) := by
+    by_cases h : r = 0 <;> simp [quotientOneValue, h]
+  have hi := quotientOneValue_two_image k r 0 m (by omega) ⟨hr.1, hr.2⟩
+  constructor
+  · rintro ⟨s, hs0, hsle, he⟩
+    by_cases h : s = r
+    · exact Or.inl (hd.symm.trans (by simpa only [h] using he))
+    · have himage := hi.1 ⟨s, hs0, by omega, he⟩
+      exact Or.inr (by omega)
+  · rintro (he | he)
+    · exact ⟨r, hr.1, by omega, hd.trans he⟩
+    · obtain ⟨s, hs0, hslt, hval⟩ := hi.2 (by omega)
+      exact ⟨s, hs0, by omega, hval⟩
+
 theorem blockValue_quotientZero (k q₂ r₁ r₂ : Int) (hq₂ : 0 ≤ q₂) :
     blockValue k 0 q₂ r₁ r₂ = if q₂ = 1 ∧ r₂ < r₁ then r₂ + 2 else q₂ % 2 := by
   simp [blockValue, orderedBlockValue, hq₂, adjacentStripValue, quotientParity]

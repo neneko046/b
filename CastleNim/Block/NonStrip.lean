@@ -118,20 +118,18 @@ private theorem low_quotient_witness
         | skip
       rw [blockValue_quotientOne k 1 (m - 2) r₂ (by omega)]
       simp [quotientOneValue, Int.max_eq_left (show r₂ ≤ m - 2 by omega)]
-    · let r₁' := if m = 2 then r₂ else if m = k + 2 then 0 else m - 1
-      have hr₁' : 0 ≤ r₁' ∧ r₁' ≤ r₂ ∧ r₁' < r₁ := by
-        dsimp [r₁']
-        repeat' first | omega | split | split at hm
+    · have hrlt : r₂ < r₁ := by
+        repeat' first | omega | split at hm
+      obtain ⟨r₁', hr0', hrle', hval⟩ :=
+        (quotientOneValue_two_closed_image k r₂ m hr₂).2 (by
+          split <;> (repeat' first | omega | split at hm))
       refine ⟨2, 1, r₁', r₂, ?_, ?_, ?_, ?_⟩ <;>
         first
-        | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega)
+        | (unfold IsBlockMove IsBlockShift; omega)
         | (unfold LexLE; omega)
         | skip
       change blockValue k 1 2 r₂ r₁' = m
-      rw [blockValue_quotientOne k 2 r₂ r₁' (by omega)]
-      dsimp [r₁']
-      simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true]
-      repeat' first | omega | split | split at hm
+      rwa [blockValue_quotientOne k 2 r₂ r₁' (by omega)]
 
   let r₁' := if q₂ = 3 then (if m = 2 then 0 else 3) else r₁
   have hr₁' : 0 ≤ r₁' ∧ r₁' < k := by
