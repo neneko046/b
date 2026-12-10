@@ -12,7 +12,7 @@ private theorem ridge_ne_prev (q a n : Int)
   have hres :=
     (ridge_residual_iff q a n _ (by omega) (by omega) (by omega)
       ⟨h6, by omega⟩ (Int.le_refl _)).2 (Or.inr ⟨ha, he⟩)
-  exact (lt_irrefl _) hres
+  exact (Int.lt_irrefl _) hres
 
 /-- Equal ordinary labels are separated by their level-set geometry; only a
     diagonal ridge-to-ridge transition needs the internal ridge formula. -/

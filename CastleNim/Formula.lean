@@ -217,7 +217,7 @@ theorem boundaryStripValue_nonneg (c r₁ r₂ : Int) (hc : 0 ≤ c) (hr₂ : 0 
   unfold boundaryStripValue
   split
   · omega
-  · exact Int.le_trans (show 0 ≤ 3 + c + r₂ by omega) (le_max_left _ _)
+  · exact Int.le_trans (show 0 ≤ 3 + c + r₂ by omega) (Int.le_max_left _ _)
 
 theorem boundaryValueInt_nonneg (k c a b : Int) (hk : 0 < k) (hc : 0 ≤ c) :
     0 ≤ boundaryValueInt k c a b := by
