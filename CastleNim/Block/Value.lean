@@ -41,6 +41,16 @@ theorem blockValue_eq_quotientParity (k q₁ q₂ r₁ r₂ : Int) (hq₁ : 2 �
     (hd : ¬ (q₂ = q₁ + 1 ∧ r₂ < r₁)) : blockValue k q₁ q₂ r₁ r₂ = quotientParity q₁ q₂ := by
   simp [blockValue, orderedBlockValue, hqle, show q₁ ≠ 1 by omega, hd]
 
+/-- An adjacent strip above the bottom quotients has the same label in either coordinate order. -/
+theorem blockValue_adjacent_strip (k q₁ q₂ r₁ r₂ : Int) (hq₁ : 2 ≤ q₁) (hq₂ : q₂ = q₁ + 1)
+    (hrlt : r₂ < r₁) : blockValue k q₁ q₂ r₁ r₂ = 4 + stripOffset k q₁ r₁ r₂ ∧
+    blockValue k q₂ q₁ r₂ r₁ = 4 + stripOffset k q₁ r₁ r₂ := by
+  subst q₂
+  have hval : blockValue k q₁ (q₁ + 1) r₁ r₂ = 4 + stripOffset k q₁ r₁ r₂ := by
+    simp [blockValue, orderedBlockValue, adjacentStripValue, show q₁ ≤ q₁ + 1 by omega,
+      show q₁ ≠ 1 by omega, show q₁ ≠ 0 by omega, hrlt]
+  exact ⟨hval, (blockValue_comm k (q₁ + 1) q₁ r₂ r₁).trans hval⟩
+
 /-- Away from the bottom quotients, precisely the adjacent strips have labels at least four. -/
 theorem blockValue_ge_four_iff_adjacent (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < k)
     (hq₁ : 2 ≤ q₁) (hq₂ : 2 ≤ q₂) :
@@ -49,11 +59,7 @@ theorem blockValue_ge_four_iff_adjacent (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < 
   have hordered (q₁ q₂ r₁ r₂ : Int) (hq₁ : 2 ≤ q₁) (hle : q₁ ≤ q₂) :
       4 ≤ blockValue k q₁ q₂ r₁ r₂ ↔ q₂ = q₁ + 1 ∧ r₂ < r₁ := by
     by_cases hd : q₂ = q₁ + 1 ∧ r₂ < r₁
-    · have hval : blockValue k q₁ q₂ r₁ r₂ = 4 + stripOffset k q₁ r₁ r₂ := by
-        rw [blockValue, ite_eq_left hle]
-        simp [orderedBlockValue, adjacentStripValue, hd, show q₁ ≠ 1 by omega,
-          show q₁ ≠ 0 by omega]
-      rw [hval]
+    · rw [(blockValue_adjacent_strip k q₁ q₂ r₁ r₂ hq₁ hd.1 hd.2).1]
       have hn := Formula.stripOffset_nonneg k q₁ r₁ r₂ hk
       omega
     · rw [blockValue_eq_quotientParity k q₁ q₂ r₁ r₂ hq₁ hle hd]
