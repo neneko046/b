@@ -50,7 +50,7 @@ theorem blockValue_ge_four_iff_adjacent (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < 
       4 ≤ blockValue k q₁ q₂ r₁ r₂ ↔ q₂ = q₁ + 1 ∧ r₂ < r₁ := by
     by_cases hd : q₂ = q₁ + 1 ∧ r₂ < r₁
     · have hval : blockValue k q₁ q₂ r₁ r₂ = 4 + stripOffset k q₁ r₁ r₂ := by
-        rw [blockValue, if_pos hle]
+        rw [blockValue, ite_eq_left hle]
         simp [orderedBlockValue, adjacentStripValue, hd, show q₁ ≠ 1 by omega,
           show q₁ ≠ 0 by omega]
       rw [hval]
