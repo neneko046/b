@@ -39,15 +39,9 @@ private theorem bottom_witness (k q₁ r₁ r₂ m : Int) (hq₁ : q₁ = 0 ∨ 
       LexLE q₁' r₁' 1 r₂ ∧ LexLE q₂' r₂' 1 r₂ ∧
       blockValue k q₁' q₂' r₁' r₂' = m := by
   by_cases hz : m = 0
-  · refine ⟨0, 0, r₁, r₂, ?_, ?_, ?_, ?_⟩
-    · unfold IsBlockMove CastleNim.Block.IsBlockShift
-      omega
-    · unfold LexLE
-      omega
-    · unfold LexLE
-      omega
-    · rw [blockValue_quotientZero k 0 r₁ r₂ (by omega)]
-      simp [hz]
+  · refine ⟨0, 0, r₁, r₂, ?_, ?_, ?_, ?_⟩ <;> try castle_block_geometry
+    rw [blockValue_quotientZero k 0 r₁ r₂ (by omega)]
+    simp [hz]
   have hbound : m < r₂ + 2 ∧ (q₁ = 0 → r₂ < r₁) := by
     rcases hq₁ with rfl | rfl
     · rw [blockValue_quotientZero k 1 r₁ r₂ (by omega)] at hm
@@ -59,17 +53,11 @@ private theorem bottom_witness (k q₁ r₁ r₂ m : Int) (hq₁ : q₁ = 0 ∨ 
   have hr₁' : 0 ≤ r₁' ∧ r₁' ≤ r₂ ∧ (q₁ = 0 → r₁' < r₁) := by
     dsimp [r₁']
     split <;> omega
-  refine ⟨1, 0, r₁', r₂, ?_, ?_, ?_, ?_⟩
-  · unfold IsBlockMove CastleNim.Block.IsBlockShift
-    omega
-  · unfold LexLE
-    omega
-  · unfold LexLE
-    omega
-  · change blockValue k 0 1 r₂ r₁' = m
-    rw [blockValue_quotientZero k 1 r₂ r₁' (by omega)]
-    dsimp [r₁']
-    repeat' first | omega | split
+  refine ⟨1, 0, r₁', r₂, ?_, ?_, ?_, ?_⟩ <;> try castle_block_geometry
+  change blockValue k 0 1 r₂ r₁' = m
+  rw [blockValue_quotientZero k 1 r₂ r₁' (by omega)]
+  dsimp [r₁']
+  repeat' first | omega | split
 
 /-- The two low quotients use one parity rule for labels zero and one. -/
 private theorem low_quotient_witness
@@ -111,22 +99,14 @@ private theorem low_quotient_witness
   · subst q₂
     simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true] at hm
     by_cases hi : r₂ + 2 ≤ m ∧ m ≤ k + 1
-    · refine ⟨1, 1, m - 2, r₂, ?_, ?_, ?_, ?_⟩ <;>
-        first
-        | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega)
-        | (unfold LexLE; omega)
-        | skip
+    · refine ⟨1, 1, m - 2, r₂, ?_, ?_, ?_, ?_⟩ <;> try castle_block_geometry
       rw [blockValue_quotientOne k 1 (m - 2) r₂ (by omega)]
       simp [quotientOneValue, Int.max_eq_left (show r₂ ≤ m - 2 by omega)]
     · let r₁' := if m = 2 then r₂ else if m = k + 2 then 0 else m - 1
       have hr₁' : 0 ≤ r₁' ∧ r₁' ≤ r₂ ∧ r₁' < r₁ := by
         dsimp [r₁']
         repeat' first | omega | split | split at hm
-      refine ⟨2, 1, r₁', r₂, ?_, ?_, ?_, ?_⟩ <;>
-        first
-        | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega)
-        | (unfold LexLE; omega)
-        | skip
+      refine ⟨2, 1, r₁', r₂, ?_, ?_, ?_, ?_⟩ <;> try castle_block_geometry
       change blockValue k 1 2 r₂ r₁' = m
       rw [blockValue_quotientOne k 2 r₂ r₁' (by omega)]
       dsimp [r₁']
@@ -138,11 +118,7 @@ private theorem low_quotient_witness
     dsimp [r₁']
     unfold quotientOneValue at hm
     repeat' first | omega | split | split at hm
-  refine ⟨1, q₂ - 1, r₁', r₂, ?_, ?_, ?_, ?_⟩ <;>
-    first
-    | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega)
-    | (unfold LexLE; omega)
-    | skip
+  refine ⟨1, q₂ - 1, r₁', r₂, ?_, ?_, ?_, ?_⟩ <;> try castle_block_geometry
   rw [blockValue_quotientOne k (q₂ - 1) r₁' r₂ (by omega)]
   dsimp [r₁']
   unfold quotientOneValue at hm ⊢

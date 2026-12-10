@@ -4,6 +4,13 @@ import CastleNim.Mex
 
 namespace CastleNim.Block
 
+/-- Discharge the geometric obligations of a concrete capped block witness.
+    The label equation is intentionally left to the caller. -/
+macro "castle_block_geometry" : tactic =>
+  `(tactic| first
+    | (unfold CastleNim.Block.IsBlockMove CastleNim.Block.IsBlockShift; omega)
+    | (unfold CastleNim.Block.LexLE; omega))
+
 def MexWithHeightBound (k q₁ q₂ r₁ r₂ capq capr : Int) : Prop :=
   (∀ q₁' q₂' r₁' r₂', IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' →
     blockValue k q₁' q₂' r₁' r₂' ≠ blockValue k q₁ q₂ r₁ r₂) ∧
@@ -38,9 +45,7 @@ theorem initialStrip_low_witness
     case value2 =>
       rw [blockValue_quotientOne k 3 r₁ (m - 2) (by omega)]
       simp [quotientOneValue] <;> omega
-  all_goals first
-    | (unfold IsBlockMove IsBlockShift; omega)
-    | (unfold LexLE; omega)
+  all_goals castle_block_geometry
 
 /-- Ordinary blocks and later strips share the same capped parity witnesses. -/
 theorem parity_witness
@@ -55,17 +60,11 @@ theorem parity_witness
   by_cases hbit : m / 2 = q₁ % 2
   · by_cases hm1 : m % 2 = 1
     · have hstrip : q₂ = q₁ + 1 ∧ r₂ < r₁ := by omega
-      refine ⟨q₂, q₁, r₂, r₂,
-        by unfold IsBlockMove IsBlockShift; omega,
-        by unfold LexLE; omega,
-        by unfold LexLE; omega, ?_⟩
+      refine ⟨q₂, q₁, r₂, r₂, ?_, ?_, ?_, ?_⟩ <;> try castle_block_geometry
       rw [blockValue, ite_eq_right (by omega : ¬ q₂ ≤ q₁)]
       simp [orderedBlockValue, show q₁ ≠ 1 by omega, quotientParity]
       omega
-    · refine ⟨q₁, q₂ - 1, 0, r₂,
-        by unfold IsBlockMove IsBlockShift; omega,
-        by unfold LexLE; omega,
-        by unfold LexLE; omega, ?_⟩
+    · refine ⟨q₁, q₂ - 1, 0, r₂, ?_, ?_, ?_, ?_⟩ <;> try castle_block_geometry
       rw [blockValue_eq_quotientParity k q₁ (q₂ - 1) 0 r₂ hq₁ (by omega) (by omega)]
       unfold quotientParity
       omega
@@ -75,10 +74,7 @@ theorem parity_witness
         (δ = 1 → r₂ ≤ r₂') ∧ (δ = 0 → r₂' ≤ r₂) ∧ ¬ (q₂ - δ = q₁ ∧ r₂' < r₁) := by
       dsimp [δ, r₂']
       repeat' first | omega | split
-    refine ⟨q₁ - 1, q₂ - δ, r₁, r₂',
-      by unfold IsBlockMove IsBlockShift; omega,
-      by unfold LexLE; omega,
-      by unfold LexLE; omega, ?_⟩
+    refine ⟨q₁ - 1, q₂ - δ, r₁, r₂', ?_, ?_, ?_, ?_⟩ <;> try castle_block_geometry
     rw [blockValue_eq_quotientParity k (q₁ - 1) (q₂ - δ) r₁ r₂' (by omega) (by omega) (by omega)]
     unfold quotientParity
     dsimp [δ]

@@ -111,22 +111,14 @@ private theorem initial_witness (k r₁ r₂ m : Int) (hk : 2 ≤ k)
       (quotientOneValue_two_image k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 (by
         unfold value smallWidthValue at hm
         repeat' first | omega | split at hm)
-    refine ⟨1, 2, r₁, r₂', ?_, ?_, ?_, ?_⟩ <;>
-      first
-      | (unfold IsBlockMove IsBlockShift; omega)
-      | (unfold LexLE; omega)
-      | skip
+    refine ⟨1, 2, r₁, r₂', ?_, ?_, ?_, ?_⟩ <;> try castle_block_geometry
     rwa [blockValue_quotientOne k 2 r₁ r₂' (by omega)]
   · let r₁' := if k ≤ 4 then 0 else if r₂ ≤ 4 then m - 5 else m
     have hr₁' : 0 ≤ r₁' ∧ r₁' < r₂ := by
       dsimp [r₁']
       unfold value smallWidthValue at hm
       repeat' first | omega | split | split at hm
-    refine ⟨3, 2, r₁', r₂, ?_, ?_, ?_, ?_⟩ <;>
-      first
-      | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega)
-      | (unfold LexLE; omega)
-      | skip
+    refine ⟨3, 2, r₁', r₂, ?_, ?_, ?_, ?_⟩ <;> try castle_block_geometry
     change blockValue k 2 3 r₂ r₁' = m
     rw [blockValue_two_three k r₂ r₁' hk (by omega) (by omega), ite_eq_left hr₁'.2]
     dsimp [r₁']
