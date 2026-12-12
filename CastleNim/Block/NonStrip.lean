@@ -107,33 +107,27 @@ private theorem low_quotient_witness
   have hq₁one : q₁ = 1 := by omega
   subst q₁
   rw [blockValue_quotientOne k q₂ r₁ r₂ (by omega)] at hm
-  by_cases hq₂two : q₂ = 2
-  · subst q₂
+  -- All labels at least two are reached by lowering the second quotient.
+  -- Only the exceptional reversed row at q₂ = 2 needs a different first quotient.
+  by_cases hrev : q₂ = 2 ∧ ¬ (r₂ + 2 ≤ m ∧ m ≤ k + 1)
+  · obtain ⟨rfl, hi⟩ := hrev
     simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true] at hm
-    by_cases hi : r₂ + 2 ≤ m ∧ m ≤ k + 1
-    · refine ⟨1, 1, m - 2, r₂, ?_, ?_, ?_, ?_⟩ <;>
-        first
-        | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega)
-        | (unfold LexLE; omega)
-        | skip
-      rw [blockValue_quotientOne k 1 (m - 2) r₂ (by omega)]
-      simp [quotientOneValue, Int.max_eq_left (show r₂ ≤ m - 2 by omega)]
-    · let r₁' := if m = 2 then r₂ else if m = k + 2 then 0 else m - 1
-      have hr₁' : 0 ≤ r₁' ∧ r₁' ≤ r₂ ∧ r₁' < r₁ := by
-        dsimp [r₁']
-        repeat' first | omega | split | split at hm
-      refine ⟨2, 1, r₁', r₂, ?_, ?_, ?_, ?_⟩ <;>
-        first
-        | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega)
-        | (unfold LexLE; omega)
-        | skip
-      change blockValue k 1 2 r₂ r₁' = m
-      rw [blockValue_quotientOne k 2 r₂ r₁' (by omega)]
+    let r₁' := if m = 2 then r₂ else if m = k + 2 then 0 else m - 1
+    have hr₁' : 0 ≤ r₁' ∧ r₁' ≤ r₂ ∧ r₁' < r₁ := by
       dsimp [r₁']
-      simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true]
       repeat' first | omega | split | split at hm
+    refine ⟨2, 1, r₁', r₂, ?_, ?_, ?_, ?_⟩ <;>
+      first
+      | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega)
+      | (unfold LexLE; omega)
+      | skip
+    change blockValue k 1 2 r₂ r₁' = m
+    rw [blockValue_quotientOne k 2 r₂ r₁' (by omega)]
+    dsimp [r₁']
+    simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true]
+    repeat' first | omega | split | split at hm
 
-  let r₁' := if q₂ = 3 then (if m = 2 then 0 else 3) else r₁
+  let r₁' := if q₂ = 2 then m - 2 else 3 * (m - 2)
   have hr₁' : 0 ≤ r₁' ∧ r₁' < k := by
     dsimp [r₁']
     unfold quotientOneValue at hm
