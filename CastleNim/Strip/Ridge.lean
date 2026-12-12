@@ -15,11 +15,9 @@ theorem bandOffset_eq_ridgeDistance (q a n : Int) (hq : 4 ≤ q) (ha : 2 ≤ a)
     bandOffset q a 6 n = ridgeDistanceValue (a + n) (ridgeDistance q a n) := by
   rcases (show q = 4 ∨ q = 5 ∨ q = 6 ∨ 7 ≤ q by omega) with rfl | rfl | rfl | hq7 <;>
     rcases (show n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 by omega) with rfl | rfl | rfl | rfl <;>
-    rcases (show a = 2 ∨ a = 3 ∨ a = 4 ∨ a = 5 ∨ 6 ≤ a by omega) with
-      rfl | rfl | rfl | rfl | ha6 <;>
     simp (disch := omega) [bandOffset, layerBandOffset, transientRidgeOffset,
       Stationary.bandOffset, ridgeDistance, ridgeDistanceValue,
-      Int.min_eq_left, Int.min_eq_right] <;> omega
+      Int.min_eq_left, Int.min_eq_right] <;> (repeat' first | omega | split)
 
 private theorem ridge_floor (q a n : Int) (hq : 4 ≤ q) (ha : 4 ≤ a)
     (hn : 1 ≤ n ∧ n ≤ 4) :
