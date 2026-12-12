@@ -25,11 +25,15 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
       orderedChordOffset k (q - 1) x y = m :=
     (orderedChordOffset_eq_ordinary_iff k (q - 1) x y m (by omega) hx hd hn (by omega) ho).2 h
   unfold IsOrdinaryLevelLine at hline
-  by_cases hl : 2 ≤ a ∧ k - 3 ≤ b ∧ m < k - 3 - a
-  · exact ⟨a - 1, k - 3 - m, by unfold IsChordMove; omega, by apply hline <;> omega⟩
+  let y := k - 3 - m
+  by_cases hf : (2 ≤ a ∧ a + 1 ≤ y ∧ y < b) ∨ b < y
+  · let x := if y < b then a - 1 else b - 1
+    refine ⟨x, y, ?_, ?_⟩
+    · unfold IsChordMove; dsimp [x, y] at *; split <;> omega
+    · apply hline <;> dsimp [x, y] at * <;> (repeat' first | omega | split)
   by_cases ho : v ≤ 5 ∨ v ≤ k - 5
   · rcases hordinary (by omega) ho with h | h | ⟨ha_eq, hb_lower, hb_bound, hleft, _⟩
-    · exact ⟨b - 1, k - 3 - m, by unfold IsChordMove; omega, by apply hline <;> omega⟩
+    · omega
     · exact ⟨b - 1, k + 2 - m, by unfold IsChordMove; omega, by apply hline <;> omega⟩
     · have ha₂ := hleft hq
       omega
