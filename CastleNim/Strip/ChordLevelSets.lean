@@ -53,20 +53,9 @@ theorem orderedChordOffset_eq_ordinary_iff (k q a b v : Int)
     exact (bandOffset_level_cases k q a b v hq (by omega) hd hn h).2.1 hv ho
   · intro h
     unfold IsOrdinaryLevelLine at h
-    rcases h with h | ⟨hv5, hb, hleft | ⟨ha1, hq3⟩⟩ | ⟨haeq, hb, hb', hq3, hq4⟩
-    · rw [orderedChordOffset_eq_margin_sub_five k q a b ha (by omega)]
-      omega
-    · rw [orderedChordOffset_eq_margin_of_gap_le_five k q a b ha (by omega) (by omega)]
-      omega
-    · rw [ha1, orderedChordOffset_one_left k q b (by omega) hq3]
-      omega
-    · by_cases hq' : q ≤ 3
-      · have ha' : q - 1 ≤ a := by omega
-        unfold orderedChordOffset layerBandOffset stripBaseOffset
-        rw [ite_eq_left ⟨hq', ha'⟩, ite_eq_left (by omega), Int.max_eq_left (by omega)]
-        omega
-      · rw [orderedChordOffset_eq_left_label k q a b (hq3 (by omega)) (by omega)
-          (by omega) (by omega) (by omega)]
-        omega
+    rcases h with h | ⟨hv5, hb, hleft | ⟨ha1, hq3⟩⟩ | ⟨haeq, hb, hb', hq3, hq4⟩ <;>
+      unfold orderedChordOffset layerBandOffset stripBaseOffset Stationary.bandOffset <;>
+      simp (disch := omega) only [ite_eq_left, ite_eq_right, Int.max_eq_left, Int.max_eq_right] <;>
+      (repeat' first | contradiction | omega | split)
 
 end CastleNim.Strip.Chord
