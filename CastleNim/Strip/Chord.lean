@@ -52,21 +52,6 @@ theorem orderedChordOffset_eq_margin_of_gap_le_five
     stripBaseOffset, Stationary.bandOffset, ite_eq_left, ite_eq_right,
     Int.max_eq_right] <;> omega
 
-theorem orderedChordOffset_one_left (k q b : Int) (hn : k + 2 - b ≤ 5) (hq : 3 ≤ q) :
-    orderedChordOffset k q 1 b = k + 2 - b := by
-  simp (disch := omega) only [orderedChordOffset, layerBandOffset,
-    Stationary.bandOffset, ite_eq_right, ite_true, true_or]
-
-/-- Away from the short-margin ridge, a long chord reads its ordinary left label. -/
-theorem orderedChordOffset_eq_left_label
-    (k q a b : Int) (ha : 2 ≤ a)
-    (hd : 6 ≤ b - a) (hn : k + 2 - b ≤ 5)
-    (hr : 7 ≤ b - a ∨ k + 2 - b = 5) (hf : 3 ≤ a ∨ 6 ≤ k - 3 - a) :
-    orderedChordOffset k q a b = k - 3 - a := by
-  simp (disch := omega) only [orderedChordOffset, layerBandOffset,
-    stripBaseOffset, Stationary.bandOffset, ite_eq_left, ite_eq_right, Int.max_eq_left,
-    ite_self] <;> omega
-
 open CastleNim
 open CastleNim.Strip.Stationary
 

@@ -4,16 +4,6 @@ namespace CastleNim.Strip.Chord.Direct
 open CastleNim.Strip.Chord
 open CastleNim.Strip.Stationary
 
-private theorem ridge_ne_prev (q a n : Int)
-    (hq : 5 ≤ q) (ha : 3 ≤ a) (hn : 1 ≤ n) (hn3 : n ≤ 3) :
-    bandOffset (q - 1) (a - 1) 6 (n + 1) ≠ bandOffset q a 6 n := by
-  intro he
-  obtain ⟨h6, hsum, _⟩ := ridge_bounds q a n (by omega) (by omega) hn (by omega)
-  have hres :=
-    (ridge_residual_iff q a n _ (by omega) (by omega) (by omega)
-      ⟨h6, by omega⟩ (Int.le_refl _)).2 (Or.inr ⟨ha, he⟩)
-  exact (Int.lt_irrefl _) hres
-
 /-- Equal ordinary labels are separated by their level-set geometry; only a
     diagonal ridge-to-ridge transition needs the internal ridge formula. -/
 theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
@@ -41,6 +31,7 @@ theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
   · have hcase := hordinary hvpos hord
     have hcase' := hordinary' hvpos hord
     clear hordinary hordinary' hexceptional hexceptional'
+    unfold IsOrdinaryLevelLine at hcase hcase'
     rcases hcase with hcase | hcase | hcase <;>
       rcases hcase' with hcase' | hcase' | hcase' <;> omega
   have hcase := hexceptional hq (by omega) (by omega)
@@ -50,10 +41,11 @@ theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
   rcases hcase with hcase | hcase <;> rcases hcase' with hcase' | hcase' <;> try omega
   all_goals
     obtain ⟨haeq, hbeq⟩ : a' = a - 1 ∧ b' = b - 1 := by omega
-    have hne := ridge_ne_prev q a (k + 2 - b) (by omega) (by omega) (by omega) (by omega)
-    rcases hcase with ⟨_, _, _, _, _, _, hval⟩
+    rcases hcase with ⟨_, _, _, _, hsum, _, hval⟩
     rcases hcase' with ⟨_, _, _, _, _, _, hval'⟩
     rw [haeq, show k + 2 - b' = k + 2 - b + 1 by omega] at hval'
-    exact hne (hval'.symm.trans hval)
+    have hlt := (ridge_residual_iff q a (k + 2 - b) v (by omega) (by omega)
+      (by omega) (by omega) (by omega)).2 (Or.inr ⟨by omega, hval'.symm⟩)
+    omega
 
 end CastleNim.Strip.Chord.Direct
