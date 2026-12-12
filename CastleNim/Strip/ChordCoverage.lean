@@ -20,17 +20,17 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
   · refine ⟨0, b - 1, by unfold IsChordMove; omega, ?_⟩
     rw [orderedChordOffset_zero_left k (q - 1) (b - 1) (by omega)]
     omega
-  have hline (x y : Int) (hx : 1 ≤ x) (hd : 2 ≤ y - x) (hn : 1 ≤ k + 2 - y)
-      (ho : m ≤ 5 ∨ m ≤ k - 5) (h : IsOrdinaryLevelLine k (q - 1) x y m) :
-      orderedChordOffset k (q - 1) x y = m :=
-    (orderedChordOffset_eq_ordinary_iff k (q - 1) x y m (by omega) hx hd hn (by omega) ho).2 h
+  have hline (a' b' : Int) (ha' : 1 ≤ a') (hd' : 2 ≤ b' - a') (hn' : 1 ≤ k + 2 - b')
+      (ho : m ≤ 5 ∨ m ≤ k - 5) (h : IsOrdinaryLevelLine k (q - 1) a' b' m) :
+      orderedChordOffset k (q - 1) a' b' = m :=
+    (orderedChordOffset_eq_ordinary_iff k (q - 1) a' b' m (by omega) ha' hd' hn' (by omega) ho).2 h
   unfold IsOrdinaryLevelLine at hline
-  let y := k - 3 - m
-  by_cases hf : (2 ≤ a ∧ a + 1 ≤ y ∧ y < b) ∨ b < y
-  · let x := if y < b then a - 1 else b - 1
-    refine ⟨x, y, ?_, ?_⟩
-    · unfold IsChordMove; dsimp [x, y] at *; split <;> omega
-    · apply hline <;> dsimp [x, y] at * <;> (repeat' first | omega | split)
+  let b' := k - 3 - m
+  by_cases hf : (2 ≤ a ∧ a + 1 ≤ b' ∧ b' < b) ∨ b < b'
+  · let a' := if b' < b then a - 1 else b - 1
+    refine ⟨a', b', ?_, ?_⟩
+    · unfold IsChordMove; dsimp [a', b'] at *; split <;> omega
+    · apply hline <;> dsimp [a', b'] at * <;> (repeat' first | omega | split)
   by_cases ho : v ≤ 5 ∨ v ≤ k - 5
   · rcases hordinary (by omega) ho with h | h | ⟨ha_eq, hb_lower, hb_bound, hleft, _⟩
     · omega
