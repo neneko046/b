@@ -53,7 +53,7 @@ theorem orderedChordOffset_eq_ordinary_iff (k q a b v : Int)
     exact (bandOffset_level_cases k q a b v hq (by omega) hd hn h).2.1 hv ho
   · intro h
     unfold IsOrdinaryLevelLine at h
-    rcases h with h | ⟨hv5, hb, hleft | ⟨ha1, hq3⟩⟩ | ⟨haeq, hb, hb', hq3, hq4⟩ <;>
+    rcases h with h | ⟨hv5, hb, hleft | ⟨ha1, hq3⟩⟩ | ⟨haeq, hb_lower, hb_bound, hq3, hq4⟩ <;>
       unfold orderedChordOffset layerBandOffset stripBaseOffset Stationary.bandOffset <;>
       simp (disch := omega) only [ite_eq_left, ite_eq_right, Int.max_eq_left, Int.max_eq_right] <;>
       (repeat' first | contradiction | omega | split)
