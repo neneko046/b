@@ -9,11 +9,10 @@ private theorem blockValue_low_tail (k q₁ q₂ r₁ r₂ : Int)
     blockValue k q₁ q₂ r₁ r₂ =
       2 * (q₁ % 2) + (q₂ + (if q₁ = 1 ∧ r₂ = 0 then 1 else 0)) % 2 := by
   rw [blockValue, ite_eq_left (show q₁ ≤ q₂ by omega)]
-  by_cases h : q₁ = 1
-  · subst q₁
-    simp (disch := omega) [orderedBlockValue, quotientOneValue]
-  · simp (disch := omega) [orderedBlockValue, quotientParity, h]
-    omega
+  rcases (show q₁ = 0 ∨ q₁ = 1 ∨ q₁ = 2 by omega) with rfl | rfl | rfl <;>
+    simp only [orderedBlockValue, quotientOneValue, quotientParity, adjacentStripValue,
+      Int.reduceEq, ite_true, ite_false, true_and, false_and] <;>
+    (repeat' first | omega | split)
 
 /-- For low source quotients, the target has at most two as its smaller quotient.
     Abstract the strip offset before comparing the labels. -/
@@ -57,7 +56,17 @@ private theorem quotientOneValue_prev_witness (k q₂ r₁ r₂ m : Int)
     let r₁' := if q₂ ≤ 2 then m - 2 else 3 * (m - 2)
     0 ≤ r₁' ∧ r₁' < k ∧ quotientOneValue k (q₂ - 1) r₁' r₂ = m := by
   dsimp only
-  rcases (show q₂ = 2 ∨ q₂ = 3 ∨ q₂ = 4 ∨ 5 ≤ q₂ by omega) with rfl | rfl | rfl | hq
+  by_cases htail : 5 ≤ q₂
+  · have hv (p r : Int) (hp : 4 ≤ p) :
+        quotientOneValue k p r r₂ = 2 + (p + (if r₂ = 0 then 1 else 0)) % 2 := by
+      rw [← blockValue_quotientOne k p r r₂ (by omega),
+        blockValue_low_tail k 1 p r r₂ (by omega) hp]
+      simp
+    rw [hv q₂ r₁ (by omega)] at hm
+    rw [hv (q₂ - 1) _ (by omega)]
+    simp only [ite_eq_right (show ¬ q₂ ≤ 2 by omega)]
+    omega
+  rcases (show q₂ = 2 ∨ q₂ = 3 ∨ q₂ = 4 by omega) with rfl | rfl | rfl
   all_goals
     simp (disch := omega) only [quotientOneValue, ite_eq_left, ite_eq_right,
       Int.max_eq_left] at hm ⊢
