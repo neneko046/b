@@ -2,6 +2,19 @@ import CastleNim.Block.Mex
 
 namespace CastleNim.Block.NonStrip
 
+/-- Above the exceptional bottom rows, the two low bits give the entire label.
+    Only quotient one has a remainder-dependent correction to the second bit. -/
+private theorem blockValue_low_tail (k q₁ q₂ r₁ r₂ : Int)
+    (hq₁ : 0 ≤ q₁ ∧ q₁ ≤ 2) (hq₂ : 4 ≤ q₂) :
+    blockValue k q₁ q₂ r₁ r₂ =
+      2 * (q₁ % 2) + (q₂ + (if q₁ = 1 ∧ r₂ = 0 then 1 else 0)) % 2 := by
+  rw [blockValue, ite_eq_left (show q₁ ≤ q₂ by omega)]
+  by_cases h : q₁ = 1
+  · subst q₁
+    simp (disch := omega) [orderedBlockValue, quotientOneValue]
+  · simp (disch := omega) [orderedBlockValue, quotientParity, h]
+    omega
+
 /-- For low source quotients, the target has at most two as its smaller quotient.
     Abstract the strip offset before comparing the labels. -/
 private theorem low_no_hit
@@ -12,6 +25,11 @@ private theorem low_no_hit
     blockValue k q₁' q₂' r₁' r₂' ≠ blockValue k q₁ q₂ r₁ r₂ := by
   obtain ⟨hq₁', hq₂', hr₁', hr₂', hm⟩ := hm
   unfold CastleNim.Block.IsBlockShift at hm
+  by_cases htail : 5 ≤ q₂
+  · rw [blockValue_low_tail k q₁ q₂ r₁ r₂ (by omega) (by omega),
+      blockValue_low_tail k q₁' q₂' r₁' r₂' (by omega) (by omega)]
+    rcases hm with ⟨_, _, _⟩ | ⟨_, _, _⟩ <;>
+      (repeat' first | omega | split)
   rcases hm with ⟨hq₁step, hr₁keep, hshift⟩ | ⟨hq₂step, hr₂keep, hshift⟩
   · have hq₁one : q₁ = 1 := by omega
     subst q₁ q₁' r₁'
@@ -42,7 +60,7 @@ private theorem quotientOneValue_prev_witness (k q₂ r₁ r₂ m : Int)
   rcases (show q₂ = 2 ∨ q₂ = 3 ∨ q₂ = 4 ∨ 5 ≤ q₂ by omega) with rfl | rfl | rfl | hq
   all_goals
     simp (disch := omega) only [quotientOneValue, ite_eq_left, ite_eq_right,
-      Int.max_eq_left, Int.max_eq_right] at hm ⊢
+      Int.max_eq_left] at hm ⊢
     repeat' first | omega | split at hm | split
 
 /-- Low quotients use a parity witness for the lowest labels and a single
