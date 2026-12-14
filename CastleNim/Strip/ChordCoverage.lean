@@ -25,27 +25,40 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
       orderedChordOffset k (q - 1) a' b' = m :=
     (orderedChordOffset_eq_ordinary_iff k (q - 1) a' b' m (by omega) ha' hd' hn' (by omega) ho).2 h
   unfold IsOrdinaryLevelLine at hline
-  let b' := k - 3 - m
-  by_cases hf : (2 ≤ a ∧ a + 1 ≤ b' ∧ b' < b) ∨ b < b'
-  · let a' := if b' < b then a - 1 else b - 1
+  let ℓ := k - 3 - m
+  by_cases hf : (2 ≤ a ∧ a + 1 ≤ ℓ ∧ ℓ < b) ∨ b < ℓ
+  · let a' := if ℓ < b then a - 1 else b - 1
+    refine ⟨a', ℓ, ?_, ?_⟩
+    · unfold IsChordMove; dsimp [a', ℓ] at *; split <;> omega
+    · apply hline <;> dsimp [a', ℓ] at * <;> (repeat' first | omega | split)
+  -- If the left horizontal line is inaccessible, only the right line or
+  -- the two exceptional source shapes remain.
+  have hshape : (m ≤ 5 ∧ b < k + 2 - m) ∨
+      (4 ≤ q ∧ a = 2 ∧ 7 ≤ b - a ∧ k + 2 - b ≤ 4 ∧ v = 6) ∨
+      (4 ≤ q ∧ 2 ≤ a ∧ b - a = 6 ∧ k + 2 - b ≤ 4 ∧ a + (k + 2 - b) ≤ v ∧
+        (5 ≤ q ∧ 4 ≤ a → 7 ≤ v) ∧ v = bandOffset q a 6 (k + 2 - b)) := by
+    by_cases ho : v ≤ 5 ∨ v ≤ k - 5
+    · rcases hordinary (by omega) ho with h | h | ⟨ha_eq, hb_lower, hb_bound, hleft, _⟩
+      · omega
+      · exact Or.inl (by omega)
+      · have ha₂ := hleft hq
+        omega
+    · exact Or.inr (hexceptional hq (by omega) (by omega))
+  by_cases hlow : m ≤ 5
+  · let b' := k + 2 - m
+    let a' := if b < b' then b - 1 else if b' = b - 1 then 1 else a - 1
     refine ⟨a', b', ?_, ?_⟩
-    · unfold IsChordMove; dsimp [a', b'] at *; split <;> omega
-    · apply hline <;> dsimp [a', b'] at * <;> (repeat' first | omega | split)
-  by_cases ho : v ≤ 5 ∨ v ≤ k - 5
-  · rcases hordinary (by omega) ho with h | h | ⟨ha_eq, hb_lower, hb_bound, hleft, _⟩
-    · omega
-    · exact ⟨b - 1, k + 2 - m, by unfold IsChordMove; omega, by apply hline <;> omega⟩
-    · have ha₂ := hleft hq
-      omega
-  rcases hexceptional hq (by omega) (by omega) with h | h
-  · exact ⟨1, k + 2 - m, by unfold IsChordMove; omega, by apply hline <;> omega⟩
-  · obtain ⟨hq4, ha2, hd, hn, _, _, hvalue⟩ := h
-    by_cases hnear : m = k + 3 - b
-    · exact ⟨1, b - 1, by unfold IsChordMove; omega, by apply hline <;> omega⟩
-    by_cases hlow : m ≤ 5
-    · exact ⟨a - 1, k + 2 - m, by unfold IsChordMove; omega, by apply hline <;> omega⟩
-    by_cases hbase : m < k - 5
-    · exact ⟨k - 3 - m, b - 1, by unfold IsChordMove; omega, by apply hline <;> omega⟩
+    · unfold IsChordMove
+      dsimp [a', b', ℓ] at *
+      rcases hshape with h | h | h <;> (repeat' first | omega | split)
+    · apply hline <;> dsimp [a', b', ℓ] at * <;>
+        rcases hshape with h | h | h <;> (repeat' first | omega | split)
+  rcases hshape with h | h | ⟨hq4, ha2, hd, hn, _, _, hvalue⟩
+  · omega
+  · omega
+  · by_cases hbase : m < k - 5
+    · exact ⟨ℓ, b - 1, by unfold IsChordMove; dsimp [ℓ]; omega,
+        by apply hline <;> dsimp [ℓ] <;> omega⟩
     have hres :=
       (ridge_residual_iff q a (k + 2 - b) m hq4 ha2
         (by omega) (by omega) (by omega)).1 (by omega)
