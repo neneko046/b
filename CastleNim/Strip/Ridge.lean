@@ -25,9 +25,8 @@ private theorem ridge_floor_iff (q a n m : Int) (hq : 4 ≤ q) (hn : 1 ≤ n ∧
     (4 ≤ a ∧ bandOffset (q - 1) 2 (a + 3) (n + 1) = m) ↔
       (4 ≤ a ∧ 5 ≤ q ∧ n < 4 ∧ m = 6 ∧ a + n ≤ 6) := by
   by_cases ha : 4 ≤ a
-  · by_cases hq4 : q = 4 <;> by_cases hn4 : n = 4 <;>
-      simp (disch := omega) [bandOffset, layerBandOffset, stripBaseOffset,
-        Stationary.bandOffset, ha, hq4, hn4] <;> omega
+  · simp (disch := omega) [bandOffset, layerBandOffset, stripBaseOffset, Stationary.bandOffset, ha]
+    repeat' first | omega | split
   · simp [ha]
 
 /-- In the residual label range at or below the source ridge value,
