@@ -107,15 +107,6 @@ theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip
       show r₁ ≤ r₂ by omega]
   · rw [ite_eq_right (by omega)]
 
--- Both value functions exceed two on an accessible corrected strip target.
-private theorem strip_target_values_gt_two (k c r₁ r₂ : Int)
-    (hk : 0 < k) (hc : 0 ≤ c) (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) :
-    2 < blockValue k 2 3 r₁ r₂ ∧ 2 < boundaryStripValue c r₁ r₂ := by
-  have hn := Formula.stripOffset_nonneg k 2 r₁ r₂ hk
-  simp [blockValue, orderedBlockValue, adjacentStripValue, boundaryStripValue, hrlt,
-    show ¬ r₁ ≤ r₂ by omega]
-  omega
-
 -- Any change accessible from a nonstrip source is above its mex.
 theorem blockValue_le_two_of_boundaryBlockValue_ne
     (k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : Int)
@@ -128,30 +119,30 @@ theorem blockValue_le_two_of_boundaryBlockValue_ne
     2 < blockValue k q₁' q₂' r₁' r₂' ∧
     2 < boundaryBlockValue k c q₁' q₂' r₁' r₂' := by
   have htarget : (q₁' = 2 ∧ q₂' = 3) ∨ (q₁' = 3 ∧ q₂' = 2) := by
-    by_cases h23 : q₁' = 2 ∧ q₂' = 3
-    · exact Or.inl h23
-    · by_cases h32 : q₁' = 3 ∧ q₂' = 2
-      · exact Or.inr h32
-      · simp [boundaryBlockValue, h23, h32] at hd
-  have hsrc : (q₁ = 2 ∧ q₂ = 3 ∧ r₁ ≤ r₂) ∨ (q₁ = 3 ∧ q₂ = 3) := by
+    unfold boundaryBlockValue at hd
+    split at hd
+    · exact Or.inl (by assumption)
+    · split at hd
+      · exact Or.inr (by assumption)
+      · exact False.elim (hd rfl)
+  -- Both target remainders are bounded by c, even on the quotient-two row.
+  have hg : r₁' ≤ c ∧ r₂' ≤ c ∧ 2 ≤ q₁ ∧ q₂ = 3 := by
     unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockShift at hm
     unfold InsideBoundaryCoord at hin₁ hin₂
     omega
+  obtain ⟨hr₁', hr₂', hq₁, hq₂⟩ := hg
+  have hr₁'0 : 0 ≤ r₁' := hm.1.2.1
+  have hr₂'0 : 0 ≤ r₂' := hm.2.1.2.1
   refine ⟨?_, ?_⟩
-  · rcases hsrc with ⟨rfl, rfl, hrle⟩ | ⟨rfl, rfl⟩
-    · simp [blockValue, orderedBlockValue, quotientParity, show ¬ r₂ < r₁ by omega]
-    · simp [blockValue, orderedBlockValue, quotientParity]
-  · rcases htarget with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · by_cases hlt : r₂' < r₁'
-      · simpa [boundaryBlockValue] using
-          strip_target_values_gt_two k c r₁' r₂' (by omega) hc.1 hm.2.1.2.1 hlt
-      · exact False.elim (hd (boundaryBlockValue_eq_blockValue_of_not_mem_strip
-          k c 2 3 r₁' r₂' (by omega) (by omega)).symm)
-    · by_cases hlt : r₁' < r₂'
-      · simpa [boundaryBlockValue, blockValue] using
-          strip_target_values_gt_two k c r₂' r₁' (by omega) hc.1 hm.1.2.1 hlt
-      · exact False.elim (hd (by simp [boundaryBlockValue, blockValue, orderedBlockValue,
-          quotientParity, boundaryStripValue, hlt, show r₂' ≤ r₁' by omega]))
+  · rw [blockValue_eq_quotientParity k q₁ q₂ r₁ r₂ hq₁ ho (by omega)]
+    unfold quotientParity
+    omega
+  · have hv := Formula.stripOffset_nonneg k 2 r₁' r₂' (by omega)
+    have hv' := Formula.stripOffset_nonneg k 2 r₂' r₁' (by omega)
+    rcases htarget with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+      simp [boundaryBlockValue, boundaryStripValue, blockValue, orderedBlockValue,
+        quotientParity, adjacentStripValue] at hd ⊢ <;>
+      (repeat' first | omega | split at hd | split)
 
 -- No separate nonstrip hypothesis: use the original source-height theorem.
 theorem isMex_boundaryBlockValue
