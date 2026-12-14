@@ -20,17 +20,22 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
   · refine ⟨0, b - 1, by unfold IsChordMove; omega, ?_⟩
     rw [orderedChordOffset_zero_left k (q - 1) (b - 1) (by omega)]
     omega
-  have hline (a' b' : Int) (ha' : 1 ≤ a') (hd' : 2 ≤ b' - a') (hn' : 1 ≤ k + 2 - b')
-      (ho : m ≤ 5 ∨ m ≤ k - 5) (h : IsOrdinaryLevelLine k (q - 1) a' b' m) :
-      orderedChordOffset k (q - 1) a' b' = m :=
-    (orderedChordOffset_eq_ordinary_iff k (q - 1) a' b' m (by omega) ha' hd' hn' (by omega) ho).2 h
-  unfold IsOrdinaryLevelLine at hline
+  have hline (a' b' : Int) (ho : m ≤ 5 ∨ m ≤ k - 5)
+      (h : IsChordMove k a b a' b' ∧ 1 ≤ a' ∧ IsOrdinaryLevelLine k (q - 1) a' b' m) :
+      HitsChordOffset k q a b m := by
+    obtain ⟨hmove, ha', hlevel⟩ := h
+    refine ⟨a', b', hmove, (orderedChordOffset_eq_ordinary_iff k (q - 1) a' b' m
+      (by omega) ha' ?_ ?_ (by omega) ho).2 hlevel⟩ <;>
+      unfold IsChordMove at hmove <;> omega
   let ℓ := k - 3 - m
   by_cases hf : (2 ≤ a ∧ a + 1 ≤ ℓ ∧ ℓ < b) ∨ b < ℓ
   · let a' := if ℓ < b then a - 1 else b - 1
-    refine ⟨a', ℓ, ?_, ?_⟩
-    · unfold IsChordMove; dsimp [a', ℓ] at *; split <;> omega
-    · apply hline <;> dsimp [a', ℓ] at * <;> (repeat' first | omega | split)
+    apply hline a' ℓ
+    · dsimp [ℓ] at hf
+      omega
+    · unfold IsChordMove IsOrdinaryLevelLine
+      dsimp [a', ℓ] at *
+      split <;> omega
   -- If the left horizontal line is inaccessible, only the right line or
   -- the two exceptional source shapes remain.
   have hshape : (m ≤ 5 ∧ b < k + 2 - m) ∨
@@ -47,18 +52,18 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
   by_cases hlow : m ≤ 5
   · let b' := k + 2 - m
     let a' := if b < b' then b - 1 else if b' = b - 1 then 1 else a - 1
-    refine ⟨a', b', ?_, ?_⟩
-    · unfold IsChordMove
-      dsimp [a', b', ℓ] at *
-      rcases hshape with h | h | h <;> (repeat' first | omega | split)
-    · apply hline <;> dsimp [a', b', ℓ] at * <;>
-        rcases hshape with h | h | h <;> (repeat' first | omega | split)
+    apply hline a' b' (Or.inl hlow)
+    unfold IsChordMove IsOrdinaryLevelLine
+    dsimp [a', b', ℓ] at *
+    rcases hshape with h | h | h <;> (repeat' first | omega | split)
   rcases hshape with h | h | ⟨hq4, ha2, hd, hn, _, _, hvalue⟩
   · omega
   · omega
   · by_cases hbase : m < k - 5
-    · exact ⟨ℓ, b - 1, by unfold IsChordMove; dsimp [ℓ]; omega,
-        by apply hline <;> dsimp [ℓ] <;> omega⟩
+    · apply hline ℓ (b - 1) (Or.inr (by omega))
+      unfold IsChordMove IsOrdinaryLevelLine
+      dsimp [ℓ]
+      omega
     have hres :=
       (ridge_residual_iff q a (k + 2 - b) m hq4 ha2
         (by omega) (by omega) (by omega)).1 (by omega)
