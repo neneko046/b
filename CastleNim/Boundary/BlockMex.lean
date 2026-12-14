@@ -72,20 +72,19 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : Int)
   · intro hm
     unfold BoundaryStripValueImage at hm
     simp only [Int.max_def] at hm
+    by_cases hmzero : m = 0
+    · refine ⟨2, 2, 0, r₂, by unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockShift; omega, ?_⟩
+      simpa [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity] using hmzero.symm
+    -- Labels one and four both use the reversed row, with equal or descending remainders.
+    by_cases hrev : m = 1 ∨ (m = 4 ∧ r₂ = 1)
+    · let r₁' := if m = 1 then r₂ else 0
+      refine ⟨3, 2, r₁', r₂,
+        by unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockShift; dsimp [r₁']; split <;> omega, ?_⟩
+      simp [boundaryBlockValue, boundaryStripValue, r₁', Int.max_def]
+      repeat' first | omega | split
     by_cases hlo : m ≤ c + 2
-    · obtain ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hval, hshape⟩ :=
-        initialStrip_low_witness k r₁ r₂ c m hr₂.1 hr₁.1 hr₁.2 hr₂.2 (by omega) (by omega)
-          (by omega) hlo (by omega)
-      refine ⟨q₁', q₂', r₁', r₂',
-        (isBoundaryBlockMove_iff k c 2 3 r₁ r₂ q₁' q₂' r₁' r₂').2 ⟨hmove, hcap₁, hcap₂⟩, ?_⟩
-      rcases hshape with ⟨rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-        simpa [boundaryBlockValue, boundaryStripValue, blockValue, orderedBlockValue,
-          quotientParity] using hval
-    by_cases hrev : m = 4 ∧ r₂ = 1
-    · refine ⟨3, 2, 0, r₂,
-        by unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockShift; omega, ?_⟩
-      simp [boundaryBlockValue, boundaryStripValue, hrev.2, hrev.1,
-        show c = 1 by omega, Int.max_def]
+    · refine ⟨1, 3, r₁, m - 2, by unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockShift; omega, ?_⟩
+      simp [boundaryBlockValue, blockValue, orderedBlockValue, quotientOneValue] <;> omega
     obtain ⟨r₂', hrlo, hrhi, he⟩ :=
       (quotientOneValue_two_image k r₁ r₂ m hr₂.1 ⟨by omega, hr₁.2⟩).2
         (by omega)
