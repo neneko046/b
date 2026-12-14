@@ -118,41 +118,32 @@ theorem blockValue_le_two_of_boundaryBlockValue_ne
     blockValue k q₁ q₂ r₁ r₂ ≤ 2 ∧
     2 < blockValue k q₁' q₂' r₁' r₂' ∧
     2 < boundaryBlockValue k c q₁' q₂' r₁' r₂' := by
-  have htarget : (q₁' = 2 ∧ q₂' = 3 ∧ r₂' < r₁') ∨
-      (q₁' = 3 ∧ q₂' = 2 ∧ r₁' < r₂') := by
+  have htarget : (q₁' = 2 ∧ q₂' = 3) ∨ (q₁' = 3 ∧ q₂' = 2) := by
     unfold boundaryBlockValue at hd
     split at hd
-    · rename_i h
-      obtain ⟨rfl, rfl⟩ := h
-      by_cases hlt : r₂' < r₁'
-      · exact Or.inl ⟨rfl, rfl, hlt⟩
-      · simp [blockValue, orderedBlockValue, quotientParity, boundaryStripValue, hlt,
-          show r₁' ≤ r₂' by omega] at hd
+    · exact Or.inl (by assumption)
     · split at hd
-      · rename_i h
-        obtain ⟨rfl, rfl⟩ := h
-        by_cases hlt : r₁' < r₂'
-        · exact Or.inr ⟨rfl, rfl, hlt⟩
-        · simp [blockValue, orderedBlockValue, quotientParity, boundaryStripValue, hlt,
-            show r₂' ≤ r₁' by omega] at hd
+      · exact Or.inr (by assumption)
       · exact False.elim (hd rfl)
-  -- A nonstrip source can reach only the single corrected cell at c = 1.
-  have hg : c = 1 ∧
-      ((q₁' = 2 ∧ q₂' = 3 ∧ r₁' = 1 ∧ r₂' = 0) ∨
-       (q₁' = 3 ∧ q₂' = 2 ∧ r₁' = 0 ∧ r₂' = 1)) ∧
+  -- Both target remainders are bounded by c, even on the quotient-two row.
+  have hg : r₁' ≤ c ∧ r₂' ≤ c ∧
       ((q₁ = 2 ∧ q₂ = 3 ∧ r₁ ≤ r₂) ∨ (q₁ = 3 ∧ q₂ = 3)) := by
     unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockShift at hm
     unfold InsideBoundaryCoord at hin₁ hin₂
     omega
-  obtain ⟨rfl, hcell, hsrc⟩ := hg
-  have hv := Formula.stripOffset_nonneg k 2 1 0 (by omega)
+  obtain ⟨hr₁', hr₂', hsrc⟩ := hg
+  have hr₁'0 : 0 ≤ r₁' := hm.1.2.1
+  have hr₂'0 : 0 ≤ r₂' := hm.2.1.2.1
   refine ⟨?_, ?_⟩
   · rcases hsrc with ⟨rfl, rfl, hrle⟩ | ⟨rfl, rfl⟩
     · simp [blockValue, orderedBlockValue, quotientParity, show ¬ r₂ < r₁ by omega]
     · simp [blockValue, orderedBlockValue, quotientParity]
-  · rcases hcell with ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ <;>
+  · have hv := Formula.stripOffset_nonneg k 2 r₁' r₂' (by omega)
+    have hv' := Formula.stripOffset_nonneg k 2 r₂' r₁' (by omega)
+    rcases htarget with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
       simp [boundaryBlockValue, boundaryStripValue, blockValue, orderedBlockValue,
-        adjacentStripValue] <;> omega
+        quotientParity, adjacentStripValue] at hd ⊢ <;>
+      (repeat' first | omega | split at hd | split)
 
 -- No separate nonstrip hypothesis: use the original source-height theorem.
 theorem isMex_boundaryBlockValue
