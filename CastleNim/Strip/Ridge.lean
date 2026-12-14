@@ -19,18 +19,21 @@ theorem bandOffset_eq_ridgeDistance (q a n : Int) (hq : 4 ≤ q) (ha : 2 ≤ a)
       Stationary.bandOffset, ridgeDistance, ridgeDistanceValue,
       Int.min_eq_left, Int.min_eq_right] <;> (repeat' first | omega | split)
 
-private theorem ridge_floor (q a n : Int) (hq : 4 ≤ q) (ha : 4 ≤ a)
-    (hn : 1 ≤ n ∧ n ≤ 4) :
-    bandOffset (q - 1) 2 (a + 3) (n + 1) =
-      if q = 4 ∨ n = 4 then a + n - 1 else max 6 (a + n - 1) := by
-  by_cases hq4 : q = 4 <;> by_cases hn4 : n = 4 <;>
-    simp (disch := omega) [bandOffset, layerBandOffset, stripBaseOffset,
-      Stationary.bandOffset, hq4, hn4] <;> omega
+-- Above the ordinary range, the floor can contribute only the small label six.
+private theorem ridge_floor_iff (q a n m : Int) (hq : 4 ≤ q) (hn : 1 ≤ n ∧ n ≤ 4)
+    (hm : 6 ≤ m ∧ a + n ≤ m) :
+    (4 ≤ a ∧ bandOffset (q - 1) 2 (a + 3) (n + 1) = m) ↔
+      (4 ≤ a ∧ 5 ≤ q ∧ n < 4 ∧ m = 6 ∧ a + n ≤ 6) := by
+  by_cases ha : 4 ≤ a
+  · by_cases hq4 : q = 4 <;> by_cases hn4 : n = 4 <;>
+      simp (disch := omega) [bandOffset, layerBandOffset, stripBaseOffset,
+        Stationary.bandOffset, ha, hq4, hn4] <;> omega
+  · simp [ha]
 
 /-- In the residual label range at or below the source ridge value,
     the two candidates hit precisely the strictly smaller labels. -/
 theorem ridge_residual_iff (q a n m : Int) (hq : 4 ≤ q)
-    (ha : 2 ≤ a) (hn : 1 ≤ n ∧ n ≤ 4) (hm : 6 ≤ m ∧ a + n - 1 ≤ m)
+    (ha : 2 ≤ a) (hn : 1 ≤ n ∧ n ≤ 4) (hm : 6 ≤ m ∧ a + n ≤ m)
     (hle : m ≤ bandOffset q a 6 n) :
     m < bandOffset q a 6 n ↔
       (4 ≤ a ∧ bandOffset (q - 1) 2 (a + 3) (n + 1) = m) ∨
@@ -41,16 +44,10 @@ theorem ridge_residual_iff (q a n m : Int) (hq : 4 ≤ q)
     rw [ht] at hle ⊢
     simp (disch := omega) [ridgeDistanceValue, ha2] at hle ⊢ <;> omega
   have ha3 : 3 ≤ a := by omega
-  have hfloor : (4 ≤ a ∧ bandOffset (q - 1) 2 (a + 3) (n + 1) = m) ↔
-      (4 ≤ a ∧ (if q = 4 ∨ n = 4 then a + n - 1 else max 6 (a + n - 1)) = m) := by
-    by_cases ha4 : 4 ≤ a
-    · rw [ridge_floor q a n hq ha4 hn]
-    · simp [ha4]
-  rw [hfloor]
+  rw [ridge_floor_iff q a n m hq hn hm]
   simp only [ha3, true_and]
   by_cases he : q = 4 ∨ n = 4
-  · rw [ite_eq_left he]
-    have ht : ridgeDistance q a n = 0 := by unfold ridgeDistance; omega
+  · have ht : ridgeDistance q a n = 0 := by unfold ridgeDistance; omega
     rw [ht] at hle ⊢
     have hdiag : bandOffset (q - 1) (a - 1) 6 (n + 1) =
         if q = 4 then n + 2 else 6 := by
@@ -60,7 +57,7 @@ theorem ridge_residual_iff (q a n m : Int) (hq : 4 ≤ q)
     rw [hdiag]
     simp (disch := omega) [ridgeDistanceValue] at hle ⊢
     (repeat' first | omega | split at hle | split)
-  rw [ite_eq_right he, bandOffset_eq_ridgeDistance (q - 1) (a - 1) (n + 1)
+  rw [bandOffset_eq_ridgeDistance (q - 1) (a - 1) (n + 1)
     (by omega) (by omega) (by omega)]
   have ht : ridgeDistance (q - 1) (a - 1) (n + 1) = ridgeDistance q a n - 1 := by
     unfold ridgeDistance; omega

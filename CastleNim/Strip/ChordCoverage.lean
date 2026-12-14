@@ -44,7 +44,7 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
     · exact ⟨1, b - 1, by unfold IsChordMove; omega, by apply hline <;> omega⟩
     by_cases hlow : m ≤ 5
     · exact ⟨a - 1, k + 2 - m, by unfold IsChordMove; omega, by apply hline <;> omega⟩
-    by_cases hbase : m < k - 5
+    by_cases hbase : m ≤ k - 5
     · exact ⟨k - 3 - m, b - 1, by unfold IsChordMove; omega, by apply hline <;> omega⟩
     have hres :=
       (ridge_residual_iff q a (k + 2 - b) m hq4 ha2
