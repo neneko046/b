@@ -126,18 +126,17 @@ theorem blockValue_le_two_of_boundaryBlockValue_ne
       · exact Or.inr (by assumption)
       · exact False.elim (hd rfl)
   -- Both target remainders are bounded by c, even on the quotient-two row.
-  have hg : r₁' ≤ c ∧ r₂' ≤ c ∧
-      ((q₁ = 2 ∧ q₂ = 3 ∧ r₁ ≤ r₂) ∨ (q₁ = 3 ∧ q₂ = 3)) := by
+  have hg : r₁' ≤ c ∧ r₂' ≤ c ∧ 2 ≤ q₁ ∧ q₂ = 3 := by
     unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockShift at hm
     unfold InsideBoundaryCoord at hin₁ hin₂
     omega
-  obtain ⟨hr₁', hr₂', hsrc⟩ := hg
+  obtain ⟨hr₁', hr₂', hq₁, hq₂⟩ := hg
   have hr₁'0 : 0 ≤ r₁' := hm.1.2.1
   have hr₂'0 : 0 ≤ r₂' := hm.2.1.2.1
   refine ⟨?_, ?_⟩
-  · rcases hsrc with ⟨rfl, rfl, hrle⟩ | ⟨rfl, rfl⟩
-    · simp [blockValue, orderedBlockValue, quotientParity, show ¬ r₂ < r₁ by omega]
-    · simp [blockValue, orderedBlockValue, quotientParity]
+  · rw [blockValue_eq_quotientParity k q₁ q₂ r₁ r₂ hq₁ ho (by omega)]
+    unfold quotientParity
+    omega
   · have hv := Formula.stripOffset_nonneg k 2 r₁' r₂' (by omega)
     have hv' := Formula.stripOffset_nonneg k 2 r₂' r₁' (by omega)
     rcases htarget with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
