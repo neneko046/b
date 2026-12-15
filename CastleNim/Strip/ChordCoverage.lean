@@ -47,9 +47,6 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
         · apply hline (if u = b - 1 then 1 else a - 1) u <;>
             try unfold IsChordMove <;> dsimp [u, l] at * <;> (repeat' first | omega | split)
         · apply hline l (b - 1) <;> try unfold IsChordMove <;> dsimp [l, u] at * <;> omega
-  · rcases hexceptional hq (by omega) (by omega) with h | h <;>
-          (repeat' first | omega | split)
-    rcases hgeom with h | h | h <;> exact hline _ _ h
   · rcases hexceptional hq (by omega) (by omega) with h | h <;> try omega
     obtain ⟨hq4, ha2, hd, hn, _, _, hvalue⟩ := h
     have hres :=
