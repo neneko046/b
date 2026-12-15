@@ -79,6 +79,8 @@ theorem chordMexAt_of_noHit_of_witness
   · apply chordMexAt_of_swap
     apply (chordMexAt_emod_iff _ _ k (t' - d) (k + 2 - d)).mpr
     rw [emod_negative (k + 2) (t' - d) (by omega) (by omega)]
+    change ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k
+      (t' - d + (k + 2)) (k + 2 - d)
     simpa only [show t' - d + (k + 2) - t' = k + 2 - d by omega] using
       hordered t' (t' - d + (k + 2)) (by unfold IsValidChord; omega)
 
