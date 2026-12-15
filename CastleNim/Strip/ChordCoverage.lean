@@ -30,34 +30,44 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
   let u := k + 2 - m
   by_cases hf : (2 ≤ a ∧ a + 1 ≤ l ∧ l < b) ∨ b < l
   · apply hline (if l < b then a - 1 else b - 1) l <;>
-      try unfold IsChordMove <;> dsimp [l] at * <;> (repeat' first | omega | split)
-  by_cases ho : m ≤ 5 ∨ m ≤ k - 5
-  · by_cases hvord : v ≤ 5 ∨ v ≤ k - 5
-    · have h := hordinary (by omega) hvord
-      clear hordinary hexceptional
-      rcases h with h | h | ⟨_, _, _, hleft, _⟩
-      · omega
-      · apply hline (b - 1) u <;> try unfold IsChordMove <;> dsimp [u, l] at * <;> omega
-      · have := hleft hq
-        omega
-    · rcases hexceptional hq (by omega) (by omega) with h | h
-      · apply hline 1 u <;> try unfold IsChordMove <;> dsimp [u, l] at * <;> omega
-      · clear hordinary hexceptional
-        by_cases hlow : m ≤ 5
-        · apply hline (if u = b - 1 then 1 else a - 1) u <;>
-            try unfold IsChordMove <;> dsimp [u, l] at * <;> (repeat' first | omega | split)
-        · apply hline l (b - 1) <;> try unfold IsChordMove <;> dsimp [l, u] at * <;> omega
-  · rcases hexceptional hq (by omega) (by omega) with h | h <;> try omega
-    obtain ⟨hq4, ha2, hd, hn, _, _, hvalue⟩ := h
-    have hres :=
-      (ridge_residual_iff q a (k + 2 - b) m hq4 ha2
-        (by omega) (by omega) (by omega)).1 (by omega)
-    rcases hres with ⟨hleft, he⟩ | ⟨hleft, he⟩
-    · refine ⟨2, b - 1, by unfold IsChordMove; omega, ?_⟩
-      simpa only [orderedChordOffset_eq_bandOffset, show b - 1 - 2 = a + 3 by omega,
-        show k + 2 - (b - 1) = k + 2 - b + 1 by omega] using he
-    · refine ⟨a - 1, b - 1, by unfold IsChordMove; omega, ?_⟩
-      simpa only [orderedChordOffset_eq_bandOffset, show b - 1 - (a - 1) = 6 by omega,
-        show k + 2 - (b - 1) = k + 2 - b + 1 by omega] using he
+      (try unfold IsChordMove) <;> dsimp [l] at * <;> (repeat' first | omega | split)
+  by_cases hlow : m ≤ 5
+  · let x := if b < u then b - 1 else if u = b - 1 then 1 else a - 1
+    have hgeom : 1 ≤ x ∧ IsChordMove k a b x u ∧
+        IsOrdinaryLevelLine k (q - 1) x u m := by
+      unfold IsChordMove IsOrdinaryLevelLine
+      dsimp [x, l, u] at *
+      by_cases hvord : v ≤ 5 ∨ v ≤ k - 5
+      · rcases hordinary (by omega) hvord with h | h | ⟨_, _, _, hleft, _⟩
+        · omega
+        · simp (disch := omega) only [ite_eq_left]
+          omega
+        · have := hleft hq
+          omega
+      · rcases hexceptional hq (by omega) (by omega) with h | h <;>
+          (repeat' first | omega | split)
+    exact hline x u hgeom.2.1 hgeom.1 (Or.inl hlow) hgeom.2.2
+  have hvhigh : ¬ (v ≤ 5 ∨ v ≤ k - 5) := by
+    intro h
+    rcases hordinary (by omega) h with h | h | ⟨_, _, _, hleft, _⟩
+    · omega
+    · omega
+    · have := hleft hq
+      omega
+  rcases hexceptional hq (by omega) (by omega) with h | h <;> try omega
+  obtain ⟨hq4, ha2, hd, hn, _, _, hvalue⟩ := h
+  by_cases hbase : m ≤ k - 5
+  · apply hline l (b - 1) <;>
+      (try unfold IsChordMove) <;> dsimp [l] at * <;> omega
+  have hres :=
+    (ridge_residual_iff q a (k + 2 - b) m hq4 ha2
+      (by omega) (by omega) (by omega)).1 (by omega)
+  rcases hres with ⟨hleft, he⟩ | ⟨hleft, he⟩
+  · refine ⟨2, b - 1, by unfold IsChordMove; omega, ?_⟩
+    simpa only [orderedChordOffset_eq_bandOffset, show b - 1 - 2 = a + 3 by omega,
+      show k + 2 - (b - 1) = k + 2 - b + 1 by omega] using he
+  · refine ⟨a - 1, b - 1, by unfold IsChordMove; omega, ?_⟩
+    simpa only [orderedChordOffset_eq_bandOffset, show b - 1 - (a - 1) = 6 by omega,
+      show k + 2 - (b - 1) = k + 2 - b + 1 by omega] using he
 
 end CastleNim.Strip.Chord
