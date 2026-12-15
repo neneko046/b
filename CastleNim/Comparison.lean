@@ -36,7 +36,7 @@ private theorem boundaryValueInt_ne_infiniteGrundyFormulaInt_iff (k c a b : Int)
     rw [boundaryValueInt, ite_eq_left h, hval,
       Strip.Initial.blockValue_two_three k _ _ hk hr₁ hr₂]
     simp only [h.1, h.2, true_and]
-    unfold boundaryStripValue Strip.Initial.smallWidthValue Strip.Initial.value
+    unfold boundaryStripValue Strip.Initial.value
     simp only [Int.max_def]
     omega
   · have hle := Int.ediv_le_ediv (show 0 < k by omega) hab

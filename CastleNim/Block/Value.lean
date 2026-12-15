@@ -20,13 +20,16 @@ theorem blockValue_quotientOne (k q₂ r₁ r₂ : Int) (hq₂ : 1 ≤ q₂) :
   simp [blockValue, orderedBlockValue, hq₂]
 
 /-- The descending quotient-one row has an interval and two exceptional labels. -/
+def QuotientOneRowImage (k r₁ r₂ m : Int) : Prop :=
+  (max 3 (r₂ + 1) ≤ m ∧ m ≤ r₁) ∨
+  (r₂ ≤ 1 ∧ 2 ≤ r₁ ∧ m = k + 2) ∨
+  (r₂ = 0 ∧ 1 ≤ r₁ ∧ m = k + 3)
+
 theorem quotientOneValue_two_image
     (k r₁ r₂ m : Int) (hr₂ : 0 ≤ r₂) (hr₁ : r₂ ≤ r₁ ∧ r₁ < k) :
     (∃ r₂' : Int, r₂ ≤ r₂' ∧ r₂' < r₁ ∧ quotientOneValue k 2 r₁ r₂' = m) ↔
-      (max 3 (r₂ + 1) ≤ m ∧ m ≤ r₁) ∨
-      (r₂ ≤ 1 ∧ 2 ≤ r₁ ∧ m = k + 2) ∨
-      (r₂ = 0 ∧ 1 ≤ r₁ ∧ m = k + 3) := by
-  simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true]
+      QuotientOneRowImage k r₁ r₂ m := by
+  simp only [QuotientOneRowImage, quotientOneValue, Int.reduceEq, ite_false, ite_true]
   constructor
   · rintro ⟨r₂', hrlo, hrhi, he⟩
     repeat' first | omega | split at he
