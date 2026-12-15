@@ -20,32 +20,34 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
   · refine ⟨0, b - 1, by unfold IsChordMove; omega, ?_⟩
     rw [orderedChordOffset_zero_left k (q - 1) (b - 1) (by omega)]
     omega
-  have hline (a' b' : Int) (ha' : 1 ≤ a') (hd' : 2 ≤ b' - a') (hn' : 1 ≤ k + 2 - b')
-      (ho : m ≤ 5 ∨ m ≤ k - 5) (h : IsOrdinaryLevelLine k (q - 1) a' b' m) :
-      orderedChordOffset k (q - 1) a' b' = m :=
-    (orderedChordOffset_eq_ordinary_iff k (q - 1) a' b' m (by omega) ha' hd' hn' (by omega) ho).2 h
-  unfold IsOrdinaryLevelLine at hline
-  let b' := k - 3 - m
-  by_cases hf : (2 ≤ a ∧ a + 1 ≤ b' ∧ b' < b) ∨ b < b'
-  · let a' := if b' < b then a - 1 else b - 1
-    refine ⟨a', b', ?_, ?_⟩
-    · unfold IsChordMove; dsimp [a', b'] at *; split <;> omega
-    · apply hline <;> dsimp [a', b'] at * <;> (repeat' first | omega | split)
-  by_cases ho : v ≤ 5 ∨ v ≤ k - 5
-  · rcases hordinary (by omega) ho with h | h | ⟨ha_eq, hb_lower, hb_bound, hleft, _⟩
+  by_cases ho : m ≤ 5 ∨ m ≤ k - 5
+  · let l := k - 3 - m
+    let u := k + 2 - m
+    let x := if l < b then a - 1 else b - 1
+    let y := if b < u then b - 1 else if u = b - 1 then 1 else a - 1
+    let admissible (a' b' : Int) : Prop :=
+      1 ≤ a' ∧ IsChordMove k a b a' b' ∧ IsOrdinaryLevelLine k (q - 1) a' b' m
+    have hline (a' b' : Int) (h : admissible a' b') : HitsChordOffset k q a b m := by
+      obtain ⟨ha', hmove, hlevel⟩ := h
+      refine ⟨a', b', hmove, ?_⟩
+      unfold IsChordMove at hmove
+      exact (orderedChordOffset_eq_ordinary_iff k (q - 1) a' b' m
+        (by omega) ha' (by omega) (by omega) (by omega) ho).2 hlevel
+    have hgeom : admissible x l ∨ admissible y u ∨ admissible l (b - 1) := by
+      simp only [admissible, IsChordMove, IsOrdinaryLevelLine, x, y, l, u]
+      by_cases hvord : v ≤ 5 ∨ v ≤ k - 5
+      · have h := hordinary (by omega) hvord
+        simp only [show 3 ≤ q by omega, true_implies] at h
+        rcases h with h | h | h <;> (repeat' first | omega | split)
+      · rcases hexceptional hq (by omega) (by omega) with h | h <;>
+          (repeat' first | omega | split)
+    rcases hgeom with h | h | h
+    · exact hline _ _ h
+    · exact hline _ _ h
+    · exact hline _ _ h
+  · rcases hexceptional hq (by omega) (by omega) with h | h
     · omega
-    · exact ⟨b - 1, k + 2 - m, by unfold IsChordMove; omega, by apply hline <;> omega⟩
-    · have ha₂ := hleft hq
-      omega
-  rcases hexceptional hq (by omega) (by omega) with h | h
-  · exact ⟨1, k + 2 - m, by unfold IsChordMove; omega, by apply hline <;> omega⟩
-  · obtain ⟨hq4, ha2, hd, hn, _, _, hvalue⟩ := h
-    by_cases hnear : m = k + 3 - b
-    · exact ⟨1, b - 1, by unfold IsChordMove; omega, by apply hline <;> omega⟩
-    by_cases hlow : m ≤ 5
-    · exact ⟨a - 1, k + 2 - m, by unfold IsChordMove; omega, by apply hline <;> omega⟩
-    by_cases hbase : m ≤ k - 5
-    · exact ⟨k - 3 - m, b - 1, by unfold IsChordMove; omega, by apply hline <;> omega⟩
+    obtain ⟨hq4, ha2, hd, hn, _, _, hvalue⟩ := h
     have hres :=
       (ridge_residual_iff q a (k + 2 - b) m hq4 ha2
         (by omega) (by omega) (by omega)).1 (by omega)
