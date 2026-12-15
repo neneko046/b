@@ -42,7 +42,7 @@ def ChordMexAt (f g : Int → Int → Int) (k t d : Int) : Prop :=
   OffsetMex (f t (t - d))
     (HitsOffset k d (fun j => g (t - d - 1) (t - d - 1 + j)) (fun j => g (t - 1) (t - 1 - j)))
 
-theorem stripMexAt_of_chord_successors (k q r₁ r₂ : Int)
+theorem stripMexAt_of_chord_successors (k q r₁ r₂ : Int) (hr₂ : 0 ≤ r₂) (hr₁k : r₁ < k)
     (hcmp : ∀ r', 0 ≤ r' → r' < r₂ →
       let prev := layerOffset k (q - 1) (q - r' - 3) (q - r₂ - 4)
       let curr := layerOffset k q (q - r' - 3) (q - r₂ - 4)

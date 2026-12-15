@@ -99,7 +99,7 @@ private theorem layerOffset_same_layer (k q r₁ r₂ r' : Int) (hq : 3 ≤ q)
 
 theorem stripMexAt (k q r₁ r₂ : Int) (hq : 3 ≤ q) (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
     StripMexAt k q r₁ r₂ := by
-  exact stripMexAt_of_chord_successors k q r₁ r₂
+  exact stripMexAt_of_chord_successors k q r₁ r₂ hr₂ hr₁k
     (fun r' hr' hr'lt => layerOffset_same_layer k q r₁ r₂ r' hq hr' hr'lt hrlt hr₁k)
     (chordMexAt_layerOffset k q _ _ hq (by omega) (by omega))
 
