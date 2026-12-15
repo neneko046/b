@@ -69,11 +69,8 @@ theorem mexAtSourceHeight (k q r₁ r₂ : Int) (hk : 0 < k) (hq : 3 ≤ q)
   constructor
   · intro q₁' q₂' r₁' r₂' hm hv
     rw [he] at hv
-    rcases (stripHits_and_caps_of_blockValue_eq k q r₁ r₂ q₁' q₂' r₁' r₂' _
-      hq hr₂ hrlt hr₁k hc hm hv).1 with
-      ⟨j, hlo, hhi, hv'⟩ | ⟨j, hlo, hhi, hv'⟩
-    · exact hmex.1 j hlo hhi hv'
-    · exact hmex.2.1 j hlo hhi hv'
+    exact hmex.1 (stripHits_and_caps_of_blockValue_eq k q r₁ r₂ q₁' q₂' r₁' r₂' _
+      hq hr₂ hrlt hr₁k hc hm hv).1
   · intro m hm0 hm
     by_cases hlow : m < 4
     · exact parity_witness k q (q + 1) r₁ r₂ m (by omega) (by omega) (by omega)
@@ -81,7 +78,7 @@ theorem mexAtSourceHeight (k q r₁ r₂ : Int) (hk : 0 < k) (hq : 3 ≤ q)
     · rw [he] at hm
       obtain ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hv⟩ :=
         (stripHits_iff_exists_capped_blockMove k q r₁ r₂ (m - 4) hq hr₂ hrlt hr₁k (by omega)).1
-          (hmex.2.2 _ (by omega) (by omega))
+          (hmex.2 _ (by omega) (by omega))
       exact ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, by omega⟩
 
 theorem mexAtWitnessCap_of_stripMexAt (k q r₁ r₂ : Nat) (hk : 0 < k) (hq : 3 ≤ q)

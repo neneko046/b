@@ -16,13 +16,11 @@ theorem chordMexAt_of_ordered (k q a b : Int) (hv : IsValidChord k a b) (hno : N
   simp only [ChordMexAt, OffsetMex, HitsOffset]
   rw [show b - (b - a) = a by omega, chordOffset_comm k q b a,
     chordOffset_eq_orderedChordOffset k q a b (by omega) (by omega) (by omega)]
-  refine ⟨?noFirst, ?noSecond, ?witness⟩
-  case' noFirst =>
-    intro j hj hjd
-    by_cases ha0 : a = 0
-  case' noSecond =>
-    intro j hj hjk
-    by_cases h : j < b
+  refine ⟨?noHit, ?witness⟩
+  case' noHit =>
+    rintro (⟨j, hj, hjd, he⟩ | ⟨j, hj, hjk, he⟩)
+    · by_cases ha0 : a = 0
+    · by_cases h : j < b
   case' witness =>
     intro m hm hlt
     obtain ⟨a', b', he, heq⟩ := hwit m hm hlt
@@ -37,7 +35,9 @@ theorem chordMexAt_of_ordered (k q a b : Int) (hv : IsValidChord k a b) (hno : N
     simp (disch := omega) only [chordOffset, onRepresentatives, emod_centered, ite_eq_left,
       ite_eq_right, Int.min_eq_left, Int.min_eq_right, Int.max_eq_left, Int.max_eq_right]
     first
-    | exact hno _ _ _ _ hv (by unfold IsChordMove; omega)
+    | simp (disch := omega) only [chordOffset, onRepresentatives, emod_centered, ite_eq_left,
+        ite_eq_right, Int.min_eq_left, Int.min_eq_right, Int.max_eq_left, Int.max_eq_right] at he
+      exact hno _ _ _ _ hv (by unfold IsChordMove; omega) he
     | rw [← heq]; congr 1 <;> omega
 
 private theorem chordMexAt_of_swap (k q t d : Int) :
@@ -51,14 +51,13 @@ private theorem chordMexAt_of_swap (k q t d : Int) :
   have he₄ (j : Int) : t - d - 1 - j = (t - d - 1 + (k + 2 - j)) - (k + 2) := by omega
   simp only [ChordMexAt, OffsetMex, HitsOffset, chordOffset, onRepresentatives,
     he₁, he₂, he₃, he₄, hperiod, Int.min_comm, Int.max_comm]
-  rintro ⟨hfirst, hsecond, hwit⟩
-  refine ⟨?_, ?_, ?_⟩
-  · intro j hlo hhi
-    simpa only [show k + 2 - (k + 2 - j) = j by omega] using
-      hsecond (k + 2 - j) (by omega) (by omega)
-  · intro j hlo hhi
-    simpa only [show k + 2 - (k + 2 - j) = j by omega] using
-      hfirst (k + 2 - j) (by omega) (by omega)
+  rintro ⟨hno, hwit⟩
+  refine ⟨?_, ?_⟩
+  · rintro (⟨j, hlo, hhi, he⟩ | ⟨j, hlo, hhi, he⟩)
+    · exact hno (Or.inr ⟨k + 2 - j, by omega, by omega,
+        by simpa only [show k + 2 - (k + 2 - j) = j by omega] using he⟩)
+    · exact hno (Or.inl ⟨k + 2 - j, by omega, by omega,
+        by simpa only [show k + 2 - (k + 2 - j) = j by omega] using he⟩)
   · intro m hm0 hmlt
     rcases hwit m hm0 hmlt with ⟨j, hjlo, hjhi, he⟩ | ⟨j, hjlo, hjhi, he⟩
     · exact Or.inr ⟨k + 2 - j, by omega, by omega, he⟩

@@ -8,8 +8,7 @@ def HitsOffset (k d : Int) (first second : Int → Int) (m : Int) : Prop :=
 
 -- Mex of strip offsets, not full game values.
 def OffsetMex (k d n : Int) (first second : Int → Int) : Prop :=
-  (∀ j : Int, 2 ≤ j → j ≤ d → first j ≠ n) ∧
-  (∀ j : Int, d ≤ j → j ≤ k → second j ≠ n) ∧
+  ¬ HitsOffset k d first second n ∧
   (∀ m : Int, 0 ≤ m → m < n → HitsOffset k d first second m)
 
 -- Mex only depends on the successor memberships at or below the source value.
@@ -18,15 +17,15 @@ theorem OffsetMex.transport {k d n : Int} {first second first' second' : Int →
     (hb : ∀ j, d ≤ j → j ≤ k → ∀ m, m ≤ n → (second' j = m ↔ second j = m))
     (hm : OffsetMex k d n first second) :
     OffsetMex k d n first' second' := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro j hlo hhi he
-    exact hm.1 j hlo hhi ((ha j hlo hhi n (by omega)).mp he)
-  · intro j hlo hhi he
-    exact hm.2.1 j hlo hhi ((hb j hlo hhi n (by omega)).mp he)
-  · intro m hlo hhi
-    rcases hm.2.2 m hlo hhi with ⟨j, hjlo, hjhi, hv⟩ | ⟨j, hjlo, hjhi, hv⟩
-    · exact Or.inl ⟨j, hjlo, hjhi, (ha j hjlo hjhi m (by omega)).mpr hv⟩
-    · exact Or.inr ⟨j, hjlo, hjhi, (hb j hjlo hjhi m (by omega)).mpr hv⟩
+  have himage (m : Int) (hle : m ≤ n) :
+      HitsOffset k d first' second' m ↔ HitsOffset k d first second m := by
+    constructor <;> rintro (⟨j, hlo, hhi, hv⟩ | ⟨j, hlo, hhi, hv⟩)
+    · exact Or.inl ⟨j, hlo, hhi, (ha j hlo hhi m hle).1 hv⟩
+    · exact Or.inr ⟨j, hlo, hhi, (hb j hlo hhi m hle).1 hv⟩
+    · exact Or.inl ⟨j, hlo, hhi, (ha j hlo hhi m hle).2 hv⟩
+    · exact Or.inr ⟨j, hlo, hhi, (hb j hlo hhi m hle).2 hv⟩
+  exact ⟨fun h => hm.1 ((himage n (by omega)).1 h),
+    fun m hlo hhi => (himage m (by omega)).2 (hm.2 m hlo hhi)⟩
 
 def firstSuccessorOffset (k q r₁ j : Int) : Int :=
   stripOffset k (q - 1) r₁ (r₁ + 1 - j)
