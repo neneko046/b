@@ -7,14 +7,12 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
     (hv : IsValidChord k a b) (hm : 0 ≤ m) (hlt : m < orderedChordOffset k q a b) :
     HitsChordOffset k q a b m := by
   unfold IsValidChord at hv
-  let v := orderedChordOffset k q a b
-  have hval : bandOffset q a (b - a) (k + 2 - b) = v :=
-    (orderedChordOffset_eq_bandOffset k q a b).symm
+  rw [orderedChordOffset_eq_bandOffset] at hlt
+  generalize hval : bandOffset q a (b - a) (k + 2 - b) = v at hlt
   obtain ⟨⟨_, hzero⟩, hordinary, hexceptional⟩ :=
     bandOffset_level_cases k q a b v
       (by omega) (by omega) (by omega) (by omega) hval
   unfold IsOrdinaryLevelLine at hordinary
-  change m < v at hlt
   have ha : 1 ≤ a := by omega
   by_cases hz : m = 0
   · refine ⟨0, b - 1, by unfold IsChordMove; omega, ?_⟩
@@ -41,12 +39,8 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
         rcases h with h | h | h <;> (repeat' first | omega | split)
       · rcases hexceptional hq (by omega) (by omega) with h | h <;>
           (repeat' first | omega | split)
-    rcases hgeom with h | h | h
-    · exact hline _ _ h
-    · exact hline _ _ h
-    · exact hline _ _ h
-  · rcases hexceptional hq (by omega) (by omega) with h | h
-    · omega
+    rcases hgeom with h | h | h <;> exact hline _ _ h
+  · rcases hexceptional hq (by omega) (by omega) with h | h <;> try omega
     obtain ⟨hq4, ha2, hd, hn, _, _, hvalue⟩ := h
     have hres :=
       (ridge_residual_iff q a (k + 2 - b) m hq4 ha2
