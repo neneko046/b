@@ -51,13 +51,16 @@ theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : Int) (hk : 2 ≤ k)
   case' inl =>
     subst q₁' r₁'
     unfold IsBlockShift at hsh
+    change blockValue k 1 q₂' r₁ r₂' ≠ value k r₁ r₂
     rw [blockValue_quotientOne k q₂' r₁ r₂' (by omega)]
     rcases (show q₂' = 2 ∨ q₂' = 3 ∨ q₂' = 4 by omega) with rfl | rfl | rfl
   case' inr =>
     subst q₂' r₂'
     unfold IsBlockShift at hsh
     rcases hsh with ⟨rfl, hrle⟩ | rfl | ⟨rfl, hrlt'⟩
-    case' inl => rw [blockValue_quotientOne k 2 r₁' r₂ (by omega)]
+    case' inl =>
+      change blockValue k 1 2 r₁' r₂ ≠ value k r₁ r₂
+      rw [blockValue_quotientOne k 2 r₁' r₂ (by omega)]
     case' inr.inl => change 0 ≠ value k r₁ r₂
     case' inr.inr =>
       change blockValue k 2 3 r₂ r₁' ≠ value k r₁ r₂
