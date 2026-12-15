@@ -84,8 +84,7 @@ private theorem initial_witness (k r₁ r₂ m : Int) (hk : 2 ≤ k)
       initialStrip_low_witness k r₁ r₂ _ m hr₂ hrlt hr₁k hr₂cap hcaprk hm0 (by omega)
         (by split <;> omega) (by omega)
     exact ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hval⟩
-  by_cases hrow : (max 3 (r₂ + 1) ≤ m ∧ m ≤ r₁) ∨
-      (r₂ ≤ 1 ∧ 2 ≤ r₁ ∧ m = k + 2) ∨ (r₂ = 0 ∧ 1 ≤ r₁ ∧ m = k + 3)
+  by_cases hrow : QuotientOneRowImage k r₁ r₂ m
   · obtain ⟨r₂', hrlo, hrhi, he⟩ :=
       (quotientOneValue_two_image k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
     refine ⟨1, 2, r₁, r₂', ?_, ?_, ?_, ?_⟩ <;>
@@ -94,7 +93,8 @@ private theorem initial_witness (k r₁ r₂ m : Int) (hk : 2 ≤ k)
       | (unfold LexLE; omega)
       | skip
     rwa [blockValue_quotientOne k 2 r₁ r₂' (by omega)]
-  · let r₁' := if r₂ ≤ 4 then max 0 (m - 5) else m
+  · unfold QuotientOneRowImage at hrow
+    let r₁' := if r₂ ≤ 4 then max 0 (m - 5) else m
     have hr₁' : 0 ≤ r₁' ∧ r₁' < r₂ := by
       dsimp [r₁']
       unfold value at hm
