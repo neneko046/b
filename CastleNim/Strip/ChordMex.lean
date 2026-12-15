@@ -70,26 +70,17 @@ theorem chordMexAt_of_noHit_of_witness
   have ht'0 : 0 ≤ t' := Int.emod_nonneg _ (by omega)
   have ht'1 : t' < k + 2 := Int.emod_lt_of_pos _ (by omega)
   change ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k t' d
+  have hordered (a b : Int) (hv : IsValidChord k a b) :
+      ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k b (b - a) :=
+    chordMexAt_of_ordered k q a b hv hno (fun m hm0 hmlt => hwit _ _ m hv hm0 hmlt)
   by_cases hdle : d ≤ t'
-  · have hv : IsValidChord k (t' - d) t' := by
-      unfold IsValidChord
-      omega
-    have hmex :=
-      chordMexAt_of_ordered k q (t' - d) t' hv hno
-        (fun m hm0 hmlt => hwit _ _ m hv hm0 hmlt)
-    simpa only [show t' - (t' - d) = d by omega] using hmex
+  · simpa only [show t' - (t' - d) = d by omega] using
+      hordered (t' - d) t' (by unfold IsValidChord; omega)
   · apply chordMexAt_of_swap
     apply (chordMexAt_emod_iff _ _ k (t' - d) (k + 2 - d)).mpr
     rw [emod_negative (k + 2) (t' - d) (by omega) (by omega)]
-    have hv : IsValidChord k t' (t' - d + (k + 2)) := by
-      unfold IsValidChord
-      omega
-    have hmex :=
-      chordMexAt_of_ordered k q t' (t' - d + (k + 2)) hv hno
-        (fun m hm0 hmlt => hwit _ _ m hv hm0 hmlt)
-    change ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k
-      (t' - d + (k + 2)) (k + 2 - d)
-    simpa only [show t' - d + (k + 2) - t' = k + 2 - d by omega] using hmex
+    simpa only [show t' - d + (k + 2) - t' = k + 2 - d by omega] using
+      hordered t' (t' - d + (k + 2)) (by unfold IsValidChord; omega)
 
 -- One layer-to-layer mex theorem covers all transitions.
 theorem chordMexAt_chordOffset (k q t d : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
