@@ -13,17 +13,21 @@ theorem chordMexAt_of_ordered (k q a b : Int) (hv : IsValidChord k a b) (hno : N
     ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k b (b - a) := by
   have hvalid := hv
   unfold IsValidChord at hvalid
-  simp only [ChordMexAt, OffsetMex, HitsOffset]
+  unfold ChordMexAt
   rw [show b - (b - a) = a by omega, chordOffset_comm k q b a,
     chordOffset_eq_orderedChordOffset k q a b (by omega) (by omega) (by omega)]
-  refine ⟨?noHit, ?witness⟩
-  case' noHit =>
+  have hmex : OffsetMex (orderedChordOffset k q a b) (HitsChordOffset k q a b) :=
+    ⟨fun ⟨a', b', hm, he⟩ => hno a b a' b' hv hm he, hwit⟩
+  apply OffsetMex.transport _ hmex
+  intro m _
+  simp only [HitsOffset, HitsChordOffset]
+  constructor
+  case' mp =>
     rintro (⟨j, hj, hjd, he⟩ | ⟨j, hj, hjk, he⟩)
     case' inl => by_cases ha0 : a = 0
     case' inr => by_cases h : j < b
-  case' witness =>
-    intro m hm hlt
-    obtain ⟨a', b', he, heq⟩ := hwit m hm hlt
+  case' mpr =>
+    rintro ⟨a', b', he, heq⟩
     unfold IsChordMove at he
     rcases he with
       ⟨ha0, ha', hb', hb'hi⟩ | ⟨ha0, ha', ha'hi, hb'⟩ | ⟨ha', ha'hi, hb'⟩ | ⟨ha', hb', hb'hi⟩
@@ -35,7 +39,7 @@ theorem chordMexAt_of_ordered (k q a b : Int) (hv : IsValidChord k a b) (hno : N
     simp (disch := omega) only [chordOffset, onRepresentatives, emod_centered, ite_eq_left,
       ite_eq_right, Int.min_eq_left, Int.min_eq_right, Int.max_eq_left, Int.max_eq_right] at *
     first
-    | exact hno _ _ _ _ hv (by unfold IsChordMove; omega) he
+    | refine ⟨_, _, ?_, he⟩; unfold IsChordMove; omega
     | rw [← heq]; congr 1 <;> omega
 
 private theorem chordMexAt_of_swap (k q t d : Int) :
@@ -50,8 +54,9 @@ private theorem chordMexAt_of_swap (k q t d : Int) :
   simp only [ChordMexAt, chordOffset, onRepresentatives,
     he₁, he₂, he₃, he₄, hperiod, Int.min_comm, Int.max_comm]
   intro hm
-  apply OffsetMex.reverse
-  exact hm
+  apply OffsetMex.transport _ hm
+  intro m _
+  exact (hitsOffset_reverse k d m _ _).symm
 
 theorem chordMexAt_of_noHit_of_witness
     (k q t d : Int) (hk : 5 ≤ k) (hd : 2 ≤ d) (hdk : d ≤ k)

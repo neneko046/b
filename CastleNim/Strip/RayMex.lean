@@ -7,42 +7,26 @@ def HitsOffset (k d : Int) (first second : Int → Int) (m : Int) : Prop :=
   (∃ j : Int, d ≤ j ∧ j ≤ k ∧ second j = m)
 
 -- Mex of strip offsets, not full game values.
-def OffsetMex (k d n : Int) (first second : Int → Int) : Prop :=
-  ¬ HitsOffset k d first second n ∧
-  (∀ m : Int, 0 ≤ m → m < n → HitsOffset k d first second m)
+def OffsetMex (n : Int) (hits : Int → Prop) : Prop :=
+  ¬ hits n ∧ (∀ m : Int, 0 ≤ m → m < n → hits m)
 
 -- Mex only depends on the successor memberships at or below the source value.
-theorem OffsetMex.transport {k d n : Int} {first second first' second' : Int → Int}
-    (ha : ∀ j, 2 ≤ j → j ≤ d → ∀ m, m ≤ n → (first' j = m ↔ first j = m))
-    (hb : ∀ j, d ≤ j → j ≤ k → ∀ m, m ≤ n → (second' j = m ↔ second j = m))
-    (hm : OffsetMex k d n first second) :
-    OffsetMex k d n first' second' := by
-  have himage (m : Int) (hle : m ≤ n) :
-      HitsOffset k d first' second' m ↔ HitsOffset k d first second m := by
-    constructor <;> rintro (⟨j, hlo, hhi, hv⟩ | ⟨j, hlo, hhi, hv⟩)
-    · exact Or.inl ⟨j, hlo, hhi, (ha j hlo hhi m hle).1 hv⟩
-    · exact Or.inr ⟨j, hlo, hhi, (hb j hlo hhi m hle).1 hv⟩
-    · exact Or.inl ⟨j, hlo, hhi, (ha j hlo hhi m hle).2 hv⟩
-    · exact Or.inr ⟨j, hlo, hhi, (hb j hlo hhi m hle).2 hv⟩
-  exact ⟨fun h => hm.1 ((himage n (by omega)).1 h),
-    fun m hlo hhi => (himage m (by omega)).2 (hm.2 m hlo hhi)⟩
+theorem OffsetMex.transport {n : Int} {hits hits' : Int → Prop}
+    (h : ∀ m, m ≤ n → (hits' m ↔ hits m)) (hm : OffsetMex n hits) :
+    OffsetMex n hits' :=
+  ⟨fun he => hm.1 ((h n (by omega)).1 he),
+    fun m hlo hhi => (h m (by omega)).2 (hm.2 m hlo hhi)⟩
 
--- Reversing the chord exchanges the rays by the involution j ↦ k + 2 - j.
-theorem OffsetMex.reverse {k d n : Int} {first second : Int → Int}
-    (hm : OffsetMex k (k + 2 - d) n
-      (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j))) :
-    OffsetMex k d n first second := by
-  have himage (m : Int) : HitsOffset k (k + 2 - d)
-      (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j)) m ↔
+-- Chord reversal exchanges the rays by the involution j ↦ k + 2 - j.
+theorem hitsOffset_reverse (k d m : Int) (first second : Int → Int) :
+    HitsOffset k (k + 2 - d) (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j)) m ↔
       HitsOffset k d first second m := by
-    constructor <;> rintro (⟨j, hlo, hhi, hv⟩ | ⟨j, hlo, hhi, hv⟩)
-    · exact Or.inr ⟨k + 2 - j, by omega, by omega, hv⟩
-    · exact Or.inl ⟨k + 2 - j, by omega, by omega, hv⟩
-    · exact Or.inr ⟨k + 2 - j, by omega, by omega,
-        by simpa only [show k + 2 - (k + 2 - j) = j by omega] using hv⟩
-    · exact Or.inl ⟨k + 2 - j, by omega, by omega,
-        by simpa only [show k + 2 - (k + 2 - j) = j by omega] using hv⟩
-  simpa only [OffsetMex, himage] using hm
+  have hj (j : Int) : k + 2 - (k + 2 - j) = j := by omega
+  constructor <;> rintro (⟨j, hlo, hhi, hv⟩ | ⟨j, hlo, hhi, hv⟩)
+  · exact Or.inr ⟨k + 2 - j, by omega, by omega, hv⟩
+  · exact Or.inl ⟨k + 2 - j, by omega, by omega, hv⟩
+  · exact Or.inr ⟨k + 2 - j, by omega, by omega, by rwa [hj]⟩
+  · exact Or.inl ⟨k + 2 - j, by omega, by omega, by rwa [hj]⟩
 
 def firstSuccessorOffset (k q r₁ j : Int) : Int :=
   stripOffset k (q - 1) r₁ (r₁ + 1 - j)
@@ -52,8 +36,8 @@ def secondSuccessorOffset (k q r₂ j : Int) : Int :=
   else stripOffset k q r₂ (r₂ + j - 1 - k)
 
 def StripMexAt (k q r₁ r₂ : Int) : Prop :=
-  OffsetMex k (r₁ - r₂ + 1) (stripOffset k q r₁ r₂)
-    (firstSuccessorOffset k q r₁) (secondSuccessorOffset k q r₂)
+  OffsetMex (stripOffset k q r₁ r₂)
+    (HitsOffset k (r₁ - r₂ + 1) (firstSuccessorOffset k q r₁) (secondSuccessorOffset k q r₂))
 
 def StripHits (k q r₁ r₂ m : Int) : Prop :=
   HitsOffset k (r₁ - r₂ + 1) (firstSuccessorOffset k q r₁) (secondSuccessorOffset k q r₂) m
@@ -81,8 +65,8 @@ theorem stripHits_iff_rays (k q r₁ r₂ m : Int) (hr₂ : 0 ≤ r₂) (hr₁ :
 
 -- Both transient and stationary transitions use the same successor geometry.
 def ChordMexAt (f g : Int → Int → Int) (k t d : Int) : Prop :=
-  OffsetMex k d (f t (t - d))
-    (fun j => g (t - d - 1) (t - d - 1 + j)) (fun j => g (t - 1) (t - 1 - j))
+  OffsetMex (f t (t - d))
+    (HitsOffset k d (fun j => g (t - d - 1) (t - d - 1 + j)) (fun j => g (t - 1) (t - 1 - j)))
 
 theorem stripMexAt_of_chord_successors (k q r₁ r₂ : Int)
     (hcmp : ∀ r', 0 ≤ r' → r' < r₂ →
@@ -122,7 +106,14 @@ theorem stripMexAt_of_chord_successors (k q r₁ r₂ : Int)
   unfold ChordMexAt at hm
   rw [show q - r₂ - 3 - (r₁ - r₂ + 1) = q - r₁ - 4 by omega,
     show q - r₂ - 3 - 1 = q - r₂ - 4 by omega, show q - r₁ - 4 - 1 = q - r₁ - 5 by omega] at hm
-  exact OffsetMex.transport ha hb hm
+  apply OffsetMex.transport _ hm
+  intro m hle
+  unfold HitsOffset
+  constructor <;> rintro (⟨j, hlo, hhi, hv⟩ | ⟨j, hlo, hhi, hv⟩)
+  · exact Or.inl ⟨j, hlo, hhi, (ha j hlo hhi m hle).1 hv⟩
+  · exact Or.inr ⟨j, hlo, hhi, (hb j hlo hhi m hle).1 hv⟩
+  · exact Or.inl ⟨j, hlo, hhi, (ha j hlo hhi m hle).2 hv⟩
+  · exact Or.inr ⟨j, hlo, hhi, (hb j hlo hhi m hle).2 hv⟩
 
 namespace Stationary
 
