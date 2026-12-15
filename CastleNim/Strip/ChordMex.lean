@@ -19,8 +19,8 @@ theorem chordMexAt_of_ordered (k q a b : Int) (hv : IsValidChord k a b) (hno : N
   refine ⟨?noHit, ?witness⟩
   case' noHit =>
     rintro (⟨j, hj, hjd, he⟩ | ⟨j, hj, hjk, he⟩)
-    · by_cases ha0 : a = 0
-    · by_cases h : j < b
+    case' inl => by_cases ha0 : a = 0
+    case' inr => by_cases h : j < b
   case' witness =>
     intro m hm hlt
     obtain ⟨a', b', he, heq⟩ := hwit m hm hlt
@@ -33,11 +33,9 @@ theorem chordMexAt_of_ordered (k q a b : Int) (hv : IsValidChord k a b) (hno : N
     case' inr.inr.inr => refine Or.inr ⟨b - 1 - b' + (k + 2), by omega, by omega, ?_⟩
   all_goals
     simp (disch := omega) only [chordOffset, onRepresentatives, emod_centered, ite_eq_left,
-      ite_eq_right, Int.min_eq_left, Int.min_eq_right, Int.max_eq_left, Int.max_eq_right]
+      ite_eq_right, Int.min_eq_left, Int.min_eq_right, Int.max_eq_left, Int.max_eq_right] at *
     first
-    | simp (disch := omega) only [chordOffset, onRepresentatives, emod_centered, ite_eq_left,
-        ite_eq_right, Int.min_eq_left, Int.min_eq_right, Int.max_eq_left, Int.max_eq_right] at he
-      exact hno _ _ _ _ hv (by unfold IsChordMove; omega) he
+    | exact hno _ _ _ _ hv (by unfold IsChordMove; omega) he
     | rw [← heq]; congr 1 <;> omega
 
 private theorem chordMexAt_of_swap (k q t d : Int) :
@@ -49,19 +47,11 @@ private theorem chordMexAt_of_swap (k q t d : Int) :
   have he₂ : t - (k + 2) - 1 = t - 1 - (k + 2) := by omega
   have he₃ (j : Int) : t - 1 - (k + 2) + j = t - 1 - (k + 2 - j) := by omega
   have he₄ (j : Int) : t - d - 1 - j = (t - d - 1 + (k + 2 - j)) - (k + 2) := by omega
-  simp only [ChordMexAt, OffsetMex, HitsOffset, chordOffset, onRepresentatives,
+  simp only [ChordMexAt, chordOffset, onRepresentatives,
     he₁, he₂, he₃, he₄, hperiod, Int.min_comm, Int.max_comm]
-  rintro ⟨hno, hwit⟩
-  refine ⟨?_, ?_⟩
-  · rintro (⟨j, hlo, hhi, he⟩ | ⟨j, hlo, hhi, he⟩)
-    · exact hno (Or.inr ⟨k + 2 - j, by omega, by omega,
-        by simpa only [show k + 2 - (k + 2 - j) = j by omega] using he⟩)
-    · exact hno (Or.inl ⟨k + 2 - j, by omega, by omega,
-        by simpa only [show k + 2 - (k + 2 - j) = j by omega] using he⟩)
-  · intro m hm0 hmlt
-    rcases hwit m hm0 hmlt with ⟨j, hjlo, hjhi, he⟩ | ⟨j, hjlo, hjhi, he⟩
-    · exact Or.inr ⟨k + 2 - j, by omega, by omega, he⟩
-    · exact Or.inl ⟨k + 2 - j, by omega, by omega, he⟩
+  intro hm
+  apply OffsetMex.reverse
+  exact hm
 
 theorem chordMexAt_of_noHit_of_witness
     (k q t d : Int) (hk : 5 ≤ k) (hd : 2 ≤ d) (hdk : d ≤ k)

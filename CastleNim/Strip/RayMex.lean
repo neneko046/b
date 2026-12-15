@@ -27,6 +27,23 @@ theorem OffsetMex.transport {k d n : Int} {first second first' second' : Int →
   exact ⟨fun h => hm.1 ((himage n (by omega)).1 h),
     fun m hlo hhi => (himage m (by omega)).2 (hm.2 m hlo hhi)⟩
 
+-- Reversing the chord exchanges the rays by the involution j ↦ k + 2 - j.
+theorem OffsetMex.reverse {k d n : Int} {first second : Int → Int}
+    (hm : OffsetMex k (k + 2 - d) n
+      (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j))) :
+    OffsetMex k d n first second := by
+  have himage (m : Int) : HitsOffset k (k + 2 - d)
+      (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j)) m ↔
+      HitsOffset k d first second m := by
+    constructor <;> rintro (⟨j, hlo, hhi, hv⟩ | ⟨j, hlo, hhi, hv⟩)
+    · exact Or.inr ⟨k + 2 - j, by omega, by omega, hv⟩
+    · exact Or.inl ⟨k + 2 - j, by omega, by omega, hv⟩
+    · exact Or.inr ⟨k + 2 - j, by omega, by omega,
+        by simpa only [show k + 2 - (k + 2 - j) = j by omega] using hv⟩
+    · exact Or.inl ⟨k + 2 - j, by omega, by omega,
+        by simpa only [show k + 2 - (k + 2 - j) = j by omega] using hv⟩
+  simpa only [OffsetMex, himage] using hm
+
 def firstSuccessorOffset (k q r₁ j : Int) : Int :=
   stripOffset k (q - 1) r₁ (r₁ + 1 - j)
 
