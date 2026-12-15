@@ -57,14 +57,12 @@ theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : Int) (hk : 2 ≤ k)
   case' inr =>
     subst q₂' r₂'
     unfold IsBlockShift at hsh
-    rcases hsh with ⟨rfl, hrle⟩ | rfl | ⟨rfl, hrlt'⟩
-    case' inl =>
-      change blockValue k 1 2 r₁' r₂ ≠ value k r₁ r₂
-      rw [blockValue_quotientOne k 2 r₁' r₂ (by omega)]
-    case' inr.inl => change 0 ≠ value k r₁ r₂
-    case' inr.inr =>
-      change blockValue k 2 3 r₂ r₁' ≠ value k r₁ r₂
-      rw [blockValue_two_three k r₂ r₁' hk (by omega) hr₁']
+    rcases hsh with ⟨rfl, hrle⟩ | rfl | ⟨rfl, hrlt'⟩ <;> first
+    | (change blockValue k 1 2 r₁' r₂ ≠ value k r₁ r₂
+       rw [blockValue_quotientOne k 2 r₁' r₂ (by omega)])
+    | change 0 ≠ value k r₁ r₂
+    | (change blockValue k 2 3 r₂ r₁' ≠ value k r₁ r₂
+       rw [blockValue_two_three k r₂ r₁' hk (by omega) hr₁'])
   all_goals
     try unfold quotientOneValue
     unfold value
@@ -96,7 +94,7 @@ private theorem initial_witness (k r₁ r₂ m : Int) (hk : 2 ≤ k)
       | (unfold LexLE; omega)
       | skip
     rwa [blockValue_quotientOne k 2 r₁ r₂' (by omega)]
-  · let r₁' := if k ≤ 4 then 0 else if r₂ ≤ 4 then m - 5 else m
+  · let r₁' := if r₂ ≤ 4 then max 0 (m - 5) else m
     have hr₁' : 0 ≤ r₁' ∧ r₁' < r₂ := by
       dsimp [r₁']
       unfold value at hm
