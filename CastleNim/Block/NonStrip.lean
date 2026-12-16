@@ -30,20 +30,31 @@ private theorem low_no_hit
           quotientParity, adjacentStripValue, Int.reduceEq, ite_true, ite_false]
         repeat' first | omega | split)
 
-/-- On the ordinary quotient-one successor row, the requested label determines
-    a legal remainder independently of the source's first remainder. -/
-private theorem quotientOneValue_prev_witness (k q₂ r₁ r₂ m : Int)
+/-- The preceding quotient-one row and its reverse share an inverse witness:
+    the reverse is needed only outside the ordinary row's image at quotient two. -/
+private theorem quotientOne_prev_witness (k q₂ r₁ r₂ m : Int)
     (hq₂ : 2 ≤ q₂) (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
-    (hm : 2 ≤ m ∧ m < quotientOneValue k q₂ r₁ r₂)
-    (hi : q₂ = 2 → r₂ + 2 ≤ m ∧ m ≤ k + 1) :
-    let r₁' := if q₂ ≤ 2 then m - 2 else 3 * (m - 2)
-    0 ≤ r₁' ∧ r₁' < k ∧ quotientOneValue k (q₂ - 1) r₁' r₂ = m := by
-  dsimp only
-  rcases (show q₂ = 2 ∨ q₂ = 3 ∨ q₂ = 4 ∨ 5 ≤ q₂ by omega) with rfl | rfl | rfl | hq
-  all_goals
-    simp (disch := omega) only [quotientOneValue, ite_eq_left, ite_eq_right,
-      Int.max_eq_left] at hm ⊢
-    repeat' first | omega | split at hm | split
+    (hm : 2 ≤ m ∧ m < quotientOneValue k q₂ r₁ r₂) :
+    ∃ q₁' r₁', (q₁' = 1 ∨ (q₂ = 2 ∧ q₁' = 2 ∧ r₁' ≤ r₂ ∧ r₁' < r₁)) ∧
+      0 ≤ r₁' ∧ r₁' < k ∧ blockValue k q₁' (q₂ - 1) r₁' r₂ = m := by
+  by_cases hrev : q₂ = 2 ∧ ¬ (r₂ + 2 ≤ m ∧ m ≤ k + 1)
+  · obtain ⟨rfl, hi⟩ := hrev
+    let r₁' := if m = 2 then r₂ else if m = k + 2 then 0 else m - 1
+    refine ⟨2, r₁', ?_⟩
+    change _ ∧ _ ∧ _ ∧ blockValue k 1 2 r₂ r₁' = m
+    rw [blockValue_quotientOne k 2 r₂ r₁' (by omega)]
+    dsimp [r₁']
+    simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true] at hm ⊢
+    repeat' first | omega | split | split at hm
+  · let r₁' := if q₂ ≤ 2 then m - 2 else 3 * (m - 2)
+    refine ⟨1, r₁', Or.inl rfl, ?_⟩
+    rw [blockValue_quotientOne k (q₂ - 1) r₁' r₂ (by omega)]
+    dsimp [r₁']
+    rcases (show q₂ = 2 ∨ q₂ = 3 ∨ q₂ = 4 ∨ 5 ≤ q₂ by omega) with rfl | rfl | rfl | hq
+    all_goals
+      simp (disch := omega) only [quotientOneValue, ite_eq_left, ite_eq_right,
+        Int.max_eq_left] at hm ⊢
+      repeat' first | omega | split at hm | split
 
 /-- Low quotients use a parity witness for the lowest labels and a single
     decremented second quotient for all remaining labels. -/
@@ -101,29 +112,10 @@ private theorem low_quotient_witness
   have hq₁one : q₁ = 1 := by omega
   subst q₁
   rw [blockValue_quotientOne k q₂ r₁ r₂ (by omega)] at hm
-  -- The reversed row supplies exactly the missing requests from the preceding row.
-  by_cases hrev : q₂ = 2 ∧ ¬ (r₂ + 2 ≤ m ∧ m ≤ k + 1)
-  · obtain ⟨rfl, hi⟩ := hrev
-    simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true] at hm
-    let r₁' := if m = 2 then r₂ else if m = k + 2 then 0 else m - 1
-    have hr₁' : 0 ≤ r₁' ∧ r₁' ≤ r₂ ∧ r₁' < r₁ := by
-      dsimp [r₁']
-      repeat' first | omega | split | split at hm
-    refine ⟨2, 1, r₁', r₂, by unfold IsBlockMove IsBlockShift; omega,
-      by unfold LexLE; omega, by unfold LexLE; omega, ?_⟩
-    change blockValue k 1 2 r₂ r₁' = m
-    rw [blockValue_quotientOne k 2 r₂ r₁' (by omega)]
-    dsimp [r₁']
-    simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true]
-    repeat' first | omega | split | split at hm
-
-  let r₁' := if q₂ ≤ 2 then m - 2 else 3 * (m - 2)
-  obtain ⟨hrlo, hrhi, he⟩ := quotientOneValue_prev_witness k q₂ r₁ r₂ m
-    (by omega) hr₁ hr₂ ⟨by omega, hm⟩ (by omega)
-  refine ⟨1, q₂ - 1, r₁', r₂, by unfold IsBlockMove IsBlockShift; omega,
-    by unfold LexLE; omega, by unfold LexLE; omega, ?_⟩
-  rw [blockValue_quotientOne k (q₂ - 1) r₁' r₂ (by omega)]
-  exact he
+  obtain ⟨q₁', r₁', hrow, hrlo, hrhi, he⟩ :=
+    quotientOne_prev_witness k q₂ r₁ r₂ m (by omega) hr₁ hr₂ ⟨by omega, hm⟩
+  exact ⟨q₁', q₂ - 1, r₁', r₂, by unfold IsBlockMove IsBlockShift; omega,
+    by unfold LexLE; omega, by unfold LexLE; omega, he⟩
 
 /-- Ordinary moves flip at least one parity bit. Exceptional targets
     are excluded by their lower bounds, before looking at their exact value.
