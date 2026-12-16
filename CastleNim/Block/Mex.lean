@@ -60,23 +60,23 @@ theorem parity_witness
       blockValue_eq_quotientParity k q₁ q₂ r₂ r₂ hq₁ hqle (by omega)]
     unfold quotientParity
     omega
-  -- Each decrement corrects one parity bit, after accounting for the first decrement.
+  -- The two quotient parities are recovered independently from the label.
   let δ₁ := (q₁ - m / 2) % 2
-  let δ₂ := (q₁ + q₂ - δ₁ - m) % 2
+  let δ₂ := (q₂ - (m - m / 2)) % 2
   let r₁' := if δ₁ = 1 then r₁ else 0
   let r₂' := if δ₁ = 1 ∧ δ₂ = 1 then k - 1 else r₂
   have hb₁ : (q₁ - δ₁) % 2 = m / 2 := by dsimp only [δ₁]; omega
   have hb₂ : (q₁ + q₂ - δ₁ - δ₂) % 2 = m % 2 := by dsimp only [δ₂]; omega
-  have hd₁ : δ₁ = 0 ∨ δ₁ = 1 := by dsimp only [δ₁]; omega
-  have hd₂ : δ₂ = 0 ∨ δ₂ = 1 := by dsimp only [δ₂]; omega
-  have hg : 2 ≤ q₁ - δ₁ ∧ q₁ - δ₁ ≤ q₂ - δ₂ ∧
+  obtain ⟨hd₁, hd₂⟩ : (δ₁ = 0 ∨ δ₁ = 1) ∧ (δ₂ = 0 ∨ δ₂ = 1) := by
+    dsimp only [δ₁, δ₂]; omega
+  obtain ⟨hlo, hle, hstrip, hmove, hcap₁, hcap₂⟩ :
+      2 ≤ q₁ - δ₁ ∧ q₁ - δ₁ ≤ q₂ - δ₂ ∧
       ¬ (q₂ - δ₂ = q₁ - δ₁ + 1 ∧ r₂' < r₁') ∧
       IsBlockMove k q₁ q₂ r₁ r₂ (q₁ - δ₁) (q₂ - δ₂) r₁' r₂' ∧
       LexLE (q₁ - δ₁) r₁' q₂ r₂ ∧ LexLE (q₂ - δ₂) r₂' q₂ r₂ := by
     unfold IsBlockMove IsBlockShift LexLE
     rcases hd₁ with hd₁ | hd₁ <;> rcases hd₂ with hd₂ | hd₂ <;>
       simp only [r₁', r₂', hd₁, hd₂, Int.reduceEq, true_and, false_and, ite_true, ite_false] <;> omega
-  obtain ⟨hlo, hle, hstrip, hmove, hcap₁, hcap₂⟩ := hg
   refine ⟨q₁ - δ₁, q₂ - δ₂, r₁', r₂', hmove, hcap₁, hcap₂, ?_⟩
   rw [blockValue_eq_quotientParity k _ _ _ _ hlo hle hstrip]
   unfold quotientParity
