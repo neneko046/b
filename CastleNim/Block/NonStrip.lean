@@ -12,14 +12,15 @@ private theorem low_no_hit
   obtain ⟨hq₁', hq₂', hr₁', hr₂', hm⟩ := hm
   have hn := Formula.stripOffset_nonneg k 2 r₁' r₂' hk
   unfold IsBlockShift at hm
-  rcases hm with ⟨hqstep, rfl, hshift⟩ | ⟨rfl, rfl, hshift⟩
+  rcases hm with ⟨hqstep, hrkeep, hshift⟩ | ⟨hqstep, hrkeep, hshift⟩
   · have h : q₁ = 1 := by omega
-    subst q₁ q₁'
+    subst q₁ q₁' r₁'
     rw [show (1 : Int) - 1 = 0 by omega, blockValue_quotientZero k q₂' r₁ r₂' hq₂',
       blockValue_quotientOne k q₂ r₁ r₂ hq₂]
     unfold quotientOneValue
     repeat' first | omega | split
-  · rcases (show q₁ = 0 ∨ q₁ = 1 by omega) with rfl | rfl <;>
+  · subst q₂' r₂'
+    rcases (show q₁ = 0 ∨ q₁ = 1 by omega) with rfl | rfl <;>
       rcases (show q₁' = 0 ∨ q₁' = 1 ∨ q₁' = 2 by omega) with rfl | rfl | rfl <;> try omega
     all_goals
       simp only [blockValue, ite_eq_left hq₂, orderedBlockValue, quotientOneValue,
