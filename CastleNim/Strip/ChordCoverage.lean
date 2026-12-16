@@ -41,7 +41,7 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
       rcases hex with h | h <;> omega
     let a' := if m = k + 3 - b then 1 else a - 1
     refine ⟨a', k + 2 - m, by unfold IsChordMove; dsimp [a']; split <;> omega, ?_⟩
-    apply hline <;> dsimp [a'] <;> (repeat' first | omega | split)
+    apply hline <;> (try dsimp [a']) <;> (repeat' first | omega | split)
   rcases hex with h | h <;> try omega
   obtain ⟨hq4, ha2, hd, hn, _, _, hvalue⟩ := h
   by_cases hbase : m ≤ k - 5
