@@ -44,7 +44,7 @@ private theorem quotientOne_prev_witness (k q₂ r₁ r₂ m : Int)
     change _ ∧ _ ∧ _ ∧ blockValue k 1 2 r₂ r₁' = m
     rw [blockValue_quotientOne k 2 r₂ r₁' (by omega)]
     dsimp [r₁']
-    simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true] at hm ⊢
+    simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true, false_or, true_and] at hm ⊢
     repeat' first | omega | split | split at hm
   · let r₁' := if q₂ ≤ 2 then m - 2 else 3 * (m - 2)
     refine ⟨1, r₁', Or.inl rfl, ?_⟩
