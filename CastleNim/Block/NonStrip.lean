@@ -2,8 +2,7 @@ import CastleNim.Block.Mex
 
 namespace CastleNim.Block.NonStrip
 
-/-- For low source quotients, the target has at most two as its smaller quotient.
-    Abstract the strip offset before comparing the labels. -/
+/-- Low source quotients exclude equal labels by arithmetic and strip-offset nonnegativity. -/
 private theorem low_no_hit
     (k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : Int) (hk : 0 < k)
     (hq₁ : 0 ≤ q₁ ∧ q₁ ≤ 1) (hq₂ : q₁ ≤ q₂)
@@ -11,24 +10,22 @@ private theorem low_no_hit
     (hm : IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂') :
     blockValue k q₁' q₂' r₁' r₂' ≠ blockValue k q₁ q₂ r₁ r₂ := by
   obtain ⟨hq₁', hq₂', hr₁', hr₂', hm⟩ := hm
-  unfold CastleNim.Block.IsBlockShift at hm
-  rcases hm with ⟨hq₁step, hr₁keep, hshift⟩ | ⟨hq₂step, hr₂keep, hshift⟩
-  · have hq₁one : q₁ = 1 := by omega
+  have hn := Formula.stripOffset_nonneg k 2 r₁' r₂' hk
+  unfold IsBlockShift at hm
+  rcases hm with ⟨hqstep, hrkeep, hshift⟩ | ⟨hqstep, hrkeep, hshift⟩
+  · have h : q₁ = 1 := by omega
     subst q₁ q₁' r₁'
-    change blockValue k 0 q₂' r₁ r₂' ≠ blockValue k 1 q₂ r₁ r₂
-    rw [blockValue_quotientZero k q₂' r₁ r₂' hq₂', blockValue_quotientOne k q₂ r₁ r₂ hq₂]
+    rw [show (1 : Int) - 1 = 0 by omega, blockValue_quotientZero k q₂' r₁ r₂' hq₂',
+      blockValue_quotientOne k q₂ r₁ r₂ hq₂]
     unfold quotientOneValue
     repeat' first | omega | split
   · subst q₂' r₂'
-    have hq₁cases : q₁ = 0 ∨ q₁ = 1 := by omega
-    have hq₁cases' : q₁' = 0 ∨ q₁' = 1 ∨ q₁' = 2 := by omega
-    have hn := Formula.stripOffset_nonneg k 2 r₁' r₂ hk
-    rcases hq₁cases with rfl | rfl <;> rcases hq₁cases' with rfl | rfl | rfl
+    rcases (show q₁ = 0 ∨ q₁ = 1 by omega) with rfl | rfl <;>
+      rcases (show q₁' = 0 ∨ q₁' = 1 ∨ q₁' = 2 by omega) with rfl | rfl | rfl <;> try omega
     all_goals
-      first | omega | (
-        simp only [blockValue, ite_eq_left hq₂, orderedBlockValue, quotientOneValue,
-          quotientParity, adjacentStripValue, Int.reduceEq, ite_true, ite_false]
-        repeat' first | omega | split)
+      simp only [blockValue, ite_eq_left hq₂, orderedBlockValue, quotientOneValue,
+        quotientParity, adjacentStripValue, Int.reduceEq, ite_true, ite_false]
+      repeat' first | omega | split
 
 /-- The preceding quotient-one row and its reverse share an inverse witness:
     the reverse is needed only outside the ordinary row's image at quotient two. -/
@@ -41,8 +38,8 @@ private theorem quotientOne_prev_witness (k q₂ r₁ r₂ m : Int)
   · obtain ⟨rfl, hi⟩ := hrev
     let r₁' := if m = 2 then r₂ else if m = k + 2 then 0 else m - 1
     refine ⟨2, r₁', ?_⟩
-    change _ ∧ _ ∧ _ ∧ blockValue k 1 2 r₂ r₁' = m
-    rw [blockValue_quotientOne k 2 r₂ r₁' (by omega)]
+    rw [show (2 : Int) - 1 = 1 by omega, blockValue_comm k 2 1 r₁' r₂,
+      blockValue_quotientOne k 2 r₂ r₁' (by omega)]
     dsimp [r₁']
     simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true, false_or, true_and] at hm ⊢
     repeat' first | omega | split | split at hm
@@ -104,8 +101,7 @@ private theorem low_quotient_witness
       split <;> omega
     refine ⟨1, 0, r₁', r₂, by unfold IsBlockMove IsBlockShift; omega,
       by unfold LexLE; omega, by unfold LexLE; omega, ?_⟩
-    change blockValue k 0 1 r₂ r₁' = m
-    rw [blockValue_quotientZero k 1 r₂ r₁' (by omega)]
+    rw [blockValue_comm k 1 0 r₁' r₂, blockValue_quotientZero k 1 r₂ r₁' (by omega)]
     dsimp [r₁']
     repeat' first | omega | split
 
