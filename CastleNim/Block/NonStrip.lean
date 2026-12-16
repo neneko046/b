@@ -77,65 +77,53 @@ private theorem low_quotient_witness
     dsimp [δ]
     omega
 
-  have hq₁one : 2 ≤ q₂ → q₁ = 1 := by omega
-  have hval : 2 ≤ q₂ → m < quotientOneValue k q₂ r₁ r₂ := by
-    intro h
-    rw [hq₁one h, blockValue_quotientOne k q₂ r₁ r₂ (by omega)] at hm
-    exact hm
-  have hbottom : q₂ = 1 → m < r₂ + 2 ∧ (q₁ = 0 → r₂ < r₁) := by
-    intro h
-    subst q₂
-    rcases (show q₁ = 0 ∨ q₁ = 1 by omega) with rfl | rfl
-    · rw [blockValue_quotientZero k 1 r₁ r₂ (by omega)] at hm
-      split at hm <;> omega
-    · rw [blockValue_quotientOne k 1 r₁ r₂ (by omega)] at hm
-      simp [quotientOneValue, Int.max_eq_right (show r₁ ≤ r₂ by omega)] at hm
-      omega
+  -- The bottom row is the only remaining quotient-zero target.
+  by_cases hb : q₂ = 1
+  · subst q₂
+    have hv : m < r₂ + 2 ∧ (q₁ = 0 → r₂ < r₁) := by
+      rcases (show q₁ = 0 ∨ q₁ = 1 by omega) with rfl | rfl
+      · rw [blockValue_quotientZero k 1 r₁ r₂ (by omega)] at hm
+        split at hm <;> omega
+      · rw [blockValue_quotientOne k 1 r₁ r₂ (by omega)] at hm
+        simp [quotientOneValue, Int.max_eq_right (show r₁ ≤ r₂ by omega)] at hm
+        omega
+    let r₁' := if m = 1 then r₂ else m - 2
+    have hr : 0 ≤ r₁' ∧ r₁' ≤ r₂ ∧ (q₁ = 0 → r₁' < r₁) := by
+      dsimp [r₁']
+      split <;> omega
+    refine ⟨1, 0, r₁', r₂, by unfold IsBlockMove IsBlockShift; omega,
+      by unfold LexLE; omega, by unfold LexLE; omega, ?_⟩
+    change blockValue k 0 1 r₂ r₁' = m
+    rw [blockValue_quotientZero k 1 r₂ r₁' (by omega)]
+    dsimp [r₁']
+    repeat' first | omega | split
 
-  -- Only the reversed (2,1) row needs a different first quotient.
+  have hq₁one : q₁ = 1 := by omega
+  subst q₁
+  rw [blockValue_quotientOne k q₂ r₁ r₂ (by omega)] at hm
+  -- The reversed row supplies exactly the missing requests from the preceding row.
   by_cases hrev : q₂ = 2 ∧ ¬ (r₂ + 2 ≤ m ∧ m ≤ k + 1)
   · obtain ⟨rfl, hi⟩ := hrev
-    have hv := hval (by omega)
-    simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true] at hv
+    simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true] at hm
     let r₁' := if m = 2 then r₂ else if m = k + 2 then 0 else m - 1
     have hr₁' : 0 ≤ r₁' ∧ r₁' ≤ r₂ ∧ r₁' < r₁ := by
       dsimp [r₁']
-      repeat' first | omega | split | split at hv
-    refine ⟨2, 1, r₁', r₂, ?_, ?_, ?_, ?_⟩ <;>
-      first
-      | (unfold IsBlockMove IsBlockShift; omega)
-      | (unfold LexLE; omega)
-      | skip
+      repeat' first | omega | split | split at hm
+    refine ⟨2, 1, r₁', r₂, by unfold IsBlockMove IsBlockShift; omega,
+      by unfold LexLE; omega, by unfold LexLE; omega, ?_⟩
     change blockValue k 1 2 r₂ r₁' = m
     rw [blockValue_quotientOne k 2 r₂ r₁' (by omega)]
     dsimp [r₁']
     simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true]
-    repeat' first | omega | split | split at hv
+    repeat' first | omega | split | split at hm
 
-  let r₁' := if q₂ = 1 ∧ m = 1 then r₂ else if q₂ ≤ 2 then m - 2 else 3 * (m - 2)
-  have hw : 0 ≤ r₁' ∧ r₁' < k ∧
-      (q₂ = 1 → r₁' ≤ r₂ ∧ (q₁ = 0 → r₁' < r₁)) ∧
-      blockValue k 1 (q₂ - 1) r₁' r₂ = m := by
-    by_cases h : q₂ = 1
-    · have hb := hbottom h
-      subst q₂
-      have hr : 0 ≤ r₁' ∧ r₁' ≤ r₂ ∧ (q₁ = 0 → r₁' < r₁) := by
-        dsimp [r₁']
-        split <;> omega
-      refine ⟨by omega, by omega, fun _ => ⟨hr.2.1, hr.2.2⟩, ?_⟩
-      change blockValue k 0 1 r₂ r₁' = m
-      rw [blockValue_quotientZero k 1 r₂ r₁' (by omega)]
-      dsimp [r₁']
-      repeat' first | omega | split
-    · have hp := quotientOneValue_prev_witness k q₂ r₁ r₂ m (by omega) hr₁ hr₂
-        ⟨by omega, hval (by omega)⟩ (by omega)
-      have he : ¬ (q₂ = 1 ∧ m = 1) := by omega
-      have hp' : 0 ≤ r₁' ∧ r₁' < k ∧ quotientOneValue k (q₂ - 1) r₁' r₂ = m := by
-        simpa only [r₁', he, ite_false] using hp
-      rw [blockValue_quotientOne k (q₂ - 1) r₁' r₂ (by omega)]
-      exact ⟨hp'.1, hp'.2.1, by omega, hp'.2.2⟩
-  exact ⟨1, q₂ - 1, r₁', r₂, by unfold IsBlockMove IsBlockShift; omega,
-    by unfold LexLE; omega, by unfold LexLE; omega, hw.2.2.2⟩
+  let r₁' := if q₂ ≤ 2 then m - 2 else 3 * (m - 2)
+  obtain ⟨hrlo, hrhi, he⟩ := quotientOneValue_prev_witness k q₂ r₁ r₂ m
+    (by omega) hr₁ hr₂ ⟨by omega, hm⟩ (by omega)
+  refine ⟨1, q₂ - 1, r₁', r₂, by unfold IsBlockMove IsBlockShift; omega,
+    by unfold LexLE; omega, by unfold LexLE; omega, ?_⟩
+  rw [blockValue_quotientOne k (q₂ - 1) r₁' r₂ (by omega)]
+  exact he
 
 /-- Ordinary moves flip at least one parity bit. Exceptional targets
     are excluded by their lower bounds, before looking at their exact value.
