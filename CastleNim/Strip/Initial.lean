@@ -50,14 +50,13 @@ theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : Int) (hk : 2 ≤ k)
   unfold IsBlockShift at hm
   have hg : q₁' = 1 ∨ (q₁' = 2 ∧ q₂' = 2) ∨
       (q₁' = 3 ∧ q₂' = 2 ∧ r₂' = r₂ ∧ r₁' < r₁) := by omega
-  rcases hg with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl, rfl, _⟩
-  · rw [blockValue_quotientOne k q₂' r₁' r₂' (by omega)]
-    unfold quotientOneValue value
-    repeat' first | omega | split
-  · change 0 ≠ value k r₁ r₂
-    unfold value
-    repeat' first | omega | split
-  · rw [blockValue_comm k 3 2 r₁' r₂, blockValue_two_three k r₂ r₁' hk hr₂' hr₁']
+  rcases hg with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl, hkeep, _⟩
+  case' inl => rw [blockValue_quotientOne k q₂' r₁' r₂' (by omega)]; unfold quotientOneValue
+  case' inr.inl => change 0 ≠ value k r₁ r₂
+  case' inr.inr =>
+    subst r₂'
+    rw [blockValue_comm k 3 2 r₁' r₂, blockValue_two_three k r₂ r₁' hk hr₂' hr₁']
+  all_goals
     unfold value
     repeat' first | omega | split
 
