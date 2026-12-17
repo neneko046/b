@@ -16,6 +16,29 @@ def MexWithHeightBound (k q₁ q₂ r₁ r₂ capq capr : Int) : Prop :=
 def MexAtSourceHeight (k q₁ q₂ r₁ r₂ : Int) : Prop :=
   Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂
 
+/-- Apart from the reversed strip, successors of the initial strip have a low
+    label or a label in the descending quotient-one row image. -/
+theorem initialStrip_successor_cases
+    (k r₁ r₂ q₁' q₂' r₁' r₂' capr : Int) (hr₂ : 0 ≤ r₂)
+    (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hcap : 0 ≤ capr)
+    (hc : (q₂' = 3 → r₂' ≤ capr) ∧ (q₂' = 4 → 1 ≤ capr))
+    (hm : IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂') :
+    (q₁' = 3 ∧ q₂' = 2 ∧ r₂' = r₂ ∧ r₁' < r₁) ∨
+    ((q₁' = 1 ∨ q₁' = 2 ∧ q₂' = 2) ∧
+      let m := blockValue k q₁' q₂' r₁' r₂'
+      0 ≤ m ∧ ((m ≤ 4 ∧ m ≤ capr + 2 ∧ (m = 4 → 4 ≤ k)) ∨
+        QuotientOneRowImage k r₁ r₂ m)) := by
+  unfold IsBlockMove IsBlockShift at hm
+  by_cases hrev : q₁' = 3
+  · exact Or.inl (by omega)
+  right
+  refine ⟨by omega, ?_⟩
+  have hcases : (q₁' = 1 ∧ q₂' = 2) ∨ (q₁' = 1 ∧ q₂' = 3) ∨
+      (q₁' = 1 ∧ q₂' = 4) ∨ (q₁' = 2 ∧ q₂' = 2) := by omega
+  rcases hcases with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+    simp [blockValue, orderedBlockValue, quotientOneValue, quotientParity, QuotientOneRowImage] <;>
+    (repeat' first | omega | split)
+
 /-- Low labels and the descending quotient-one row have capped witnesses
     unchanged by the boundary correction. -/
 theorem initialStrip_common_witness

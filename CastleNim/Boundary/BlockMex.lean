@@ -58,17 +58,21 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : Int)
     (hr₂ : 0 ≤ r₂ ∧ r₂ ≤ c) (hr₁ : r₂ < r₁ ∧ r₁ < k) :
     HitsBlockValue k c 2 3 r₁ r₂ m ↔ BoundaryStripValueImage k c r₁ r₂ m := by
   constructor
-  · rintro ⟨q₁', q₂', r₁', r₂', ⟨hin₁', hin₂', hm⟩, hv⟩
-    unfold InsideBoundaryCoord at hin₁' hin₂'
-    unfold IsBlockShift at hm
-    have hg : (q₁' = 1 ∧ q₂' = 2 ∧ ((r₁' = r₁ ∧ r₂ ≤ r₂') ∨ (r₂' = r₂ ∧ r₁ ≤ r₁'))) ∨
-        (q₁' = 1 ∧ q₂' = 3 ∧ r₁' = r₁) ∨ (q₁' = 2 ∧ q₂' = 2) ∨
-        (q₁' = 3 ∧ q₂' = 2 ∧ r₂' = r₂ ∧ r₁' < r₁) := by omega
-    unfold BoundaryStripValueImage
-    rcases hg with ⟨rfl, rfl, hcase⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl, rfl, hcase⟩ <;>
-      simp [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity, quotientOneValue,
-        boundaryStripValue, Int.max_def] at hv ⊢ <;>
-      (repeat' first | omega | split at hv | split)
+  · rintro ⟨q₁', q₂', r₁', r₂', hm, hv⟩
+    have hmove := (isBoundaryBlockMove_iff k c 2 3 r₁ r₂ q₁' q₂' r₁' r₂').1 hm
+    rcases initialStrip_successor_cases k r₁ r₂ q₁' q₂' r₁' r₂' c
+      hr₂.1 hr₁.1 hr₁.2 hc.1 (by unfold LexLE at hmove; omega) hmove.1 with hrev | ⟨hshape, himage⟩
+    · obtain ⟨rfl, rfl, hkeep, _⟩ := hrev
+      have hrlo := hm.1.2.1
+      unfold BoundaryStripValueImage
+      simp [boundaryBlockValue, boundaryStripValue, Int.max_def] at hv ⊢
+      repeat' first | omega | split at hv | split
+    · have hval : blockValue k q₁' q₂' r₁' r₂' = m := by
+        rcases hshape with rfl | ⟨rfl, rfl⟩ <;> simpa [boundaryBlockValue] using hv
+      dsimp only at himage
+      rw [hval] at himage
+      unfold BoundaryStripValueImage QuotientOneRowImage at *
+      omega
   · intro hm
     unfold BoundaryStripValueImage at hm
     simp only [Int.max_def] at hm

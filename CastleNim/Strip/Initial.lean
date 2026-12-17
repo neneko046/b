@@ -46,25 +46,16 @@ theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : Int) (hk : 2 ≤ k)
     (hm : IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂') :
     blockValue k q₁' q₂' r₁' r₂' ≠ blockValue k 2 3 r₁ r₂ := by
   rw [blockValue_two_three k r₁ r₂ hk (by omega) (by omega), ite_eq_left hrlt]
-  obtain ⟨_, _, hr₁', hr₂', hm⟩ := hm
-  rcases hm with ⟨hq₁', hr₁'eq, hsh⟩ | ⟨hq₂', hr₂'eq, hsh⟩
-  case' inl =>
-    subst q₁' r₁'
-    unfold IsBlockShift at hsh
-    change blockValue k 1 q₂' r₁ r₂' ≠ value k r₁ r₂
-    rw [blockValue_quotientOne k q₂' r₁ r₂' (by omega)]
-    rcases (show q₂' = 2 ∨ q₂' = 3 ∨ q₂' = 4 by omega) with rfl | rfl | rfl
-  case' inr =>
-    subst q₂' r₂'
-    unfold IsBlockShift at hsh
-    rcases hsh with ⟨rfl, hrle⟩ | rfl | ⟨rfl, hrlt'⟩ <;> first
-    | (change blockValue k 1 2 r₁' r₂ ≠ value k r₁ r₂
-       rw [blockValue_quotientOne k 2 r₁' r₂ (by omega)])
-    | change 0 ≠ value k r₁ r₂
-    | (change blockValue k 2 3 r₂ r₁' ≠ value k r₁ r₂
-       rw [blockValue_two_three k r₂ r₁' hk (by omega) hr₁'])
-  all_goals
-    try unfold quotientOneValue
+  rcases initialStrip_successor_cases k r₁ r₂ q₁' q₂' r₁' r₂' (k - 1)
+    hr₂ hrlt hr₁k (by omega) (by unfold IsBlockMove at hm; omega) hm with hrev | ⟨_, himage⟩
+  · obtain ⟨rfl, rfl, hkeep, _⟩ := hrev
+    rw [blockValue_comm k 3 2 r₁' r₂', blockValue_two_three k r₂' r₁' hk
+      hm.2.2.2.1 hm.2.2.1]
+    subst r₂'
+    unfold value
+    repeat' first | omega | split
+  · dsimp only at himage
+    unfold QuotientOneRowImage at himage
     unfold value
     repeat' first | omega | split
 
