@@ -28,14 +28,14 @@ private theorem low_no_hit
     rw [show (1 : ℤ) - 1 = 0 by omega, blockValue_zero_left k q₂' r₁ r₂' hq₂',
       blockValue_one_left k q₂ r₁ r₂ hq₂]
     unfold quotientOneValue
-    repeat' first | omega | split
+    omega
   · subst q₂' r₂'
     rcases (show q₁ = 0 ∨ q₁ = 1 by omega) with rfl | rfl <;>
       rcases (show q₁' = 0 ∨ q₁' = 1 ∨ q₁' = 2 by omega) with rfl | rfl | rfl <;> try omega
     all_goals
       simp only [blockValue, ite_eq_left hq₂, orderedBlockValue, quotientOneValue,
         quotientParity, adjacentStripValue, Int.reduceEq, ite_true, ite_false]
-      repeat' first | omega | split
+      omega
 
 /-- The preceding quotient-one row and its reverse share an inverse witness:
     the reverse is needed only outside the ordinary row's image at quotient two. -/
@@ -52,7 +52,7 @@ private theorem quotientOne_prev_witness (k q₂ r₁ r₂ m : ℤ)
       blockValue_one_left k 2 r₂ r₁' (by omega)]
     dsimp [r₁']
     simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true, false_or, true_and] at hm ⊢
-    repeat' first | omega | split | split at hm
+    omega
   · let r₁' := if q₂ ≤ 2 then m - 2 else 3 * (m - 2)
     refine ⟨1, r₁', Or.inl rfl, ?_⟩
     rw [blockValue_one_left k (q₂ - 1) r₁' r₂ (by omega)]
@@ -61,7 +61,7 @@ private theorem quotientOne_prev_witness (k q₂ r₁ r₂ m : ℤ)
     all_goals
       simp (disch := omega) only [quotientOneValue, ite_eq_left, ite_eq_right,
         Int.max_eq_left] at hm ⊢
-      repeat' first | omega | split at hm | split
+      omega
 
 /-- Low quotients use a parity witness for the lowest labels and a single
     decremented second quotient for all remaining labels. -/
@@ -85,16 +85,14 @@ private theorem low_quotient_witness
     have hr₂' : 0 ≤ r₂' ∧ r₂' < k ∧ (δ = 0 → r₂' ≤ r₂) ∧ (δ = 1 → r₂ ≤ r₂') ∧
         (q₁ = 0 → δ = 1 ∧ r₂' = r₂) ∧ (q₂ - δ = 1 → r₁ ≤ r₂') := by
       dsimp [r₂', δ]
-      repeat' first | omega | split
-    refine ⟨0, q₂ - δ, r₁, r₂', ?_, ?_, ?_, ?_⟩ <;>
-      first
-      | (unfold IsBlockMove IsBlockShift; dsimp [δ] at *; omega)
-      | (apply (lexLE_iff _ _ _ _).2; dsimp [δ] at *; omega)
-      | skip
-    rw [blockValue_zero_left k (q₂ - δ) r₁ r₂' (by dsimp [δ]; omega), ite_eq_right (by omega)]
-    dsimp [δ]
-    omega
-
+      omega
+    refine ⟨0, q₂ - δ, r₁, r₂', ?_, ?_, ?_, ?_⟩
+    · unfold IsBlockMove IsBlockShift; dsimp [δ] at *; omega
+    · apply (lexLE_iff _ _ _ _).2; dsimp [δ] at *; omega
+    · apply (lexLE_iff _ _ _ _).2; dsimp [δ] at *; omega
+    · rw [blockValue_zero_left k (q₂ - δ) r₁ r₂' (by dsimp [δ]; omega), ite_eq_right (by omega)]
+      dsimp [δ]
+      omega
   -- The bottom row is the only remaining quotient-zero target.
   by_cases hb : q₂ = 1
   · subst q₂
@@ -114,7 +112,6 @@ private theorem low_quotient_witness
     rw [blockValue_comm k 1 0 r₁' r₂, blockValue_zero_left k 1 r₂ r₁' (by omega)]
     dsimp [r₁']
     repeat' first | omega | split
-
   have hq₁one : q₁ = 1 := by omega
   subst q₁
   rw [blockValue_one_left k q₂ r₁ r₂ (by omega)] at hm
@@ -132,8 +129,8 @@ private theorem parity_successor_ne
     (hq₁ : 2 ≤ q₁) (hqle' : q₁' ≤ q₂') (hmin : q₁ - 1 ≤ q₁')
     (hr₁' : 0 ≤ r₁' ∧ r₁' < k) (hr₂' : 0 ≤ r₂' ∧ r₂' < k)
     (hstep :
-      q₁' % 2 ≠ q₁ % 2 ∨
-      (q₁' + q₂') % 2 ≠ (q₁ + q₂) % 2 ∨
+      ¬ (q₁' ≡ q₁ [ZMOD 2]) ∨
+      ¬ (q₂' ≡ q₂ [ZMOD 2]) ∨
       (q₂' = q₁' + 1 ∧ r₂' < r₁')) :
     blockValue k q₁' q₂' r₁' r₂' ≠ quotientParity q₁ q₂ := by
   rw [blockValue, ite_eq_left hqle']
@@ -149,8 +146,12 @@ private theorem parity_successor_ne
       simp [adjacentStripValue, show q₁' ≠ 0 by omega]
       have hc := Formula.quotientParity_bounded q₁ q₂
       omega
-    · unfold quotientParity
-      omega
+    · intro he
+      have hparity := (quotientParity_eq_iff_modEq q₁' q₂' q₁ q₂).mp he
+      rcases hstep with h | h | h
+      · exact h hparity.1
+      · exact h hparity.2
+      · omega
 
 theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂) (horder : q₁ < q₂ ∨ r₁ ≤ r₂)
@@ -164,10 +165,11 @@ theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     obtain ⟨_, _, hr₁', hr₂', hm⟩ := hmove
     unfold CastleNim.Block.IsBlockShift at hm
     by_cases hqle' : q₁' ≤ q₂'
-    · exact parity_successor_ne k q₁ q₂ q₁' q₂' r₁' r₂' hk hq₁ hqle' (by omega) hr₁' hr₂' (by omega)
+    · exact parity_successor_ne k q₁ q₂ q₁' q₂' r₁' r₂' hk hq₁ hqle' (by omega) hr₁' hr₂'
+        (by simp only [Int.ModEq]; omega)
     · rw [blockValue_comm k q₁' q₂' r₁' r₂']
       exact parity_successor_ne k q₁ q₂ q₂' q₁' r₂' r₁' hk hq₁
-        (by omega) (by omega) hr₂' hr₁' (by omega)
+        (by omega) (by omega) hr₂' hr₁' (by simp only [Int.ModEq]; omega)
   · intro m hm0 hm
     rw [hsrc] at hm
     exact parity_witness k q₁ q₂ r₁ r₂ m hq₁ hqle horder hr₁ hr₂

@@ -3,6 +3,7 @@ module
 public import CastleNim.Formula
 public import CastleNim.Block.Coordinates
 public import Mathlib.Data.Int.Interval
+public import Mathlib.Data.Int.ModEq
 
 /-!
 # Value
@@ -59,7 +60,7 @@ theorem image_quotientOneValue_two
     quotientOneValue, Int.reduceEq, ite_false, ite_true]
   constructor
   · rintro ⟨r₂', hrlo, hrhi, he⟩
-    repeat' first | omega | split at he
+    omega
   · rintro (⟨hlo, hhi⟩ | ⟨hlo, hhi, rfl⟩ | ⟨rfl, hhi, rfl⟩)
     · exact ⟨m - 1, by omega, by omega, by omega⟩
     · exact ⟨1, by omega, by omega, by omega⟩
@@ -83,6 +84,13 @@ theorem blockValue_eq_quotientParity
     (hd : ¬ (q₂ = q₁ + 1 ∧ r₂ < r₁)) :
     blockValue k q₁ q₂ r₁ r₂ = quotientParity q₁ q₂ := by
   simp [blockValue, orderedBlockValue, hqle, show q₁ ≠ 1 by omega, hd]
+
+/-- The two quotient parities are exactly the information encoded by the ordinary label. -/
+theorem quotientParity_eq_iff_modEq (q₁ q₂ q₁' q₂' : ℤ) :
+    quotientParity q₁ q₂ = quotientParity q₁' q₂' ↔
+      q₁ ≡ q₁' [ZMOD 2] ∧ q₂ ≡ q₂' [ZMOD 2] := by
+  simp only [quotientParity, Int.ModEq]
+  omega
 
 /-- The value on an adjacent strip above the bottom quotients. -/
 theorem blockValue_adjacent_strip
