@@ -1,4 +1,5 @@
 import CastleNim.Strip.ChordMex
+import Mathlib.Order.Interval.Finset.Int
 
 namespace CastleNim.Strip
 open Stationary
@@ -7,36 +8,6 @@ private theorem layerOffset_eq_of_ne_two (k q : Int) (hk : k ≤ 4) (hq : q ≠ 
     layerOffset k q = layerOffset k 4 := by
   funext x y
   simp [layerOffset, onRepresentatives, hk, smallLayerOffset, hq]
-
-section
-
--- Decide the existing mex predicate by enumerating bounded integer intervals.
-local instance decidableBoundedForall (lo hi : Int) (P : Int → Prop)
-    [DecidablePred P] :
-    Decidable (∀ j, lo ≤ j → j ≤ hi → P j) :=
-  decidable_of_iff (∀ i : Fin (hi - lo + 1).toNat, P (lo + i.val)) (by
-    constructor
-    · intro hall j hlo hhi
-      simpa only [show lo + ((j - lo).toNat : Int) = j by omega] using
-        hall ⟨(j - lo).toNat, by omega⟩
-    · rintro hall ⟨i, hi⟩
-      exact hall _ (by omega) (by omega))
-
-local instance decidableBoundedExists (lo hi : Int) (P : Int → Prop)
-    [DecidablePred P] :
-    Decidable (∃ j, lo ≤ j ∧ j ≤ hi ∧ P j) :=
-  decidable_of_iff (¬ ∀ j, lo ≤ j → j ≤ hi → ¬ P j) (by
-    simp only [Classical.not_forall, Decidable.not_not]
-    constructor <;> rintro ⟨j, hjlo, hjhi, hp⟩ <;> exact ⟨j, hjlo, hjhi, hp⟩)
-
-local instance decidableBoundedForallLt (lo hi : Int) (P : Int → Prop)
-    [DecidablePred P] :
-    Decidable (∀ j, lo ≤ j → j < hi → P j) :=
-  decidable_of_iff (∀ j, lo ≤ j → j ≤ hi - 1 → P j) (by
-    simp only [show ∀ j : Int, j ≤ hi - 1 ↔ j < hi by intro; omega])
-
-local instance (f g : Int → Int → Int) (k t d : Int) : Decidable (ChordMexAt f g k t d) := by
-  unfold ChordMexAt OffsetMex HitsOffset; infer_instance
 
 private theorem small_layer_mex (k q t d : Int) (hk : k ≤ 4) (hq : 3 ≤ q)
     (hd : 2 ≤ d) (hdk : d ≤ k) :
@@ -48,6 +19,8 @@ private theorem small_layer_mex (k q t d : Int) (hk : k ≤ 4) (hq : 3 ≤ q)
     apply (chordMexAt_emod_iff _ _ _ _ _).mpr
     have hbounded : ∀ t₀ : Int, 0 ≤ t₀ → t₀ ≤ k + 1 → ∀ d₀ : Int, 2 ≤ d₀ → d₀ ≤ k →
         ChordMexAt (layerOffset k 4) (layerOffset k q₀) k t₀ d₀ := by
+      simp only [ChordMexAt, OffsetMex, HitsOffset, ← and_assoc, ← and_imp,
+        ← Finset.mem_Icc, ← Finset.mem_Ico]
       rcases hcases with rfl | rfl | rfl <;> rcases hq₀ with rfl | rfl <;> decide
     have ht := Int.emod_lt_of_pos t (show 0 < k + 2 by omega)
     exact hbounded _ (Int.emod_nonneg _ (by omega)) (by omega) d hd hdk
@@ -56,8 +29,6 @@ private theorem small_layer_mex (k q t d : Int) (hk : k ≤ 4) (hq : 3 ≤ q)
     exact hcheck 2 (Or.inl rfl)
   · rw [layerOffset_eq_of_ne_two k (q - 1) hk (by omega)]
     exact hcheck 4 (Or.inr rfl)
-
-end
 
 private theorem layerOffset_eq_prev_of_le_four (k q r₁ r₂ r' : Int) (hk : k ≤ 4) (hq : 3 ≤ q)
     (hr' : 0 ≤ r') (hr'lt : r' < r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
