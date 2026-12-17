@@ -31,7 +31,7 @@ theorem blockValue_two_three (k r₁ r₂ : Int) (hk : 2 ≤ k)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) :
     blockValue k 2 3 r₁ r₂ = if r₂ < r₁ then value k r₁ r₂ else 1 := by
   by_cases h : r₂ < r₁
-  · rw [ite_eq_left h, (blockValue_adjacent_strip k 2 3 r₁ r₂ (by omega) rfl h).1]
+  · rw [ite_eq_left h, blockValue_adjacent_strip k 2 3 r₁ r₂ (by omega) rfl h]
     by_cases hk4 : k ≤ 4
     · rcases (show k = 2 ∨ k = 3 ∨ k = 4 by omega) with rfl | rfl | rfl <;>
         simp [stripOffset, layerOffset, Stationary.onRepresentatives, smallLayerOffset, value] <;>
