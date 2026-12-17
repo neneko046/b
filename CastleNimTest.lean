@@ -1,6 +1,7 @@
 module
 
 import CastleNim.Formula
+meta import CastleNim.Formula
 
 /-!
 # Castle Nim regression tests
@@ -14,16 +15,16 @@ namespace CastleNimTest
 open CastleNim
 
 -- Official sample input: https://www.acmicpc.net/problem/25626
-private def sample : List (ℕ × ℕ × ℕ) :=
+private meta def sample : List (ℕ × ℕ × ℕ) :=
   [(10, 37, 61), (5, 72, 66), (10, 39, 48), (9, 143, 135),
    (10, 19, 21), (10, 21, 16), (9, 73, 50), (5, 20, 13),
    (9, 50, 20), (10, 76, 62), (5, 36, 11), (7, 130, 123),
    (5, 26, 41), (8, 89, 88)]
 
-private def sampleGrundy : List ℕ :=
+private meta def sampleGrundy : List ℕ :=
   sample.map fun (k, a, b) => finiteGrundyFormula k (10^15) (a - 1) (b - 1)
 
-private def prefixWinners (nimSum : ℕ) : List ℕ → List String
+private meta def prefixWinners (nimSum : ℕ) : List ℕ → List String
   | [] => []
   | g :: gs =>
     let next := Nat.xor nimSum g
