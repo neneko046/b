@@ -72,26 +72,22 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : Int)
   · intro hm
     unfold BoundaryStripValueImage at hm
     simp only [Int.max_def] at hm
-    by_cases hlo : m ≤ c + 2
+    by_cases hcommon : m ≤ c + 2 ∨ QuotientOneRowImage k r₁ r₂ m
     · obtain ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hval, hshape⟩ :=
-        initialStrip_low_witness k r₁ r₂ c m hr₂.1 hr₁.1 hr₁.2 hr₂.2 (by omega) (by omega)
-          (by omega) hlo (by omega)
+        initialStrip_common_witness k r₁ r₂ c m hr₂.1 hr₁.1 hr₁.2 hr₂.2 (by omega) (by omega)
+          (hcommon.elim (fun h => Or.inl ⟨by omega, h, by omega⟩) Or.inr)
       refine ⟨q₁', q₂', r₁', r₂',
         (isBoundaryBlockMove_iff k c 2 3 r₁ r₂ q₁' q₂' r₁' r₂').2 ⟨hmove, hcap₁, hcap₂⟩, ?_⟩
-      rcases hshape with ⟨rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+      rcases hshape with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
         simpa [boundaryBlockValue, boundaryStripValue, blockValue, orderedBlockValue,
           quotientParity] using hval
-    by_cases hrev : m = 4 ∧ r₂ = 1
-    · refine ⟨3, 2, 0, r₂,
-        by unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockShift; omega, ?_⟩
-      simp [boundaryBlockValue, boundaryStripValue, hrev.2, hrev.1,
-        show c = 1 by omega, Int.max_def]
-    obtain ⟨r₂', hrlo, hrhi, he⟩ :=
-      (quotientOneValue_two_image k r₁ r₂ m hr₂.1 ⟨by omega, hr₁.2⟩).2
-        (by unfold QuotientOneRowImage; omega)
-    refine ⟨1, 2, r₁, r₂',
+    have hrow : ¬ QuotientOneRowImage k r₁ r₂ m := fun h => hcommon (Or.inr h)
+    unfold QuotientOneRowImage at hrow
+    have hrev : m = 4 ∧ r₂ = 1 := by omega
+    refine ⟨3, 2, 0, r₂,
       by unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockShift; omega, ?_⟩
-    simpa [boundaryBlockValue, blockValue, orderedBlockValue] using he
+    simp [boundaryBlockValue, boundaryStripValue, hrev.2, hrev.1,
+      show c = 1 by omega, Int.max_def]
 
 -- At any ordered nonstrip source, the corrected source value is unchanged.
 theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip

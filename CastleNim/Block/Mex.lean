@@ -16,28 +16,34 @@ def MexWithHeightBound (k q₁ q₂ r₁ r₂ capq capr : Int) : Prop :=
 def MexAtSourceHeight (k q₁ q₂ r₁ r₂ : Int) : Prop :=
   Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂
 
-/-- Low labels of the initial strip have witnesses unchanged by the boundary correction. -/
-theorem initialStrip_low_witness
+/-- Low labels and the descending quotient-one row have capped witnesses
+    unchanged by the boundary correction. -/
+theorem initialStrip_common_witness
     (k r₁ r₂ capr m : Int) (hr₂ : 0 ≤ r₂)
     (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hr₂cap : r₂ ≤ capr)
-    (hcaprk : capr < k) (hm0 : 0 ≤ m) (hm4 : m ≤ 4)
-    (hmcap : m ≤ capr + 2) (hfour : m = 4 → 4 ≤ k) :
+    (hcaprk : capr < k) (hm0 : 0 ≤ m)
+    (hm : (m ≤ 4 ∧ m ≤ capr + 2 ∧ (m = 4 → 4 ≤ k)) ∨ QuotientOneRowImage k r₁ r₂ m) :
     ∃ q₁' q₂' r₁' r₂', IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂' ∧
       LexLE q₁' r₁' 3 capr ∧ LexLE q₂' r₂' 3 capr ∧
       blockValue k q₁' q₂' r₁' r₂' = m ∧
-      ((q₁' = 2 ∧ q₂' = 2) ∨
-        (q₁' = 3 ∧ q₂' = 2 ∧ r₁' = r₂') ∨
-        (q₁' = 1 ∧ q₂' = 3)) := by
-  rcases (show m = 0 ∨ m = 1 ∨ 2 ≤ m by omega) with rfl | rfl | hm
-  case' inl => refine ⟨2, 2, 0, r₂, ?_, ?_, ?_, rfl, by omega⟩
-  case' inr.inl =>
-    refine ⟨3, 2, r₂, r₂, ?_, ?_, ?_, ?value1, by omega⟩
-    case value1 => simp [blockValue, orderedBlockValue, quotientParity]
-  case' inr.inr =>
-    refine ⟨1, 3, r₁, m - 2, ?_, ?_, ?_, ?value2, by omega⟩
-    case value2 =>
-      rw [blockValue_quotientOne k 3 r₁ (m - 2) (by omega)]
-      simp [quotientOneValue] <;> omega
+      (q₁' = 1 ∨ (q₁' = 2 ∧ q₂' = 2) ∨ (q₁' = 3 ∧ q₂' = 2 ∧ r₁' = r₂')) := by
+  rcases hm with hlo | hrow
+  case' inl =>
+    rcases (show m = 0 ∨ m = 1 ∨ 2 ≤ m by omega) with rfl | rfl | hm
+    case' inl => refine ⟨2, 2, 0, r₂, ?_, ?_, ?_, rfl, by omega⟩
+    case' inr.inl =>
+      refine ⟨3, 2, r₂, r₂, ?_, ?_, ?_, ?value1, by omega⟩
+      case value1 => simp [blockValue, orderedBlockValue, quotientParity]
+    case' inr.inr =>
+      refine ⟨1, 3, r₁, m - 2, ?_, ?_, ?_, ?value2, by omega⟩
+      case value2 =>
+        rw [blockValue_quotientOne k 3 r₁ (m - 2) (by omega)]
+        simp [quotientOneValue] <;> omega
+  case' inr =>
+    obtain ⟨r₂', hrlo, hrhi, he⟩ :=
+      (quotientOneValue_two_image k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
+    refine ⟨1, 2, r₁, r₂', ?_, ?_, ?_, ?value, Or.inl rfl⟩
+    case value => rwa [blockValue_quotientOne k 2 r₁ r₂' (by omega)]
   all_goals first
     | (unfold IsBlockMove IsBlockShift; omega)
     | (unfold LexLE; omega)

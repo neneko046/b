@@ -47,24 +47,16 @@ theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : Int) (hk : 2 ≤ k)
     blockValue k q₁' q₂' r₁' r₂' ≠ blockValue k 2 3 r₁ r₂ := by
   rw [blockValue_two_three k r₁ r₂ hk (by omega) (by omega), ite_eq_left hrlt]
   obtain ⟨_, _, hr₁', hr₂', hm⟩ := hm
-  rcases hm with ⟨hq₁', hr₁'eq, hsh⟩ | ⟨hq₂', hr₂'eq, hsh⟩
-  case' inl =>
-    subst q₁' r₁'
-    unfold IsBlockShift at hsh
-    change blockValue k 1 q₂' r₁ r₂' ≠ value k r₁ r₂
-    rw [blockValue_quotientOne k q₂' r₁ r₂' (by omega)]
-    rcases (show q₂' = 2 ∨ q₂' = 3 ∨ q₂' = 4 by omega) with rfl | rfl | rfl
-  case' inr =>
-    subst q₂' r₂'
-    unfold IsBlockShift at hsh
-    rcases hsh with ⟨rfl, hrle⟩ | rfl | ⟨rfl, hrlt'⟩ <;> first
-    | (change blockValue k 1 2 r₁' r₂ ≠ value k r₁ r₂
-       rw [blockValue_quotientOne k 2 r₁' r₂ (by omega)])
-    | change 0 ≠ value k r₁ r₂
-    | (change blockValue k 2 3 r₂ r₁' ≠ value k r₁ r₂
-       rw [blockValue_two_three k r₂ r₁' hk (by omega) hr₁'])
+  unfold IsBlockShift at hm
+  have hg : q₁' = 1 ∨ (q₁' = 2 ∧ q₂' = 2) ∨
+      (q₁' = 3 ∧ q₂' = 2 ∧ r₂' = r₂ ∧ r₁' < r₁) := by omega
+  rcases hg with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl, hkeep, _⟩
+  case' inl => rw [blockValue_quotientOne k q₂' r₁' r₂' (by omega)]; unfold quotientOneValue
+  case' inr.inl => change 0 ≠ value k r₁ r₂
+  case' inr.inr =>
+    subst r₂'
+    rw [blockValue_comm k 3 2 r₁' r₂, blockValue_two_three k r₂ r₁' hk hr₂' hr₁']
   all_goals
-    try unfold quotientOneValue
     unfold value
     repeat' first | omega | split
 
@@ -79,21 +71,13 @@ private theorem initial_witness (k r₁ r₂ m : Int) (hk : 2 ≤ k)
   have hr₂cap : r₂ ≤ max r₂ (if k ≤ 3 then 1 else 2) := Int.le_max_left _ _
   have hcaprk : max r₂ (if k ≤ 3 then 1 else 2) < k := by split <;> omega
   rw [blockValue_two_three k r₁ r₂ hk (by omega) (by omega), ite_eq_left hrlt] at hm
-  by_cases hl : m ≤ 3 ∨ (m = 4 ∧ 4 ≤ k)
+  by_cases hcommon : (m ≤ 3 ∨ (m = 4 ∧ 4 ≤ k)) ∨ QuotientOneRowImage k r₁ r₂ m
   · obtain ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hval, _⟩ :=
-      initialStrip_low_witness k r₁ r₂ _ m hr₂ hrlt hr₁k hr₂cap hcaprk hm0 (by omega)
-        (by split <;> omega) (by omega)
+      initialStrip_common_witness k r₁ r₂ _ m hr₂ hrlt hr₁k hr₂cap hcaprk hm0
+        (hcommon.elim (fun h => Or.inl ⟨by omega, by split <;> omega, by omega⟩) Or.inr)
     exact ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hval⟩
-  by_cases hrow : QuotientOneRowImage k r₁ r₂ m
-  · obtain ⟨r₂', hrlo, hrhi, he⟩ :=
-      (quotientOneValue_two_image k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
-    refine ⟨1, 2, r₁, r₂', ?_, ?_, ?_, ?_⟩ <;>
-      first
-      | (unfold IsBlockMove IsBlockShift; omega)
-      | (unfold LexLE; omega)
-      | skip
-    rwa [blockValue_quotientOne k 2 r₁ r₂' (by omega)]
-  · unfold QuotientOneRowImage at hrow
+  · have hrow : ¬ QuotientOneRowImage k r₁ r₂ m := fun h => hcommon (Or.inr h)
+    unfold QuotientOneRowImage at hrow
     let r₁' := if r₂ ≤ 4 then max 0 (m - 5) else m
     have hr₁' : 0 ≤ r₁' ∧ r₁' < r₂ := by
       dsimp [r₁']
