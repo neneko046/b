@@ -36,11 +36,12 @@ private theorem layerOffset_eq_prev_of_le_four (k q r₁ r₂ r' : Int) (hk : k 
       layerOffset k (q - 1) (q - r' - 3) (q - r₂ - 4) := by
   by_cases h3 : q = 3
   · subst q
-    have hexcl : ¬ (k = 4 ∧ min (-r' % (k + 2)) ((3 - r₂ - 4) % (k + 2)) = 1 ∧
-        max (-r' % (k + 2)) ((3 - r₂ - 4) % (k + 2)) = 4) := by
-      rintro ⟨rfl, h⟩
-      omega
-    simp [layerOffset, onRepresentatives, hk, smallLayerOffset, hexcl]
+    have hcases : k = 3 ∨ k = 4 := by omega
+    have hcheck : ∀ x ∈ Finset.Ico (0 : Int) (k - 2), ∀ y ∈ Finset.Ioo x (k - 1),
+        layerOffset k 3 (3 - x - 3) (3 - y - 4) =
+          layerOffset k 2 (3 - x - 3) (3 - y - 4) := by
+      rcases hcases with rfl | rfl <;> decide
+    exact hcheck r' (Finset.mem_Ico.mpr ⟨hr', by omega⟩) r₂ (Finset.mem_Ioo.mpr ⟨hr'lt, by omega⟩)
   · rw [layerOffset_eq_of_ne_two k q hk (by omega), layerOffset_eq_of_ne_two k (q - 1) hk
       (by omega)]
 
