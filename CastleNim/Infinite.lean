@@ -63,8 +63,9 @@ theorem isMex_infiniteGrundyFormula (k : ℕ) (p : ℕ × ℕ) :
 
 theorem grundy_infiniteCastleGame (k : ℕ) (p : ℕ × ℕ) :
     IGame.Impartial.grundy (infiniteCastleGame k p) =
-      Nimber.of (infiniteGrundyFormula k p.1 p.2) :=
-  grundyAux_eq_of_isMex (infiniteCastleGraph k) (fun p' => infiniteGrundyFormula k p'.1 p'.2)
+      Nimber.of (infiniteGrundyFormula k p.1 p.2) := by
+  rw [← IGame.Impartial.grundyAux_eq_grundy Player.right, infiniteCastleGame]
+  exact grundyAux_eq_of_isMex (infiniteCastleGraph k) (fun p' => infiniteGrundyFormula k p'.1 p'.2)
     (isMex_infiniteGrundyFormula k) p
 
 end CastleNim

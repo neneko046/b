@@ -37,6 +37,7 @@ theorem grundy_finiteCastleGame (k N : ℕ)
     (p : Fin N × Fin N) :
     IGame.Impartial.grundy (finiteCastleGame k p) =
       Nimber.of (finiteGrundyFormula k N p.1.val p.2.val) := by
+  rw [← IGame.Impartial.grundyAux_eq_grundy Player.right, finiteCastleGame]
   apply grundyAux_eq_of_isMex (finiteCastleGraph k N)
     (fun p₀' => finiteGrundyFormula k N p₀'.1.val p₀'.2.val)
   intro p₀
