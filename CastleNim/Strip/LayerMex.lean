@@ -1,5 +1,5 @@
 import CastleNim.Strip.ChordMex
-import Mathlib.Order.Interval.Finset.Int
+import Mathlib.Data.Int.Interval
 
 namespace CastleNim.Strip
 open Stationary
