@@ -1,12 +1,22 @@
-import CastleNim.Strip.RayMex
-import CastleNim.Block.Mex
+module
+
+public import CastleNim.Strip.RayMex
+public import CastleNim.Block.Mex
+
+/-!
+# Block Mex
+
+Transport of strip certificates to capped moves in block coordinates.
+-/
+
+@[expose] public section
 
 namespace CastleNim.Strip
 open Block
 
 /-- Every high-valued strip move belongs to one of the three rays and is capped. -/
 theorem stripHits_and_caps_of_blockValue_eq
-    (k q r₁ r₂ q₁' q₂' r₁' r₂' m : Int) (hq : 3 ≤ q)
+    (k q r₁ r₂ q₁' q₂' r₁' r₂' m : ℤ) (hq : 3 ≤ q)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hm0 : 0 ≤ m)
     (hm : IsBlockMove k q (q + 1) r₁ r₂ q₁' q₂' r₁' r₂')
     (hv : blockValue k q₁' q₂' r₁' r₂' = 4 + m) :
@@ -35,7 +45,7 @@ theorem stripHits_and_caps_of_blockValue_eq
     exact Or.inr (Or.inr ⟨r₁', by omega, by omega, by omega⟩)
 
 /-- The strip image is exactly the high-valued capped block successor image. -/
-theorem stripHits_iff_exists_capped_blockMove (k q r₁ r₂ m : Int) (hq : 3 ≤ q)
+theorem stripHits_iff_exists_capped_blockMove (k q r₁ r₂ m : ℤ) (hq : 3 ≤ q)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hm0 : 0 ≤ m) :
     StripHits k q r₁ r₂ m ↔
       ∃ q₁' q₂' r₁' r₂', IsBlockMove k q (q + 1) r₁ r₂ q₁' q₂' r₁' r₂' ∧
@@ -63,7 +73,7 @@ theorem stripHits_iff_exists_capped_blockMove (k q r₁ r₂ m : Int) (hq : 3 �
     exact (stripHits_and_caps_of_blockValue_eq k q r₁ r₂ q₁' q₂' r₁' r₂' m
       hq hr₂ hrlt hr₁k hm0 hm hv).1
 
-theorem mexAtSourceHeight (k q r₁ r₂ : Int) (hk : 0 < k) (hq : 3 ≤ q)
+theorem mexAtSourceHeight (k q r₁ r₂ : ℤ) (hk : 0 < k) (hq : 3 ≤ q)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hmex : StripMexAt k q r₁ r₂) :
     Block.MexAtSourceHeight k q (q + 1) r₁ r₂ := by
   have he := blockValue_adjacent_strip k q (q + 1) r₁ r₂ (by omega) rfl hrlt
@@ -83,7 +93,7 @@ theorem mexAtSourceHeight (k q r₁ r₂ : Int) (hk : 0 < k) (hq : 3 ≤ q)
           (hmex.2 _ (by omega) (by omega))
       exact ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, by omega⟩
 
-theorem mexAtWitnessCap_of_stripMexAt (k q r₁ r₂ : Nat) (hk : 0 < k) (hq : 3 ≤ q)
+theorem mexAtWitnessCap_of_stripMexAt (k q r₁ r₂ : ℕ) (hk : 0 < k) (hq : 3 ≤ q)
     (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hmex : StripMexAt k q r₁ r₂) :
     MexAtWitnessCap k (q * k + r₁, q * k + k + r₂) := by
   simpa only [Nat.add_mul, Nat.one_mul] using

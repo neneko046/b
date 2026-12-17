@@ -1,14 +1,24 @@
-import CastleNim.Strip.Chord
-import CastleNim.Strip.RayMex
-import CastleNim.Strip.ChordExclusion
-import CastleNim.Strip.ChordCoverage
+module
+
+public import CastleNim.Strip.Chord
+public import CastleNim.Strip.RayMex
+public import CastleNim.Strip.ChordExclusion
+public import CastleNim.Strip.ChordCoverage
+
+/-!
+# Chord Mex
+
+Transfer of ordered endpoint certificates to ray mex certificates.
+-/
+
+@[expose] public section
 
 namespace CastleNim.Strip.Chord
 open CastleNim
 open CastleNim.Strip
 open CastleNim.Strip.Stationary
 
-theorem chordMexAt_of_ordered (k q a b : Int) (hv : IsValidChord k a b) (hno : NoHit k q)
+theorem chordMexAt_of_ordered (k q a b : ℤ) (hv : IsValidChord k a b) (hno : NoHit k q)
     (hwit : ∀ m, 0 ≤ m → m < orderedChordOffset k q a b → HitsChordOffset k q a b m) :
     ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k b (b - a) := by
   have hvalid := hv
@@ -42,15 +52,15 @@ theorem chordMexAt_of_ordered (k q a b : Int) (hv : IsValidChord k a b) (hno : N
     | refine ⟨_, _, ?_, he⟩; unfold IsChordMove; omega
     | rw [← heq]; congr 1 <;> omega
 
-private theorem chordMexAt_of_swap (k q t d : Int) :
+private theorem chordMexAt_of_swap (k q t d : ℤ) :
     ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k (t - d) (k + 2 - d) →
     ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k t d := by
-  have hperiod (x : Int) : (x - (k + 2)) % (k + 2) = x % (k + 2) := by
+  have hperiod (x : ℤ) : (x - (k + 2)) % (k + 2) = x % (k + 2) := by
     rw [Int.sub_emod, Int.emod_self, Int.sub_zero, Int.emod_emod]
   have he₁ : t - d - (k + 2 - d) = t - (k + 2) := by omega
   have he₂ : t - (k + 2) - 1 = t - 1 - (k + 2) := by omega
-  have he₃ (j : Int) : t - 1 - (k + 2) + j = t - 1 - (k + 2 - j) := by omega
-  have he₄ (j : Int) : t - d - 1 - j = (t - d - 1 + (k + 2 - j)) - (k + 2) := by omega
+  have he₃ (j : ℤ) : t - 1 - (k + 2) + j = t - 1 - (k + 2 - j) := by omega
+  have he₄ (j : ℤ) : t - d - 1 - j = (t - d - 1 + (k + 2 - j)) - (k + 2) := by omega
   simp only [ChordMexAt, chordOffset, onRepresentatives,
     he₁, he₂, he₃, he₄, hperiod, Int.min_comm, Int.max_comm]
   intro hm
@@ -59,7 +69,7 @@ private theorem chordMexAt_of_swap (k q t d : Int) :
   exact (hitsOffset_reverse k d m _ _).symm
 
 theorem chordMexAt_of_noHit_of_witness
-    (k q t d : Int) (hk : 5 ≤ k) (hd : 2 ≤ d) (hdk : d ≤ k)
+    (k q t d : ℤ) (hk : 5 ≤ k) (hd : 2 ≤ d) (hdk : d ≤ k)
     (hno : NoHit k q)
     (hwit : ∀ a b m, IsValidChord k a b →
       0 ≤ m → m < orderedChordOffset k q a b →
@@ -70,7 +80,7 @@ theorem chordMexAt_of_noHit_of_witness
   have ht'0 : 0 ≤ t' := Int.emod_nonneg _ (by omega)
   have ht'1 : t' < k + 2 := Int.emod_lt_of_pos _ (by omega)
   change ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k t' d
-  have hordered (a b : Int) (hv : IsValidChord k a b) :
+  have hordered (a b : ℤ) (hv : IsValidChord k a b) :
       ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k b (b - a) :=
     chordMexAt_of_ordered k q a b hv hno (fun m hm0 hmlt => hwit _ _ m hv hm0 hmlt)
   by_cases hdle : d ≤ t'
@@ -85,7 +95,7 @@ theorem chordMexAt_of_noHit_of_witness
       hordered t' (t' - d + (k + 2)) (by unfold IsValidChord; omega)
 
 -- One layer-to-layer mex theorem covers all transitions.
-theorem chordMexAt_chordOffset (k q t d : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
+theorem chordMexAt_chordOffset (k q t d : ℤ) (hk : 5 ≤ k) (hq : 3 ≤ q)
     (hd : 2 ≤ d) (hdk : d ≤ k) :
     ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k t d := by
   exact chordMexAt_of_noHit_of_witness k q t d hk hd hdk (Direct.noHit k q hq)

@@ -1,4 +1,14 @@
-import CastleNim.Strip.ChordLevelSets
+module
+
+public import CastleNim.Strip.ChordLevelSets
+
+/-!
+# Chord Exclusion
+
+Exclusion of equal offsets along legal layer transitions.
+-/
+
+@[expose] public section
 
 namespace CastleNim.Strip.Chord.Direct
 open CastleNim.Strip.Chord
@@ -6,7 +16,7 @@ open CastleNim.Strip.Stationary
 
 /-- Equal ordinary labels are separated by their level-set geometry; only a
     diagonal ridge-to-ridge transition needs the internal ridge formula. -/
-theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
+theorem noHit (k q : ℤ) (hq : 3 ≤ q) : NoHit k q := by
   intro a b a' b' hv hm he
   unfold IsValidChord at hv
   unfold IsChordMove at hm

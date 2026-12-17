@@ -1,9 +1,19 @@
-import CastleNim.Strip.ChordLevelSets
+module
+
+public import CastleNim.Strip.ChordLevelSets
+
+/-!
+# Chord Coverage
+
+Coverage of smaller offsets by legal transitions between layers.
+-/
+
+@[expose] public section
 
 namespace CastleNim.Strip.Chord
 
 /-- A single witness rule for every layer transition, using the shared level geometry. -/
-theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
+theorem hitsChordOffset_of_lt (k q a b m : ℤ) (hk : 5 ≤ k) (hq : 3 ≤ q)
     (hv : IsValidChord k a b) (hm : 0 ≤ m) (hlt : m < orderedChordOffset k q a b) :
     HitsChordOffset k q a b m := by
   unfold IsValidChord at hv
@@ -20,7 +30,7 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
   · refine ⟨0, b - 1, by unfold IsChordMove; omega, ?_⟩
     rw [orderedChordOffset_zero_left k (q - 1) (b - 1) (by omega)]
     omega
-  have hline (a' b' : Int) (ha' : 1 ≤ a') (hd' : 2 ≤ b' - a') (hn' : 1 ≤ k + 2 - b')
+  have hline (a' b' : ℤ) (ha' : 1 ≤ a') (hd' : 2 ≤ b' - a') (hn' : 1 ≤ k + 2 - b')
       (ho : m ≤ 5 ∨ m ≤ k - 5) (h : IsOrdinaryLevelLine k (q - 1) a' b' m) :
       orderedChordOffset k (q - 1) a' b' = m :=
     (orderedChordOffset_eq_ordinary_iff k (q - 1) a' b' m (by omega) ha' hd' hn' (by omega) ho).2 h

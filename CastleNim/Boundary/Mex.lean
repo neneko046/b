@@ -1,12 +1,22 @@
-import CastleNim.Boundary.BlockMex
-import CastleNim.Formula
+module
+
+public import CastleNim.Boundary.BlockMex
+public import CastleNim.Formula
+
+/-!
+# Mex
+
+Transport of exceptional-board mex certificates to board coordinates.
+-/
+
+@[expose] public section
 
 namespace CastleNim
 namespace Finite
 open Block
 
 -- Transport the complete block-coordinate result to the actual move relation.
-theorem boundaryValueInt_mex (k c a b : Int) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1)
+theorem boundaryValueInt_mex (k c a b : ℤ) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1)
     (hcase : c = 0 ∨ 4 ≤ k) (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 3 * k + c) :
     (∀ a' b', IntPosition.IsMove k a b a' b' → max a' b' ≤ 3 * k + c →
       boundaryValueInt k c a' b' ≠ boundaryValueInt k c a b) ∧
@@ -41,11 +51,11 @@ theorem boundaryValueInt_mex (k c a b : Int) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c 
   exact ⟨fun a' b' hm hheight he => hno ((hhits _).1 ⟨a', b', hm, hheight, he⟩),
     fun m hm0 hm => (hhits m).2 (hwit m hm0 hm)⟩
 
-theorem isMex_boundaryValue (k c : Nat) (hk : 2 ≤ k) (hc : c ≤ 1)
-    (hcase : c = 0 ∨ 4 ≤ k) (p : Nat × Nat) (hp : InsideBoard (3 * k + 1 + c) p) :
+theorem isMex_boundaryValue (k c : ℕ) (hk : 2 ≤ k) (hc : c ≤ 1)
+    (hcase : c = 0 ∨ 4 ≤ k) (p : ℕ × ℕ) (hp : InsideBoard (3 * k + 1 + c) p) :
     IsMex (IsFiniteMove k (3 * k + 1 + c) p) (fun p' => boundaryValue k c p'.1 p'.2)
       (boundaryValue k c p.1 p.2) := by
-  have hordered (a b : Nat) (hab : a ≤ b) (hb : b < 3 * k + 1 + c) :
+  have hordered (a b : ℕ) (hab : a ≤ b) (hb : b < 3 * k + 1 + c) :
       IsMex (IsFiniteMove k (3 * k + 1 + c) (a, b)) (fun p' => boundaryValue k c p'.1 p'.2)
         (boundaryValue k c a b) := by
     obtain ⟨hno, hwit⟩ :=
@@ -60,7 +70,7 @@ theorem isMex_boundaryValue (k c : Nat) (hk : 2 ≤ k) (hc : c ≤ 1)
     · intro m hm
       obtain ⟨p', hmove, hvalue, hheight⟩ :=
         nat_witness_of_int (boundaryValueInt k c) k a b
-          (3 * (k : Int) + c) hwit m hm
+          (3 * (k : ℤ) + c) hwit m hm
       exact ⟨p', ⟨⟨by omega, hb⟩, hmove, Nat.max_lt.mp (by omega)⟩, hvalue⟩
   rcases p with ⟨a, b⟩
   obtain ⟨ha, hb⟩ := hp

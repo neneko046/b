@@ -1,6 +1,8 @@
-import CastleNim.Mex.Basic
-import CombinatorialGames.Game.Graph
-import CombinatorialGames.Game.Impartial.Grundy
+module
+
+public import CastleNim.Mex.Basic
+public import CombinatorialGames.Game.Graph
+public import CombinatorialGames.Game.Impartial.Grundy
 
 /-!
 # Grundy transfer
@@ -8,10 +10,12 @@ import CombinatorialGames.Game.Impartial.Grundy
 Transfer mex certificates on well-founded game graphs to Grundy nimbers.
 -/
 
+@[expose] public section
+
 namespace CastleNim
 
 theorem grundyAux_eq_of_isMex {α : Type} (graph : GameGraph α) [graph.WellFounded]
-    (value : α → Nat)
+    (value : α → ℕ)
     (hc : ∀ p,
       IsMex (fun p' => p' ∈ graph.moves Player.right p) value (value p))
     (p : α) :

@@ -1,1 +1,3 @@
-import CastleNim.Comparison
+module
+
+public import CastleNim.Comparison

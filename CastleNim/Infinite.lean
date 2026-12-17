@@ -1,7 +1,9 @@
-import CastleNim.Strip.Mex
-import CastleNim.Block.NonStrip
-import CastleNim.GameGraph
-import CastleNim.Grundy
+module
+
+public import CastleNim.Strip.Mex
+public import CastleNim.Block.NonStrip
+public import CastleNim.GameGraph
+public import CastleNim.Grundy
 
 /-!
 # Infinite-board correctness
@@ -9,9 +11,11 @@ import CastleNim.Grundy
 Bounded mex witnesses and the infinite-board Grundy formula.
 -/
 
+@[expose] public section
+
 namespace CastleNim
 
-private theorem mexAtWitnessCap_zero (p : Nat × Nat) : MexAtWitnessCap 0 p := by
+private theorem mexAtWitnessCap_zero (p : ℕ × ℕ) : MexAtWitnessCap 0 p := by
   constructor
   · intro p' hmove
     rw [isMove_iff] at hmove
@@ -19,7 +23,7 @@ private theorem mexAtWitnessCap_zero (p : Nat × Nat) : MexAtWitnessCap 0 p := b
   · intro m hm
     simp [infiniteGrundyFormula, infiniteGrundyFormulaInt, orderedBlockValue, quotientParity] at hm
 
-private theorem mexAtWitnessCap_of_le (k a b : Nat) (hk : 0 < k) (hab : a ≤ b) :
+private theorem mexAtWitnessCap_of_le (k a b : ℕ) (hk : 0 < k) (hab : a ≤ b) :
     MexAtWitnessCap k (a, b) := by
   have hqle : a / k ≤ b / k := Nat.div_le_div_right hab
   have hr₁k := Nat.mod_lt a hk
@@ -43,7 +47,7 @@ private theorem mexAtWitnessCap_of_le (k a b : Nat) (hk : 0 < k) (hab : a ≤ b)
         (Block.NonStrip.mexAtSourceHeight k _ _ _ _ (by omega) (Int.natCast_nonneg _)
           (by omega) (by omega) (by omega) (by omega) (by omega))
 
-theorem MexAtWitnessCap.mk (k : Nat) (p : Nat × Nat) : MexAtWitnessCap k p := by
+theorem MexAtWitnessCap.mk (k : ℕ) (p : ℕ × ℕ) : MexAtWitnessCap k p := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · exact mexAtWitnessCap_zero p
   · obtain ⟨a, b⟩ := p
@@ -52,12 +56,12 @@ theorem MexAtWitnessCap.mk (k : Nat) (p : Nat × Nat) : MexAtWitnessCap k p := b
     · exact mexAtWitnessCap_swap k b a
         (mexAtWitnessCap_of_le k b a hk hba)
 
-theorem isMex_infiniteGrundyFormula (k : Nat) (p : Nat × Nat) :
+theorem isMex_infiniteGrundyFormula (k : ℕ) (p : ℕ × ℕ) :
     IsMex (IsMove k p) (fun p' => infiniteGrundyFormula k p'.1 p'.2)
       (infiniteGrundyFormula k p.1 p.2) :=
   MexWithHeightBound.toIsMex k p (witnessCap k p) (MexAtWitnessCap.mk k p)
 
-theorem grundy_infiniteCastleGame (k : Nat) (p : Nat × Nat) :
+theorem grundy_infiniteCastleGame (k : ℕ) (p : ℕ × ℕ) :
     IGame.Impartial.grundy (infiniteCastleGame k p) =
       Nimber.of (infiniteGrundyFormula k p.1 p.2) :=
   grundyAux_eq_of_isMex (infiniteCastleGraph k) (fun p' => infiniteGrundyFormula k p'.1 p'.2)

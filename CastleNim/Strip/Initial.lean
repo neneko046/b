@@ -1,12 +1,22 @@
-import CastleNim.Formula
-import CastleNim.DivMod
-import CastleNim.Block.Value
-import CastleNim.Block.Mex
+module
+
+public import CastleNim.Formula
+public import CastleNim.DivMod
+public import CastleNim.Block.Value
+public import CastleNim.Block.Mex
+
+/-!
+# Initial
+
+Mex certificates for the initial strip layer.
+-/
+
+@[expose] public section
 
 namespace CastleNim.Strip.Initial
 
 -- The initial layer can be evaluated directly, without the old transient case framework.
-theorem stripOffset_two (k r₁ r₂ : Int) (hk : 5 ≤ k)
+theorem stripOffset_two (k r₁ r₂ : ℤ) (hk : 5 ≤ k)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
     stripOffset k 2 r₁ r₂ = if r₂ ≤ 4 then max (r₁ - 3) (r₂ + 1) else r₂ - 4 := by
   unfold stripOffset layerOffset Stationary.onRepresentatives
@@ -21,13 +31,13 @@ theorem stripOffset_two (k r₁ r₂ : Int) (hk : 5 ≤ k)
   omega
 
 /-- The descending initial strip has the general value with three small-width corrections. -/
-def value (k r₁ r₂ : Int) : Int :=
+def value (k r₁ r₂ : ℤ) : ℤ :=
   if k ≤ 3 ∧ r₂ = 0 then 4 else if k = 4 ∧ 1 ≤ r₂ then 8 - r₂
   else if r₂ ≤ 4 then max (r₂ + 5) (r₁ + 1) else r₂
 
 open Block
 
-theorem blockValue_two_three (k r₁ r₂ : Int) (hk : 2 ≤ k)
+theorem blockValue_two_three (k r₁ r₂ : ℤ) (hk : 2 ≤ k)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) :
     blockValue k 2 3 r₁ r₂ = if r₂ < r₁ then value k r₁ r₂ else 1 := by
   by_cases h : r₂ < r₁
@@ -41,7 +51,7 @@ theorem blockValue_two_three (k r₁ r₂ : Int) (hk : 2 ≤ k)
   · rw [ite_eq_right h, blockValue_eq_quotientParity k 2 3 r₁ r₂ (by omega) (by omega) (by omega)]
     rfl
 
-theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : Int) (hk : 2 ≤ k)
+theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) (hk : 2 ≤ k)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k)
     (hm : IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂') :
     blockValue k q₁' q₂' r₁' r₂' ≠ blockValue k 2 3 r₁ r₂ := by
@@ -61,7 +71,7 @@ theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : Int) (hk : 2 ≤ k)
     repeat' first | omega | split
 
 /-- One inverse witness rule for all initial-layer widths. -/
-private theorem initial_witness (k r₁ r₂ m : Int) (hk : 2 ≤ k)
+private theorem initial_witness (k r₁ r₂ m : ℤ) (hk : 2 ≤ k)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hm0 : 0 ≤ m)
     (hm : m < blockValue k 2 3 r₁ r₂) :
     ∃ q₁' q₂' r₁' r₂', IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂' ∧
@@ -94,17 +104,17 @@ private theorem initial_witness (k r₁ r₂ m : Int) (hk : 2 ≤ k)
     unfold value at hm ⊢
     repeat' first | omega | split | split at hm
 
-theorem mexWithHeightBound (k r₁ r₂ : Int) (hk : 2 ≤ k)
+theorem mexWithHeightBound (k r₁ r₂ : ℤ) (hk : 2 ≤ k)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
     Block.MexWithHeightBound k 2 3 r₁ r₂ 3 (max r₂ (if k ≤ 3 then 1 else 2)) := by
   exact ⟨fun q₁' q₂' r₁' r₂' hm => no_hit k r₁ r₂ q₁' q₂' r₁' r₂' hk hr₂ hrlt hr₁k hm,
     fun m hm0 hm => initial_witness k r₁ r₂ m hk hr₂ hrlt hr₁k hm0 hm⟩
 
-theorem mexAtWitnessCap (k r₁ r₂ : Nat) (hk : 0 < k)
+theorem mexAtWitnessCap (k r₁ r₂ : ℕ) (hk : 0 < k)
     (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
     MexAtWitnessCap k (2 * k + r₁, 2 * k + k + r₂) := by
-  let capr : Int := max (r₂ : Int) (if (k : Int) ≤ 3 then 1 else 2)
-  have hcapr : 0 ≤ capr ∧ capr < (k : Int) := by
+  let capr : ℤ := max (r₂ : ℤ) (if (k : ℤ) ≤ 3 then 1 else 2)
+  have hcapr : 0 ≤ capr ∧ capr < (k : ℤ) := by
     dsimp [capr]
     split <;> omega
   rw [show 2 * k + k + r₂ = 3 * k + r₂ by omega]

@@ -1,10 +1,20 @@
-import CastleNim.Block.Mex
+module
+
+public import CastleNim.Block.Mex
+
+/-!
+# Non Strip
+
+Mex certificates for positions outside the adjacent strip.
+-/
+
+@[expose] public section
 
 namespace CastleNim.Block.NonStrip
 
 /-- Low source quotients exclude equal labels by arithmetic and strip-offset nonnegativity. -/
 private theorem low_no_hit
-    (k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : Int) (hk : 0 < k)
+    (k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) (hk : 0 < k)
     (hq₁ : 0 ≤ q₁ ∧ q₁ ≤ 1) (hq₂ : q₁ ≤ q₂)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (hm : IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂') :
@@ -15,7 +25,7 @@ private theorem low_no_hit
   rcases hm with ⟨hqstep, hrkeep, hshift⟩ | ⟨hqstep, hrkeep, hshift⟩
   · have h : q₁ = 1 := by omega
     subst q₁ q₁' r₁'
-    rw [show (1 : Int) - 1 = 0 by omega, blockValue_quotientZero k q₂' r₁ r₂' hq₂',
+    rw [show (1 : ℤ) - 1 = 0 by omega, blockValue_quotientZero k q₂' r₁ r₂' hq₂',
       blockValue_quotientOne k q₂ r₁ r₂ hq₂]
     unfold quotientOneValue
     repeat' first | omega | split
@@ -29,7 +39,7 @@ private theorem low_no_hit
 
 /-- The preceding quotient-one row and its reverse share an inverse witness:
     the reverse is needed only outside the ordinary row's image at quotient two. -/
-private theorem quotientOne_prev_witness (k q₂ r₁ r₂ m : Int)
+private theorem quotientOne_prev_witness (k q₂ r₁ r₂ m : ℤ)
     (hq₂ : 2 ≤ q₂) (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (hm : 2 ≤ m ∧ m < quotientOneValue k q₂ r₁ r₂) :
     ∃ q₁' r₁', (q₁' = 1 ∨ (q₂ = 2 ∧ q₁' = 2 ∧ r₁' ≤ r₂ ∧ r₁' < r₁)) ∧
@@ -38,7 +48,7 @@ private theorem quotientOne_prev_witness (k q₂ r₁ r₂ m : Int)
   · obtain ⟨rfl, hi⟩ := hrev
     let r₁' := if m = 2 then r₂ else if m = k + 2 then 0 else m - 1
     refine ⟨2, r₁', ?_⟩
-    rw [show (2 : Int) - 1 = 1 by omega, blockValue_comm k 2 1 r₁' r₂,
+    rw [show (2 : ℤ) - 1 = 1 by omega, blockValue_comm k 2 1 r₁' r₂,
       blockValue_quotientOne k 2 r₂ r₁' (by omega)]
     dsimp [r₁']
     simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true, false_or, true_and] at hm ⊢
@@ -56,7 +66,7 @@ private theorem quotientOne_prev_witness (k q₂ r₁ r₂ m : Int)
 /-- Low quotients use a parity witness for the lowest labels and a single
     decremented second quotient for all remaining labels. -/
 private theorem low_quotient_witness
-    (k q₁ q₂ r₁ r₂ m : Int) (hq₁ : 0 ≤ q₁ ∧ q₁ ≤ 1)
+    (k q₁ q₂ r₁ r₂ m : ℤ) (hq₁ : 0 ≤ q₁ ∧ q₁ ≤ 1)
     (hqle : q₁ ≤ q₂)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (ho : q₁ < q₂ ∨ r₁ ≤ r₂) (hm0 : 0 ≤ m) (hm : m < blockValue k q₁ q₂ r₁ r₂) :
@@ -118,7 +128,7 @@ private theorem low_quotient_witness
     The primed pairs describe the successor ordered by quotient, so their indices need not
     match the original coordinate identities. -/
 private theorem parity_successor_ne
-    (k q₁ q₂ q₁' q₂' r₁' r₂' : Int) (hk : 0 < k)
+    (k q₁ q₂ q₁' q₂' r₁' r₂' : ℤ) (hk : 0 < k)
     (hq₁ : 2 ≤ q₁) (hqle' : q₁' ≤ q₂') (hmin : q₁ - 1 ≤ q₁')
     (hr₁' : 0 ≤ r₁' ∧ r₁' < k) (hr₂' : 0 ≤ r₂' ∧ r₂' < k)
     (hstep :
@@ -142,7 +152,7 @@ private theorem parity_successor_ne
     · unfold quotientParity
       omega
 
-theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < k)
+theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂) (horder : q₁ < q₂ ∨ r₁ ≤ r₂)
     (hd : ¬ (q₂ = q₁ + 1 ∧ r₂ < r₁))
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) :
@@ -163,7 +173,7 @@ theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < k)
     exact parity_witness k q₁ q₂ r₁ r₂ m hq₁ hqle horder hr₁ hr₂
       ⟨hm0, by unfold quotientParity at hm; omega⟩ (Or.inl hm)
 
-theorem mexAtSourceHeight (k q₁ q₂ r₁ r₂ : Int) (hk : 0 < k)
+theorem mexAtSourceHeight (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hq₁ : 0 ≤ q₁) (hqle : q₁ ≤ q₂) (ho : q₁ < q₂ ∨ r₁ ≤ r₂)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (hc : ¬ (2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁)) :

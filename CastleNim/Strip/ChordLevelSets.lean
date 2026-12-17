@@ -1,16 +1,26 @@
-import CastleNim.Strip.Ridge
+module
+
+public import CastleNim.Strip.Ridge
+
+/-!
+# Chord Level Sets
+
+Characterization of ordinary level sets and exceptional offsets.
+-/
+
+@[expose] public section
 
 namespace CastleNim.Strip.Chord
 
 /-- Three geometric lines supporting ordinary positive labels. -/
-def IsOrdinaryLevelLine (k q a b v : Int) : Prop :=
+def IsOrdinaryLevelLine (k q a b v : ℤ) : Prop :=
   b = k - 3 - v ∨
   (v ≤ 5 ∧ b = k + 2 - v ∧ (k - 3 - v ≤ a ∨ a = 1 ∧ 3 ≤ q)) ∨
   (a = k - 3 - v ∧ k + 3 - v ≤ b ∧ k - 3 ≤ b ∧
     (3 ≤ q → 2 ≤ a) ∧ (4 ≤ q ∧ v ≤ 5 → 3 ≤ a ∧ k + 4 - v ≤ b))
 
 -- The three ordinary label lines and the high exceptional floor or ridge.
-theorem bandOffset_level_cases (k q a b v : Int)
+theorem bandOffset_level_cases (k q a b v : ℤ)
     (hq : 2 ≤ q) (ha : 0 ≤ a) (hd : 2 ≤ b - a) (hn : 1 ≤ k + 2 - b)
     (hval : bandOffset q a (b - a) (k + 2 - b) = v) :
     (0 ≤ v ∧ (v = 0 ↔ a = 0)) ∧
@@ -43,7 +53,7 @@ theorem bandOffset_level_cases (k q a b v : Int)
         omega
 
 /-- The ordinary positive labels are exactly the three geometric level lines. -/
-theorem orderedChordOffset_eq_ordinary_iff (k q a b v : Int)
+theorem orderedChordOffset_eq_ordinary_iff (k q a b v : ℤ)
     (hq : 2 ≤ q) (ha : 1 ≤ a) (hd : 2 ≤ b - a) (hn : 1 ≤ k + 2 - b)
     (hv : 0 < v) (ho : v ≤ 5 ∨ v ≤ k - 5) :
     orderedChordOffset k q a b = v ↔ IsOrdinaryLevelLine k q a b v := by
