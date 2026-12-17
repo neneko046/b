@@ -46,16 +46,18 @@ theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : Int) (hk : 2 ≤ k)
     (hm : IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂') :
     blockValue k q₁' q₂' r₁' r₂' ≠ blockValue k 2 3 r₁ r₂ := by
   rw [blockValue_two_three k r₁ r₂ hk (by omega) (by omega), ite_eq_left hrlt]
-  rcases initialStrip_successor_cases k r₁ r₂ q₁' q₂' r₁' r₂' (k - 1)
-    hr₂ hrlt hr₁k (by omega) (by unfold IsBlockMove at hm; omega) hm with hrev | ⟨_, himage⟩
-  · obtain ⟨rfl, rfl, hkeep, _⟩ := hrev
-    rw [blockValue_comm k 3 2 r₁' r₂', blockValue_two_three k r₂' r₁' hk
-      hm.2.2.2.1 hm.2.2.1]
-    subst r₂'
+  obtain ⟨_, _, hr₁', hr₂', hm⟩ := hm
+  unfold IsBlockShift at hm
+  have hg : q₁' = 1 ∨ (q₁' = 2 ∧ q₂' = 2) ∨
+      (q₁' = 3 ∧ q₂' = 2 ∧ r₂' = r₂ ∧ r₁' < r₁) := by omega
+  rcases hg with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl, rfl, _⟩
+  · rw [blockValue_quotientOne k q₂' r₁' r₂' (by omega)]
+    unfold quotientOneValue value
+    repeat' first | omega | split
+  · change 0 ≠ value k r₁ r₂
     unfold value
     repeat' first | omega | split
-  · dsimp only at himage
-    unfold QuotientOneRowImage at himage
+  · rw [blockValue_comm k 3 2 r₁' r₂, blockValue_two_three k r₂ r₁' hk hr₂' hr₁']
     unfold value
     repeat' first | omega | split
 
