@@ -47,13 +47,13 @@ theorem initialStrip_common_witness
     case' inr.inr =>
       refine ⟨1, 3, r₁, m - 2, ?_, ?_, ?_, ?value2, by omega⟩
       case value2 =>
-        rw [blockValue_quotientOne k 3 r₁ (m - 2) (by omega)]
+        rw [blockValue_one_left k 3 r₁ (m - 2) (by omega)]
         simp [quotientOneValue] <;> omega
   case' inr =>
     obtain ⟨r₂', hrlo, hrhi, he⟩ :=
-      (quotientOneValue_two_image k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
+      (quotientOneValue_two_image_iff k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
     refine ⟨1, 2, r₁, r₂', ?_, ?_, ?_, ?value, Or.inl rfl⟩
-    case value => rwa [blockValue_quotientOne k 2 r₁ r₂' (by omega)]
+    case value => rwa [blockValue_one_left k 2 r₁ r₂' (by omega)]
   all_goals first
     | (unfold IsBlockMove IsBlockShift; omega)
     | (unfold LexLE; omega)

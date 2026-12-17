@@ -21,14 +21,14 @@ def OffsetMex (n : ℤ) (hits : ℤ → Prop) : Prop :=
   ¬ hits n ∧ (∀ m : ℤ, 0 ≤ m → m < n → hits m)
 
 -- Mex only depends on the successor memberships at or below the source value.
-theorem OffsetMex.transport {n : ℤ} {hits hits' : ℤ → Prop}
+theorem OffsetMex.congr {n : ℤ} {hits hits' : ℤ → Prop}
     (h : ∀ m, m ≤ n → (hits' m ↔ hits m)) (hm : OffsetMex n hits) :
     OffsetMex n hits' :=
   ⟨fun he => hm.1 ((h n (by omega)).1 he),
     fun m hlo hhi => (h m (by omega)).2 (hm.2 m hlo hhi)⟩
 
 -- Endpoint reversal exchanges the rays by the involution j ↦ k + 2 - j.
-theorem hitsOffset_reverse (k d m : ℤ) (first second : ℤ → ℤ) :
+theorem hitsOffset_reverse_iff (k d m : ℤ) (first second : ℤ → ℤ) :
     HitsOffset k (k + 2 - d) (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j)) m ↔
       HitsOffset k d first second m := by
   have hj (j : ℤ) : k + 2 - (k + 2 - j) = j := by omega
@@ -86,7 +86,7 @@ theorem stripMexAt_of_cyclic_successors (k q r₁ r₂ : ℤ) (hr₂ : 0 ≤ r�
   rw [show q - r₂ - 3 - (r₁ - r₂ + 1) = q - r₁ - 4 by omega,
     show q - r₂ - 3 - 1 = q - r₂ - 4 by omega, show q - r₁ - 4 - 1 = q - r₁ - 5 by omega] at hm
   unfold StripMexAt
-  apply OffsetMex.transport _ hm
+  apply OffsetMex.congr _ hm
   intro m hle
   simp only [StripHits, HitsOffset, ← ha]
   constructor

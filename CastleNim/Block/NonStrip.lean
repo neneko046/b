@@ -25,8 +25,8 @@ private theorem low_no_hit
   rcases hm with ⟨hqstep, hrkeep, hshift⟩ | ⟨hqstep, hrkeep, hshift⟩
   · have h : q₁ = 1 := by omega
     subst q₁ q₁' r₁'
-    rw [show (1 : ℤ) - 1 = 0 by omega, blockValue_quotientZero k q₂' r₁ r₂' hq₂',
-      blockValue_quotientOne k q₂ r₁ r₂ hq₂]
+    rw [show (1 : ℤ) - 1 = 0 by omega, blockValue_zero_left k q₂' r₁ r₂' hq₂',
+      blockValue_one_left k q₂ r₁ r₂ hq₂]
     unfold quotientOneValue
     repeat' first | omega | split
   · subst q₂' r₂'
@@ -49,13 +49,13 @@ private theorem quotientOne_prev_witness (k q₂ r₁ r₂ m : ℤ)
     let r₁' := if m = 2 then r₂ else if m = k + 2 then 0 else m - 1
     refine ⟨2, r₁', ?_⟩
     rw [show (2 : ℤ) - 1 = 1 by omega, blockValue_comm k 2 1 r₁' r₂,
-      blockValue_quotientOne k 2 r₂ r₁' (by omega)]
+      blockValue_one_left k 2 r₂ r₁' (by omega)]
     dsimp [r₁']
     simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true, false_or, true_and] at hm ⊢
     repeat' first | omega | split | split at hm
   · let r₁' := if q₂ ≤ 2 then m - 2 else 3 * (m - 2)
     refine ⟨1, r₁', Or.inl rfl, ?_⟩
-    rw [blockValue_quotientOne k (q₂ - 1) r₁' r₂ (by omega)]
+    rw [blockValue_one_left k (q₂ - 1) r₁' r₂ (by omega)]
     dsimp [r₁']
     rcases (show q₂ = 2 ∨ q₂ = 3 ∨ q₂ = 4 ∨ 5 ≤ q₂ by omega) with rfl | rfl | rfl | hq
     all_goals
@@ -76,7 +76,7 @@ private theorem low_quotient_witness
   have hzero : q₁ = 0 → q₂ ≠ 1 → m = 0 ∧ 3 ≤ q₂ ∧ q₂ % 2 = 1 := by
     intro h hq₂
     subst q₁
-    rw [blockValue_quotientZero k q₂ r₁ r₂ hqle, ite_eq_right (by omega)] at hm
+    rw [blockValue_zero_left k q₂ r₁ r₂ hqle, ite_eq_right (by omega)] at hm
     omega
   have hq₂ : 1 ≤ q₂ := by omega
   by_cases hm01 : m ≤ 1 ∧ (q₂ ≠ 1 ∨ m = 0)
@@ -91,7 +91,7 @@ private theorem low_quotient_witness
       | (unfold IsBlockMove IsBlockShift; dsimp [δ] at *; omega)
       | (unfold LexLE; dsimp [δ] at *; omega)
       | skip
-    rw [blockValue_quotientZero k (q₂ - δ) r₁ r₂' (by dsimp [δ]; omega), ite_eq_right (by omega)]
+    rw [blockValue_zero_left k (q₂ - δ) r₁ r₂' (by dsimp [δ]; omega), ite_eq_right (by omega)]
     dsimp [δ]
     omega
 
@@ -100,9 +100,9 @@ private theorem low_quotient_witness
   · subst q₂
     have hv : m < r₂ + 2 ∧ (q₁ = 0 → r₂ < r₁) := by
       rcases (show q₁ = 0 ∨ q₁ = 1 by omega) with rfl | rfl
-      · rw [blockValue_quotientZero k 1 r₁ r₂ (by omega)] at hm
+      · rw [blockValue_zero_left k 1 r₁ r₂ (by omega)] at hm
         split at hm <;> omega
-      · rw [blockValue_quotientOne k 1 r₁ r₂ (by omega)] at hm
+      · rw [blockValue_one_left k 1 r₁ r₂ (by omega)] at hm
         simp [quotientOneValue, Int.max_eq_right (show r₁ ≤ r₂ by omega)] at hm
         omega
     let r₁' := if m = 1 then r₂ else m - 2
@@ -111,13 +111,13 @@ private theorem low_quotient_witness
       split <;> omega
     refine ⟨1, 0, r₁', r₂, by unfold IsBlockMove IsBlockShift; omega,
       by unfold LexLE; omega, by unfold LexLE; omega, ?_⟩
-    rw [blockValue_comm k 1 0 r₁' r₂, blockValue_quotientZero k 1 r₂ r₁' (by omega)]
+    rw [blockValue_comm k 1 0 r₁' r₂, blockValue_zero_left k 1 r₂ r₁' (by omega)]
     dsimp [r₁']
     repeat' first | omega | split
 
   have hq₁one : q₁ = 1 := by omega
   subst q₁
-  rw [blockValue_quotientOne k q₂ r₁ r₂ (by omega)] at hm
+  rw [blockValue_one_left k q₂ r₁ r₂ (by omega)] at hm
   obtain ⟨q₁', r₁', hrow, hrlo, hrhi, he⟩ :=
     quotientOne_prev_witness k q₂ r₁ r₂ m (by omega) hr₁ hr₂ ⟨by omega, hm⟩
   exact ⟨q₁', q₂ - 1, r₁', r₂, by unfold IsBlockMove IsBlockShift; omega,

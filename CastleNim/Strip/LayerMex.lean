@@ -19,7 +19,7 @@ private theorem layerOffset_eq_of_ne_two (k q : ℤ) (hk : k ≤ 4) (hq : q ≠ 
   funext x y
   simp [layerOffset, onRepresentatives, hk, smallLayerOffset, hq]
 
-private theorem small_layer_mex (k q t d : ℤ) (hk : k ≤ 4) (hq : 3 ≤ q)
+private theorem cyclicMexAt_layerOffset_of_le_four (k q t d : ℤ) (hk : k ≤ 4) (hq : 3 ≤ q)
     (hd : 2 ≤ d) (hdk : d ≤ k) :
     CyclicMexAt (layerOffset k q) (layerOffset k (q - 1)) k t d := by
   have hcases : k = 2 ∨ k = 3 ∨ k = 4 := by omega
@@ -63,11 +63,11 @@ private theorem layerOffset_eq_cyclicOffset (k q : ℤ) (hk : 5 ≤ k) :
 theorem cyclicMexAt_layerOffset (k q t d : ℤ) (hq : 3 ≤ q) (hd : 2 ≤ d) (hdk : d ≤ k) :
     CyclicMexAt (layerOffset k q) (layerOffset k (q - 1)) k t d := by
   by_cases hk4 : k ≤ 4
-  · exact small_layer_mex k q t d hk4 hq hd hdk
+  · exact cyclicMexAt_layerOffset_of_le_four k q t d hk4 hq hd hdk
   · rw [layerOffset_eq_cyclicOffset k q (by omega), layerOffset_eq_cyclicOffset k (q - 1) (by omega)]
     exact Cyclic.cyclicMexAt_offset k q t d (by omega) hq hd hdk
 
-private theorem layerOffset_same_layer (k q r₁ r₂ r' : ℤ) (hq : 3 ≤ q)
+private theorem layerOffset_eq_or_lt_of_same_layer_move (k q r₁ r₂ r' : ℤ) (hq : 3 ≤ q)
     (hr' : 0 ≤ r') (hr'lt : r' < r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
     let prev := layerOffset k (q - 1) (q - r' - 3) (q - r₂ - 4)
     let curr := layerOffset k q (q - r' - 3) (q - r₂ - 4)
@@ -82,7 +82,7 @@ private theorem layerOffset_same_layer (k q r₁ r₂ r' : ℤ) (hq : 3 ≤ q)
 theorem stripMexAt (k q r₁ r₂ : ℤ) (hq : 3 ≤ q) (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
     StripMexAt k q r₁ r₂ := by
   exact stripMexAt_of_cyclic_successors k q r₁ r₂ hr₂ hr₁k
-    (fun r' hr' hr'lt => layerOffset_same_layer k q r₁ r₂ r' hq hr' hr'lt hrlt hr₁k)
+    (fun r' hr' hr'lt => layerOffset_eq_or_lt_of_same_layer_move k q r₁ r₂ r' hq hr' hr'lt hrlt hr₁k)
     (cyclicMexAt_layerOffset k q _ _ hq (by omega) (by omega))
 
 end CastleNim.Strip

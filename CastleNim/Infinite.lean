@@ -47,7 +47,7 @@ private theorem mexAtWitnessCap_of_le (k a b : ℕ) (hk : 0 < k) (hab : a ≤ b)
         (Block.NonStrip.mexAtSourceHeight k _ _ _ _ (by omega) (Int.natCast_nonneg _)
           (by omega) (by omega) (by omega) (by omega) (by omega))
 
-theorem MexAtWitnessCap.mk (k : ℕ) (p : ℕ × ℕ) : MexAtWitnessCap k p := by
+theorem mexAtWitnessCap (k : ℕ) (p : ℕ × ℕ) : MexAtWitnessCap k p := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · exact mexAtWitnessCap_zero p
   · obtain ⟨a, b⟩ := p
@@ -59,7 +59,7 @@ theorem MexAtWitnessCap.mk (k : ℕ) (p : ℕ × ℕ) : MexAtWitnessCap k p := b
 theorem isMex_infiniteGrundyFormula (k : ℕ) (p : ℕ × ℕ) :
     IsMex (IsMove k p) (fun p' => infiniteGrundyFormula k p'.1 p'.2)
       (infiniteGrundyFormula k p.1 p.2) :=
-  MexWithHeightBound.toIsMex k p (witnessCap k p) (MexAtWitnessCap.mk k p)
+  MexWithHeightBound.toIsMex k p (witnessCap k p) (mexAtWitnessCap k p)
 
 theorem grundy_infiniteCastleGame (k : ℕ) (p : ℕ × ℕ) :
     IGame.Impartial.grundy (infiniteCastleGame k p) =

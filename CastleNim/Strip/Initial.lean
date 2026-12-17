@@ -61,7 +61,7 @@ theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) (hk : 2 ≤ k)
   have hg : q₁' = 1 ∨ (q₁' = 2 ∧ q₂' = 2) ∨
       (q₁' = 3 ∧ q₂' = 2 ∧ r₂' = r₂ ∧ r₁' < r₁) := by omega
   rcases hg with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl, hkeep, _⟩
-  case' inl => rw [blockValue_quotientOne k q₂' r₁' r₂' (by omega)]; unfold quotientOneValue
+  case' inl => rw [blockValue_one_left k q₂' r₁' r₂' (by omega)]; unfold quotientOneValue
   case' inr.inl => change 0 ≠ value k r₁ r₂
   case' inr.inr =>
     subst r₂'

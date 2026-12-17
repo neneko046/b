@@ -29,7 +29,7 @@ theorem isMex_finiteGrundyFormula (k N : ℕ) (p : ℕ × ℕ) (hp : InsideBoard
           (by simpa only [hN₂.2, show 3 * k + 1 + 1 = 3 * k + 2 by omega] using hp)
     · simp only [finiteGrundyFormula, ite_eq_right hN₁, ite_eq_right hN₂]
       exact finite_mex_of_height_bound k N p (witnessCap k p) hp
-        (MexAtWitnessCap.mk k p)
+        (mexAtWitnessCap k p)
         (witnessCap_lt_of_regular_board k N p hp (by omega))
 
 /-- Closed Grundy formula for every finite board, including the two exceptional sizes. -/

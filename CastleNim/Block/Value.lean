@@ -25,7 +25,7 @@ theorem blockValue_comm (k q₁ q₂ r₁ r₂ : ℤ) :
         show q₁ ≠ q₁ + 1 by omega]
   · simp [blockValue, show q₂ ≤ q₁ by omega, show ¬ q₁ ≤ q₂ by omega]
 
-theorem blockValue_quotientOne (k q₂ r₁ r₂ : ℤ) (hq₂ : 1 ≤ q₂) :
+theorem blockValue_one_left (k q₂ r₁ r₂ : ℤ) (hq₂ : 1 ≤ q₂) :
     blockValue k 1 q₂ r₁ r₂ = quotientOneValue k q₂ r₁ r₂ := by
   simp [blockValue, orderedBlockValue, hq₂]
 
@@ -35,7 +35,7 @@ def QuotientOneRowImage (k r₁ r₂ m : ℤ) : Prop :=
   (r₂ ≤ 1 ∧ 2 ≤ r₁ ∧ m = k + 2) ∨
   (r₂ = 0 ∧ 1 ≤ r₁ ∧ m = k + 3)
 
-theorem quotientOneValue_two_image
+theorem quotientOneValue_two_image_iff
     (k r₁ r₂ m : ℤ) (hr₂ : 0 ≤ r₂) (hr₁ : r₂ ≤ r₁ ∧ r₁ < k) :
     (∃ r₂' : ℤ, r₂ ≤ r₂' ∧ r₂' < r₁ ∧ quotientOneValue k 2 r₁ r₂' = m) ↔
       QuotientOneRowImage k r₁ r₂ m := by
@@ -48,7 +48,7 @@ theorem quotientOneValue_two_image
     · exact ⟨1, by omega, by omega, by omega⟩
     · exact ⟨0, by omega, by omega, by omega⟩
 
-theorem blockValue_quotientZero (k q₂ r₁ r₂ : ℤ) (hq₂ : 0 ≤ q₂) :
+theorem blockValue_zero_left (k q₂ r₁ r₂ : ℤ) (hq₂ : 0 ≤ q₂) :
     blockValue k 0 q₂ r₁ r₂ = if q₂ = 1 ∧ r₂ < r₁ then r₂ + 2 else q₂ % 2 := by
   simp [blockValue, orderedBlockValue, hq₂, adjacentStripValue, quotientParity]
 

@@ -28,7 +28,7 @@ theorem cyclicMexAt_of_ordered (k q a b : ℤ) (hv : IsValidPair k a b) (hno : N
     offset_eq_orderedOffset k q a b (by omega) (by omega) (by omega)]
   have hmex : OffsetMex (orderedOffset k q a b) (HitsOffset k q a b) :=
     ⟨fun ⟨a', b', hm, he⟩ => hno a b a' b' hv hm he, hwit⟩
-  apply OffsetMex.transport _ hmex
+  apply OffsetMex.congr _ hmex
   intro m _
   simp only [CastleNim.Strip.HitsOffset, HitsOffset]
   constructor
@@ -64,9 +64,9 @@ private theorem cyclicMexAt_of_swap (k q t d : ℤ) :
   simp only [CyclicMexAt, offset, onRepresentatives,
     he₁, he₂, he₃, he₄, hperiod, Int.min_comm, Int.max_comm]
   intro hm
-  apply OffsetMex.transport _ hm
+  apply OffsetMex.congr _ hm
   intro m _
-  exact (hitsOffset_reverse k d m _ _).symm
+  exact (hitsOffset_reverse_iff k d m _ _).symm
 
 theorem cyclicMexAt_of_noEqualOffset_of_witness
     (k q t d : ℤ) (hk : 5 ≤ k) (hd : 2 ≤ d) (hdk : d ≤ k)
