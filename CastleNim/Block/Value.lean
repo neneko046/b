@@ -49,17 +49,14 @@ theorem blockValue_eq_quotientParity
     blockValue k q₁ q₂ r₁ r₂ = quotientParity q₁ q₂ := by
   simp [blockValue, orderedBlockValue, hqle, show q₁ ≠ 1 by omega, hd]
 
-/-- An adjacent strip above the bottom quotients has the same label in either coordinate order. -/
+/-- The value on an adjacent strip above the bottom quotients. -/
 theorem blockValue_adjacent_strip
     (k q₁ q₂ r₁ r₂ : Int)
     (hq₁ : 2 ≤ q₁) (hq₂ : q₂ = q₁ + 1) (hrlt : r₂ < r₁) :
-    blockValue k q₁ q₂ r₁ r₂ = 4 + stripOffset k q₁ r₁ r₂ ∧
-    blockValue k q₂ q₁ r₂ r₁ = 4 + stripOffset k q₁ r₁ r₂ := by
+    blockValue k q₁ q₂ r₁ r₂ = 4 + stripOffset k q₁ r₁ r₂ := by
   subst q₂
-  have hval : blockValue k q₁ (q₁ + 1) r₁ r₂ = 4 + stripOffset k q₁ r₁ r₂ := by
-    simp [blockValue, orderedBlockValue, adjacentStripValue, show q₁ ≤ q₁ + 1 by omega,
-      show q₁ ≠ 1 by omega, show q₁ ≠ 0 by omega, hrlt]
-  exact ⟨hval, (blockValue_comm k (q₁ + 1) q₁ r₂ r₁).trans hval⟩
+  simp [blockValue, orderedBlockValue, adjacentStripValue, show q₁ ≤ q₁ + 1 by omega,
+    show q₁ ≠ 1 by omega, show q₁ ≠ 0 by omega, hrlt]
 
 private theorem blockValue_ge_four_iff_adjacent_of_le
     (k q₁ q₂ r₁ r₂ : Int)
@@ -67,7 +64,7 @@ private theorem blockValue_ge_four_iff_adjacent_of_le
     4 ≤ blockValue k q₁ q₂ r₁ r₂ ↔
       q₂ = q₁ + 1 ∧ r₂ < r₁ := by
   by_cases hd : q₂ = q₁ + 1 ∧ r₂ < r₁
-  · rw [(blockValue_adjacent_strip k q₁ q₂ r₁ r₂ hq₁ hd.1 hd.2).1]
+  · rw [blockValue_adjacent_strip k q₁ q₂ r₁ r₂ hq₁ hd.1 hd.2]
     have hn := Formula.stripOffset_nonneg k q₁ r₁ r₂ hk
     omega
   · rw [blockValue_eq_quotientParity k q₁ q₂ r₁ r₂ hq₁ hle hd]
