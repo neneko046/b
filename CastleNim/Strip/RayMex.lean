@@ -22,11 +22,10 @@ theorem hitsOffset_reverse (k d m : Int) (first second : Int → Int) :
     HitsOffset k (k + 2 - d) (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j)) m ↔
       HitsOffset k d first second m := by
   have hj (j : Int) : k + 2 - (k + 2 - j) = j := by omega
-  constructor <;> rintro (⟨j, hlo, hhi, hv⟩ | ⟨j, hlo, hhi, hv⟩)
-  · exact Or.inr ⟨k + 2 - j, by omega, by omega, hv⟩
-  · exact Or.inl ⟨k + 2 - j, by omega, by omega, hv⟩
-  · exact Or.inr ⟨k + 2 - j, by omega, by omega, by simpa only [hj] using hv⟩
-  · exact Or.inl ⟨k + 2 - j, by omega, by omega, by simpa only [hj] using hv⟩
+  constructor <;> rintro (⟨j, hlo, hhi, hv⟩ | ⟨j, hlo, hhi, hv⟩) <;>
+    first
+    | exact Or.inr ⟨k + 2 - j, by omega, by omega, by simpa only [hj] using hv⟩
+    | exact Or.inl ⟨k + 2 - j, by omega, by omega, by simpa only [hj] using hv⟩
 
 /-- The two lower-layer remainder intervals and the wrapped same-layer interval. -/
 def StripHits (k q r₁ r₂ m : Int) : Prop :=
@@ -72,7 +71,7 @@ theorem stripMexAt_of_chord_successors (k q r₁ r₂ : Int) (hr₂ : 0 ≤ r₂
       rw [show q - (r₂ + j - 1 - k) - 3 = (q - r₂ - 4 - j) + (k + 2) by omega] at h ⊢
       simp only [layerOffset, Stationary.onRepresentatives, ← Int.emod_eq_add_self_emod,
         Int.min_comm, Int.max_comm] at h hle ⊢
-      rcases h with h | h <;> omega
+      omega
   unfold ChordMexAt at hm
   rw [show q - r₂ - 3 - (r₁ - r₂ + 1) = q - r₁ - 4 by omega,
     show q - r₂ - 3 - 1 = q - r₂ - 4 by omega, show q - r₁ - 4 - 1 = q - r₁ - 5 by omega] at hm
