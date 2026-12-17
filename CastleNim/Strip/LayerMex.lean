@@ -36,8 +36,8 @@ private theorem layerOffset_eq_prev_of_le_four (k q r₁ r₂ r' : Int) (hk : k 
       layerOffset k (q - 1) (q - r' - 3) (q - r₂ - 4) := by
   by_cases h3 : q = 3
   · subst q
-    have hexcl : ¬ (k = 4 ∧ min ((3 - r' - 3) % (k + 2)) ((3 - r₂ - 4) % (k + 2)) = 1 ∧
-        max ((3 - r' - 3) % (k + 2)) ((3 - r₂ - 4) % (k + 2)) = 4) := by
+    have hexcl : ¬ (k = 4 ∧ min (-r' % (k + 2)) ((3 - r₂ - 4) % (k + 2)) = 1 ∧
+        max (-r' % (k + 2)) ((3 - r₂ - 4) % (k + 2)) = 4) := by
       rintro ⟨rfl, h⟩
       omega
     simp [layerOffset, onRepresentatives, hk, smallLayerOffset, hexcl]
