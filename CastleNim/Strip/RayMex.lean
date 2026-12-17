@@ -51,27 +51,28 @@ theorem stripMexAt_of_chord_successors (k q r₁ r₂ : Int) (hr₂ : 0 ≤ r₂
     (hm : ChordMexAt (layerOffset k q) (layerOffset k (q - 1))
       k (q - r₂ - 3) (r₁ - r₂ + 1)) :
     StripMexAt k q r₁ r₂ := by
-  have ha (r' : Int) : stripOffset k (q - 1) r₁ r' =
-      layerOffset k (q - 1) (q - r₁ - 5) (q - r' - 4) := by
+  have ha (j : Int) : stripOffset k (q - 1) r₁ (r₁ + 1 - j) =
+      layerOffset k (q - 1) (q - r₁ - 5) (q - r₁ - 5 + j) := by
     unfold stripOffset
-    rw [show q - 1 - r' - 3 = q - r' - 4 by omega,
+    rw [show q - 1 - (r₁ + 1 - j) - 3 = q - r₁ - 5 + j by omega,
       show q - 1 - r₁ - 4 = q - r₁ - 5 by omega]
-    simp only [layerOffset, Stationary.onRepresentatives, Int.min_comm, Int.max_comm]
-  have hb (r' : Int) : stripOffset k (q - 1) r' r₂ =
-      layerOffset k (q - 1) (q - r₂ - 4) (q - r' - 5) := by
-    unfold stripOffset
-    rw [show q - 1 - r₂ - 3 = q - r₂ - 4 by omega,
-      show q - 1 - r' - 4 = q - r' - 5 by omega]
-  have hc (r' m : Int) (hlo : 0 ≤ r') (hhi : r' < r₂) (hle : m ≤ stripOffset k q r₁ r₂) :
-      stripOffset k q r₂ r' = m ↔
-        layerOffset k (q - 1) (q - r₂ - 4) (q - r' - 5 - k) = m := by
-    have hcomparison := hcmp r' hlo hhi
-    dsimp only at hcomparison
-    unfold stripOffset at hle ⊢
-    rw [show q - r' - 3 = (q - r' - 5 - k) + (k + 2) by omega] at hcomparison ⊢
-    simp only [layerOffset, Stationary.onRepresentatives, ← Int.emod_eq_add_self_emod,
-      Int.min_comm, Int.max_comm] at hcomparison hle ⊢
-    rcases hcomparison with he | he <;> omega
+    exact Stationary.onRepresentatives_comm k _ _ _
+  -- Unwrap the right ray into the interval [r₁, k + r₂).
+  have hb (x m : Int) (hx : r₁ ≤ x ∧ x < k + r₂) (hle : m ≤ stripOffset k q r₁ r₂) :
+      (if x < k then stripOffset k (q - 1) x r₂ = m
+        else stripOffset k q r₂ (x - k) = m) ↔
+      layerOffset k (q - 1) (q - r₂ - 4) (q - x - 5) = m := by
+    split
+    · unfold stripOffset
+      rw [show q - 1 - r₂ - 3 = q - r₂ - 4 by omega,
+        show q - 1 - x - 4 = q - x - 5 by omega]
+    · have h := hcmp (x - k) (by omega) (by omega)
+      dsimp only at h
+      unfold stripOffset at hle ⊢
+      rw [show q - (x - k) - 3 = (q - x - 5) + (k + 2) by omega] at h ⊢
+      simp only [layerOffset, Stationary.onRepresentatives, ← Int.emod_eq_add_self_emod,
+        Int.min_comm, Int.max_comm] at h hle ⊢
+      rcases h with h | h <;> omega
   unfold ChordMexAt at hm
   rw [show q - r₂ - 3 - (r₁ - r₂ + 1) = q - r₁ - 4 by omega,
     show q - r₂ - 3 - 1 = q - r₂ - 4 by omega, show q - r₁ - 4 - 1 = q - r₁ - 5 by omega] at hm
@@ -81,24 +82,23 @@ theorem stripMexAt_of_chord_successors (k q r₁ r₂ : Int) (hr₂ : 0 ≤ r₂
   unfold StripHits HitsOffset
   constructor
   · rintro (⟨r', hlo, hhi, he⟩ | ⟨r', hlo, hhi, he⟩ | ⟨r', hlo, hhi, he⟩)
-    · refine Or.inl ⟨r₁ + 1 - r', by omega, by omega, ?_⟩
-      dsimp only
-      rwa [show q - r₁ - 5 + (r₁ + 1 - r') = q - r' - 4 by omega, ← ha]
+    · exact Or.inl ⟨r₁ + 1 - r', by omega, by omega,
+        by simpa only [← ha, show r₁ + 1 - (r₁ + 1 - r') = r' by omega] using he⟩
     · refine Or.inr ⟨r' - r₂ + 1, by omega, by omega, ?_⟩
-      dsimp only
-      rwa [show q - r₂ - 4 - (r' - r₂ + 1) = q - r' - 5 by omega, ← hb]
-    · refine Or.inr ⟨k - r₂ + 1 + r', by omega, by omega, ?_⟩
-      simpa only [show q - r₂ - 4 - (k - r₂ + 1 + r') = q - r' - 5 - k by omega] using
-        (hc r' m hlo hhi hle).1 he
+      rw [show q - r₂ - 4 - (r' - r₂ + 1) = q - r' - 5 by omega, ← hb r' m (by omega) hle]
+      simpa only [ite_eq_left hhi] using he
+    · refine Or.inr ⟨k + r' - r₂ + 1, by omega, by omega, ?_⟩
+      rw [show q - r₂ - 4 - (k + r' - r₂ + 1) = q - (k + r') - 5 by omega,
+        ← hb (k + r') m (by omega) hle]
+      simpa only [ite_eq_right (by omega : ¬ k + r' < k), show k + r' - k = r' by omega] using he
   · rintro (⟨j, hlo, hhi, he⟩ | ⟨j, hlo, hhi, he⟩)
-    · refine Or.inl ⟨r₁ + 1 - j, by omega, by omega, ?_⟩
-      simpa only [ha, show q - (r₁ + 1 - j) - 4 = q - r₁ - 5 + j by omega] using he
-    · by_cases hj : j ≤ k - r₂
-      · refine Or.inr (Or.inl ⟨r₂ + j - 1, by omega, by omega, ?_⟩)
-        simpa only [hb, show q - (r₂ + j - 1) - 5 = q - r₂ - 4 - j by omega] using he
-      · refine Or.inr (Or.inr ⟨r₂ + j - 1 - k, by omega, by omega, ?_⟩)
-        apply (hc _ m (by omega) (by omega) hle).2
-        simpa only [show q - (r₂ + j - 1 - k) - 5 - k = q - r₂ - 4 - j by omega] using he
+    · exact Or.inl ⟨r₁ + 1 - j, by omega, by omega, (ha j).trans he⟩
+    · let x := r₂ + j - 1
+      rw [show q - r₂ - 4 - j = q - x - 5 by dsimp [x]; omega, ← hb x m (by dsimp [x]; omega) hle] at he
+      dsimp only [x] at he
+      split at he
+      · exact Or.inr (Or.inl ⟨r₂ + j - 1, by omega, by omega, he⟩)
+      · exact Or.inr (Or.inr ⟨r₂ + j - 1 - k, by omega, by omega, he⟩)
 
 namespace Stationary
 
