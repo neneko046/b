@@ -81,7 +81,7 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : Int)
       rcases hshape with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
         simpa [boundaryBlockValue, boundaryStripValue, blockValue, orderedBlockValue,
           quotientParity] using hval
-    have hrow : ¬ QuotientOneRowImage k r₁ r₂ m := by omega
+    have hrow : ¬ QuotientOneRowImage k r₁ r₂ m := fun h => hcommon (Or.inr h)
     unfold QuotientOneRowImage at hrow
     have hrev : m = 4 ∧ r₂ = 1 := by omega
     refine ⟨3, 2, 0, r₂,
