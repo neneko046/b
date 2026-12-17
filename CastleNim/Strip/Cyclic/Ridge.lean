@@ -23,21 +23,17 @@ def ridgeDistanceValue (s t : ℤ) : ℤ :=
 theorem bandOffset_eq_ridgeDistance (q a n : ℤ) (hq : 4 ≤ q) (ha : 2 ≤ a)
     (hn : 1 ≤ n ∧ n ≤ 4) :
     bandOffset q a 6 n = ridgeDistanceValue (a + n) (ridgeDistance q a n) := by
-  rcases (show q = 4 ∨ q = 5 ∨ q = 6 ∨ 7 ≤ q by omega) with rfl | rfl | rfl | hq7 <;>
-    rcases (show n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 by omega) with rfl | rfl | rfl | rfl <;>
-    simp (disch := omega) [bandOffset, layerBandOffset, transientRidgeOffset,
-      Stationary.bandOffset, ridgeDistance, ridgeDistanceValue,
-      Int.min_eq_left, Int.min_eq_right] <;> (repeat' first | omega | split)
+  unfold bandOffset layerBandOffset transientRidgeOffset Stationary.bandOffset
+    ridgeDistance ridgeDistanceValue
+  omega
 
 -- Above the ordinary range, the floor can contribute only the small label six.
 private theorem ridge_floor_iff (q a n m : ℤ) (hq : 4 ≤ q) (hn : 1 ≤ n ∧ n ≤ 4)
     (hm : 6 ≤ m ∧ a + n ≤ m) :
     (4 ≤ a ∧ bandOffset (q - 1) 2 (a + 3) (n + 1) = m) ↔
       (4 ≤ a ∧ 5 ≤ q ∧ n < 4 ∧ m = 6 ∧ a + n ≤ 6) := by
-  by_cases ha : 4 ≤ a
-  · simp (disch := omega) [bandOffset, layerBandOffset, stripBaseOffset, Stationary.bandOffset, ha]
-    repeat' first | omega | split
-  · simp [ha]
+  unfold bandOffset layerBandOffset stripBaseOffset transientRidgeOffset Stationary.bandOffset
+  omega
 
 /-- In the residual label range at or below the source ridge value,
     the two candidates hit precisely the strictly smaller labels. -/
@@ -62,10 +58,9 @@ theorem ridge_residual_iff (q a n m : ℤ) (hq : 4 ≤ q)
   · have ht : ridgeDistance q a n = 0 := by unfold ridgeDistance; omega
     rw [ht] at hle ⊢
     have hface : a = 2 ∨ q = 4 ∨ n = 4 := by omega
-    rcases hface with rfl | rfl | rfl <;>
-      simp (disch := omega) [ridgeDistanceValue, bandOffset, layerBandOffset,
-        stripBaseOffset, Stationary.bandOffset] at hle ⊢ <;>
-      (repeat' first | omega | split at hle | split)
+    unfold ridgeDistanceValue at hle ⊢
+    unfold bandOffset layerBandOffset stripBaseOffset transientRidgeOffset Stationary.bandOffset
+    omega
 
 theorem ridge_bounds (q a n : ℤ)
     (hq : 4 ≤ q) (ha : 2 ≤ a) (hn : 1 ≤ n) (hn4 : n ≤ 4) :
@@ -76,6 +71,6 @@ theorem ridge_bounds (q a n : ℤ)
   have hp : 5 ≤ q → 4 ≤ a → n < 4 → 1 ≤ ridgeDistance q a n := by
     unfold ridgeDistance; omega
   unfold ridgeDistanceValue
-  repeat' first | omega | split
+  omega
 
 end CastleNim.Strip.Cyclic
