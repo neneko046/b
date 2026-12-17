@@ -59,14 +59,28 @@ theorem isBoundaryBlockMove_iff (k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂'
   · rintro ⟨⟨hq₁', hq₂', ⟨hr₁', hr₁k'⟩, ⟨hr₂', hr₂k'⟩, hm⟩, hcap₁, hcap₂⟩
     exact ⟨⟨hq₁', hr₁', hr₁k', hcap₁⟩, ⟨hq₂', hr₂', hr₂k', hcap₂⟩, hm⟩
 
-/-- The boundary-strip successor image consists of an initial interval and two possible outliers. -/
+/-- The boundary-strip successor image is an initial interval and two conditional singletons. -/
+def boundaryStripValues (k c r₁ r₂ : ℤ) : Finset ℤ :=
+  Finset.Ico 0 (max (3 + c + r₂) (r₁ + 1)) ∪
+    (({k + 2} : Finset ℤ).filter (fun _ => 2 ≤ r₁) ∪
+      ({k + 3} : Finset ℤ).filter (fun _ => r₂ = 0))
+
 def BoundaryStripValueImage (k c r₁ r₂ m : ℤ) : Prop :=
-  (0 ≤ m ∧ m < max (3 + c + r₂) (r₁ + 1)) ∨ (r₁ ≥ 2 ∧ m = k + 2) ∨ (r₂ = 0 ∧ m = k + 3)
+  m ∈ boundaryStripValues k c r₁ r₂
+
+theorem boundaryStripValueImage_iff (k c r₁ r₂ m : ℤ) :
+    BoundaryStripValueImage k c r₁ r₂ m ↔
+      (0 ≤ m ∧ m < max (3 + c + r₂) (r₁ + 1)) ∨
+      (2 ≤ r₁ ∧ m = k + 2) ∨ (r₂ = 0 ∧ m = k + 3) := by
+  simp only [BoundaryStripValueImage, boundaryStripValues, Finset.mem_union,
+    Finset.mem_Ico, Finset.mem_filter, Finset.mem_singleton]
+  omega
 
 theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : ℤ)
     (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1)
     (hr₂ : 0 ≤ r₂ ∧ r₂ ≤ c) (hr₁ : r₂ < r₁ ∧ r₁ < k) :
     HitsBlockValue k c 2 3 r₁ r₂ m ↔ BoundaryStripValueImage k c r₁ r₂ m := by
+  rw [boundaryStripValueImage_iff]
   constructor
   · rintro ⟨q₁', q₂', r₁', r₂', ⟨hin₁', hin₂', hm⟩, hv⟩
     unfold InsideBoundaryCoord at hin₁' hin₂'
@@ -74,13 +88,11 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : ℤ)
     have hg : (q₁' = 1 ∧ q₂' = 2 ∧ ((r₁' = r₁ ∧ r₂ ≤ r₂') ∨ (r₂' = r₂ ∧ r₁ ≤ r₁'))) ∨
         (q₁' = 1 ∧ q₂' = 3 ∧ r₁' = r₁) ∨ (q₁' = 2 ∧ q₂' = 2) ∨
         (q₁' = 3 ∧ q₂' = 2 ∧ r₂' = r₂ ∧ r₁' < r₁) := by omega
-    unfold BoundaryStripValueImage
     rcases hg with ⟨rfl, rfl, hcase⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl, rfl, hcase⟩ <;>
       simp [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity, quotientOneValue,
         boundaryStripValue, Int.max_def] at hv ⊢ <;>
       (repeat' first | omega | split at hv | split)
   · intro hm
-    unfold BoundaryStripValueImage at hm
     simp only [Int.max_def] at hm
     by_cases hcommon : m ≤ c + 2 ∨ QuotientOneRowImage k r₁ r₂ m
     · obtain ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hval, hshape⟩ :=
@@ -92,7 +104,7 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : ℤ)
         simpa [boundaryBlockValue, boundaryStripValue, blockValue, orderedBlockValue,
           quotientParity] using hval
     have hrow : ¬ QuotientOneRowImage k r₁ r₂ m := fun h => hcommon (Or.inr h)
-    unfold QuotientOneRowImage at hrow
+    rw [quotientOneRowImage_iff] at hrow
     have hrev : m = 4 ∧ r₂ = 1 := by omega
     refine ⟨3, 2, 0, r₂,
       by unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockShift; omega, ?_⟩
@@ -169,12 +181,13 @@ theorem isMex_boundaryBlockValue
       simp [boundaryBlockValue, boundaryStripValue, show ¬ r₁ ≤ r₂ by omega]
     rw [he, hitsBlockValue_iff_boundaryStripValueImage k c r₁ r₂ _ hk hc hr₂ hr₁]
     constructor
-    · unfold BoundaryStripValueImage
+    · rw [boundaryStripValueImage_iff]
       simp only [Int.max_def]
       split <;> omega
     · intro m hm0 hm
-      exact (hitsBlockValue_iff_boundaryStripValueImage k c r₁ r₂ m hk hc hr₂ hr₁).2
-        (Or.inl ⟨hm0, hm⟩)
+      apply (hitsBlockValue_iff_boundaryStripValueImage k c r₁ r₂ m hk hc hr₂ hr₁).2
+      unfold BoundaryStripValueImage boundaryStripValues
+      exact Finset.mem_union.mpr (Or.inl (Finset.mem_Ico.mpr ⟨hm0, hm⟩))
   · rw [boundaryBlockValue_eq_blockValue_of_not_mem_strip k c q₁ q₂ r₁ r₂ ho hstrip]
     have hn : ¬ (2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁) := by
       unfold InsideBoundaryCoord at hin₁ hin₂

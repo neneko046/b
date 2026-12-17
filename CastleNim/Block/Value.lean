@@ -2,6 +2,7 @@ module
 
 public import CastleNim.Formula
 public import CastleNim.Block.Coordinates
+public import Mathlib.Data.Int.Interval
 
 /-!
 # Value
@@ -29,17 +30,33 @@ theorem blockValue_one_left (k q₂ r₁ r₂ : ℤ) (hq₂ : 1 ≤ q₂) :
     blockValue k 1 q₂ r₁ r₂ = quotientOneValue k q₂ r₁ r₂ := by
   simp [blockValue, orderedBlockValue, hq₂]
 
-/-- The descending quotient-one row has an interval and two exceptional labels. -/
-def QuotientOneRowImage (k r₁ r₂ m : ℤ) : Prop :=
-  (max 3 (r₂ + 1) ≤ m ∧ m ≤ r₁) ∨
-  (r₂ ≤ 1 ∧ 2 ≤ r₁ ∧ m = k + 2) ∨
-  (r₂ = 0 ∧ 1 ≤ r₁ ∧ m = k + 3)
+/-- The descending quotient-one row has an interval and two conditional singleton labels. -/
+def quotientOneRowValues (k r₁ r₂ : ℤ) : Finset ℤ :=
+  Finset.Icc (max 3 (r₂ + 1)) r₁ ∪
+    (({k + 2} : Finset ℤ).filter (fun _ => r₂ ≤ 1 ∧ 2 ≤ r₁) ∪
+      ({k + 3} : Finset ℤ).filter (fun _ => r₂ = 0 ∧ 1 ≤ r₁))
 
-theorem quotientOneValue_two_image_iff
-    (k r₁ r₂ m : ℤ) (hr₂ : 0 ≤ r₂) (hr₁ : r₂ ≤ r₁ ∧ r₁ < k) :
-    (∃ r₂' : ℤ, r₂ ≤ r₂' ∧ r₂' < r₁ ∧ quotientOneValue k 2 r₁ r₂' = m) ↔
-      QuotientOneRowImage k r₁ r₂ m := by
-  simp only [QuotientOneRowImage, quotientOneValue, Int.reduceEq, ite_false, ite_true]
+def QuotientOneRowImage (k r₁ r₂ m : ℤ) : Prop :=
+  m ∈ quotientOneRowValues k r₁ r₂
+
+theorem quotientOneRowImage_iff (k r₁ r₂ m : ℤ) :
+    QuotientOneRowImage k r₁ r₂ m ↔
+      (max 3 (r₂ + 1) ≤ m ∧ m ≤ r₁) ∨
+      (r₂ ≤ 1 ∧ 2 ≤ r₁ ∧ m = k + 2) ∨
+      (r₂ = 0 ∧ 1 ≤ r₁ ∧ m = k + 3) := by
+  simp only [QuotientOneRowImage, quotientOneRowValues, Finset.mem_union,
+    Finset.mem_Icc, Finset.mem_filter, Finset.mem_singleton]
+  omega
+
+theorem image_quotientOneValue_two
+    (k r₁ r₂ : ℤ) (hr₂ : 0 ≤ r₂) (hr₁ : r₂ ≤ r₁ ∧ r₁ < k) :
+    (Finset.Ico r₂ r₁).image (quotientOneValue k 2 r₁) =
+      quotientOneRowValues k r₁ r₂ := by
+  ext m
+  change m ∈ (Finset.Ico r₂ r₁).image (quotientOneValue k 2 r₁) ↔
+    QuotientOneRowImage k r₁ r₂ m
+  simp only [Finset.mem_image, Finset.mem_Ico, and_assoc, quotientOneRowImage_iff,
+    quotientOneValue, Int.reduceEq, ite_false, ite_true]
   constructor
   · rintro ⟨r₂', hrlo, hrhi, he⟩
     repeat' first | omega | split at he
@@ -47,6 +64,14 @@ theorem quotientOneValue_two_image_iff
     · exact ⟨m - 1, by omega, by omega, by omega⟩
     · exact ⟨1, by omega, by omega, by omega⟩
     · exact ⟨0, by omega, by omega, by omega⟩
+
+theorem quotientOneValue_two_image_iff
+    (k r₁ r₂ m : ℤ) (hr₂ : 0 ≤ r₂) (hr₁ : r₂ ≤ r₁ ∧ r₁ < k) :
+    (∃ r₂' : ℤ, r₂ ≤ r₂' ∧ r₂' < r₁ ∧ quotientOneValue k 2 r₁ r₂' = m) ↔
+      QuotientOneRowImage k r₁ r₂ m := by
+  change _ ↔ m ∈ quotientOneRowValues k r₁ r₂
+  rw [← image_quotientOneValue_two k r₁ r₂ hr₂ hr₁]
+  simp only [Finset.mem_image, Finset.mem_Ico, and_assoc]
 
 theorem blockValue_zero_left (k q₂ r₁ r₂ : ℤ) (hq₂ : 0 ≤ q₂) :
     blockValue k 0 q₂ r₁ r₂ = if q₂ = 1 ∧ r₂ < r₁ then r₂ + 2 else q₂ % 2 := by

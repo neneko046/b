@@ -87,7 +87,7 @@ private theorem initial_witness (k r₁ r₂ m : ℤ) (hk : 2 ≤ k)
         (hcommon.elim (fun h => Or.inl ⟨by omega, by split <;> omega, by omega⟩) Or.inr)
     exact ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hval⟩
   · have hrow : ¬ QuotientOneRowImage k r₁ r₂ m := fun h => hcommon (Or.inr h)
-    unfold QuotientOneRowImage at hrow
+    rw [quotientOneRowImage_iff] at hrow
     let r₁' := if r₂ ≤ 4 then max 0 (m - 5) else m
     have hr₁' : 0 ≤ r₁' ∧ r₁' < r₂ := by
       dsimp [r₁']
