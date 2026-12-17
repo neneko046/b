@@ -38,16 +38,30 @@ theorem OffsetMex.congr {n : ℤ} {hits hits' : ℤ → Prop}
   ⟨fun he => hm.1 ((h n (by omega)).1 he),
     fun m hlo hhi => (h m (by omega)).2 (hm.2 m hlo hhi)⟩
 
+-- Reflection reverses an integer interval, including the empty-interval case.
+private theorem image_Icc_reflect (c a b : ℤ) (f : ℤ → ℤ) :
+    (Finset.Icc a b).image (fun j => f (c - j)) =
+      (Finset.Icc (c - b) (c - a)).image f := by
+  ext m
+  simp only [Finset.mem_image, Finset.mem_Icc, and_assoc]
+  constructor <;> rintro ⟨j, hlo, hhi, he⟩ <;>
+    exact ⟨c - j, by omega, by omega,
+      by simpa only [show c - (c - j) = j by omega] using he⟩
+
 -- Endpoint reversal exchanges the rays by the involution j ↦ k + 2 - j.
+theorem rayOffsets_reverse (k d : ℤ) (first second : ℤ → ℤ) :
+    rayOffsets k (k + 2 - d) (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j)) =
+      rayOffsets k d first second := by
+  unfold rayOffsets
+  rw [image_Icc_reflect (k + 2) 2 (k + 2 - d) second,
+    image_Icc_reflect (k + 2) (k + 2 - d) k first,
+    show k + 2 - (k + 2 - d) = d by omega, show k + 2 - 2 = k by omega,
+    show k + 2 - k = 2 by omega, Finset.union_comm]
+
 theorem hitsOffset_reverse_iff (k d m : ℤ) (first second : ℤ → ℤ) :
     HitsOffset k (k + 2 - d) (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j)) m ↔
       HitsOffset k d first second m := by
-  simp only [hitsOffset_iff]
-  have hj (j : ℤ) : k + 2 - (k + 2 - j) = j := by omega
-  constructor <;> rintro (⟨j, hlo, hhi, hv⟩ | ⟨j, hlo, hhi, hv⟩) <;>
-    first
-    | exact Or.inr ⟨k + 2 - j, by omega, by omega, by simpa only [hj] using hv⟩
-    | exact Or.inl ⟨k + 2 - j, by omega, by omega, by simpa only [hj] using hv⟩
+  simp only [HitsOffset, rayOffsets_reverse]
 
 /-- The two lower-layer remainder intervals and the wrapped same-layer interval. -/
 def StripHits (k q r₁ r₂ m : ℤ) : Prop :=
@@ -101,22 +115,30 @@ theorem stripMexAt_of_cyclic_successors (k q r₁ r₂ : ℤ) (hr₂ : 0 ≤ r�
   apply OffsetMex.congr _ hm
   intro m hle
   simp only [StripHits, hitsOffset_iff, ← ha]
+  have hfirst :
+      (∃ r' : ℤ, r₂ ≤ r' ∧ r' < r₁ ∧ stripOffset k (q - 1) r₁ r' = m) ↔
+        (∃ j : ℤ, 2 ≤ j ∧ j ≤ r₁ - r₂ + 1 ∧
+          stripOffset k (q - 1) r₁ (r₁ + 1 - j) = m) := by
+    have h := image_Icc_reflect (r₁ + 1) 2 (r₁ - r₂ + 1) (stripOffset k (q - 1) r₁)
+    rw [show r₁ + 1 - (r₁ - r₂ + 1) = r₂ by omega, show r₁ + 1 - 2 = r₁ - 1 by omega] at h
+    have hm' := Iff.of_eq (congrArg (fun s : Finset ℤ => m ∈ s) h.symm)
+    simpa only [Finset.mem_image, Finset.mem_Icc, and_assoc,
+      show ∀ x : ℤ, x ≤ r₁ - 1 ↔ x < r₁ by intro; omega] using hm'
+  rw [hfirst]
+  apply or_congr Iff.rfl
   constructor
-  · rintro (⟨r', hlo, hhi, he⟩ | ⟨r', hlo, hhi, he⟩ | ⟨r', hlo, hhi, he⟩)
-    · exact Or.inl ⟨r₁ + 1 - r', by omega, by omega,
-        by simpa only [show r₁ + 1 - (r₁ + 1 - r') = r' by omega] using he⟩
-    · refine Or.inr ⟨r' - r₂ + 1, by omega, by omega, (hb _ m (by omega) hle).1 ?_⟩
+  · rintro (⟨r', hlo, hhi, he⟩ | ⟨r', hlo, hhi, he⟩)
+    · refine ⟨r' - r₂ + 1, by omega, by omega, (hb _ m (by omega) hle).1 ?_⟩
       simpa only [ite_eq_left (by omega : r' - r₂ + 1 ≤ k - r₂),
         show r₂ + (r' - r₂ + 1) - 1 = r' by omega] using he
-    · refine Or.inr ⟨k + r' - r₂ + 1, by omega, by omega, (hb _ m (by omega) hle).1 ?_⟩
+    · refine ⟨k + r' - r₂ + 1, by omega, by omega, (hb _ m (by omega) hle).1 ?_⟩
       simpa only [ite_eq_right (by omega : ¬ k + r' - r₂ + 1 ≤ k - r₂),
         show r₂ + (k + r' - r₂ + 1) - 1 - k = r' by omega] using he
-  · rintro (⟨j, hlo, hhi, he⟩ | ⟨j, hlo, hhi, he⟩)
-    · exact Or.inl ⟨r₁ + 1 - j, by omega, by omega, he⟩
-    · have h := (hb j m ⟨hlo, hhi⟩ hle).2 he
-      split at h
-      · exact Or.inr (Or.inl ⟨r₂ + j - 1, by omega, by omega, h⟩)
-      · exact Or.inr (Or.inr ⟨r₂ + j - 1 - k, by omega, by omega, h⟩)
+  · rintro ⟨j, hlo, hhi, he⟩
+    have h := (hb j m ⟨hlo, hhi⟩ hle).2 he
+    split at h
+    · exact Or.inl ⟨r₂ + j - 1, by omega, by omega, h⟩
+    · exact Or.inr ⟨r₂ + j - 1 - k, by omega, by omega, h⟩
 
 namespace Stationary
 
