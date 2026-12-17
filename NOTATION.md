@@ -20,9 +20,11 @@ Unicode subscripts: `q₁ r₁`, `q₂ r₂`, `q₃ r₃`.
 
 ```lean
 def LexLE (q₁ r₁ q₂ r₂ : ℤ) : Prop :=
-  q₁ < q₂ ∨ (q₁ = q₂ ∧ r₁ ≤ r₂)
+  toLex (q₁, r₁) ≤ toLex (q₂, r₂)
 ```
 
+The arithmetic characterization `lexLE_iff` gives
+`q₁ < q₂ ∨ (q₁ = q₂ ∧ r₁ ≤ r₂)` for use in symbolic proofs.
 Use primes for corresponding quantities before and after a transformation.
 
 ```lean
@@ -52,6 +54,10 @@ For a band, use `a` for the left endpoint, `d = b - a` for the gap and
 For a directed cyclic pair, use the anchor `t` and gap `d`, with endpoints
 `t` and `t - d` modulo `k + 2`. In ray mex predicates, `d` is the
 split index and `j` is the ray index.
+
+Use `Int.ModEq` for congruent representatives, reserving explicit remainders
+for the ordered-coordinate computations. Bounded successor labels use
+`Finset.Icc`, `Finset.Ico`, images and unions.
 
 Use `n` for a source label and `m` for a requested smaller label.
 Use `v` for a source or common label when `n` denotes the right margin.

@@ -23,6 +23,9 @@ In the strip, the infinite-board formula is `4 + stripOffset k q₁ r₁ r₂`.
 The two representatives of `q₁-r₂-3` and `q₁-r₁-4` modulo `k+2` determine the band coordinates.
 For `k ≥ 5`, a common cyclic mex argument handles the early and periodic layers from quotient three onward.
 The quotient-two boundary and `k ≤ 4` cases are handled separately.
+Successor labels are represented by finite interval images and unions, with
+conditional singleton labels for the exceptional rows. Small-width checks use
+kernel-checked `decide` on finite integer intervals.
 
 Mex witnesses have height at most `H = max a b` below `3*k`, and at most `max H (3*k+2)` otherwise.
 This bound gives finite-board transfer outside the exceptional sizes.
@@ -45,6 +48,8 @@ Use the pinned `lean-toolchain`.
 ```sh
 lake exe cache get
 lake build CastleNim Challenge
+lake test
+lake lint
 ```
 
 On Linux with Bubblewrap installed:
