@@ -22,11 +22,10 @@ theorem hitsOffset_reverse (k d m : Int) (first second : Int → Int) :
     HitsOffset k (k + 2 - d) (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j)) m ↔
       HitsOffset k d first second m := by
   have hj (j : Int) : k + 2 - (k + 2 - j) = j := by omega
-  constructor <;> rintro (⟨j, hlo, hhi, hv⟩ | ⟨j, hlo, hhi, hv⟩)
-  · exact Or.inr ⟨k + 2 - j, by omega, by omega, hv⟩
-  · exact Or.inl ⟨k + 2 - j, by omega, by omega, hv⟩
-  · exact Or.inr ⟨k + 2 - j, by omega, by omega, by simpa only [hj] using hv⟩
-  · exact Or.inl ⟨k + 2 - j, by omega, by omega, by simpa only [hj] using hv⟩
+  constructor <;> rintro (⟨j, hlo, hhi, hv⟩ | ⟨j, hlo, hhi, hv⟩) <;>
+    first
+    | exact Or.inr ⟨k + 2 - j, by omega, by omega, by simpa only [hj] using hv⟩
+    | exact Or.inl ⟨k + 2 - j, by omega, by omega, by simpa only [hj] using hv⟩
 
 /-- The two lower-layer remainder intervals and the wrapped same-layer interval. -/
 def StripHits (k q r₁ r₂ m : Int) : Prop :=
@@ -51,54 +50,51 @@ theorem stripMexAt_of_chord_successors (k q r₁ r₂ : Int) (hr₂ : 0 ≤ r₂
     (hm : ChordMexAt (layerOffset k q) (layerOffset k (q - 1))
       k (q - r₂ - 3) (r₁ - r₂ + 1)) :
     StripMexAt k q r₁ r₂ := by
-  have ha (r' : Int) : stripOffset k (q - 1) r₁ r' =
-      layerOffset k (q - 1) (q - r₁ - 5) (q - r' - 4) := by
+  have ha (j : Int) : stripOffset k (q - 1) r₁ (r₁ + 1 - j) =
+      layerOffset k (q - 1) (q - r₁ - 5) (q - r₁ - 5 + j) := by
     unfold stripOffset
-    rw [show q - 1 - r' - 3 = q - r' - 4 by omega,
+    rw [show q - 1 - (r₁ + 1 - j) - 3 = q - r₁ - 5 + j by omega,
       show q - 1 - r₁ - 4 = q - r₁ - 5 by omega]
-    simp only [layerOffset, Stationary.onRepresentatives, Int.min_comm, Int.max_comm]
-  have hb (r' : Int) : stripOffset k (q - 1) r' r₂ =
-      layerOffset k (q - 1) (q - r₂ - 4) (q - r' - 5) := by
-    unfold stripOffset
-    rw [show q - 1 - r₂ - 3 = q - r₂ - 4 by omega,
-      show q - 1 - r' - 4 = q - r' - 5 by omega]
-  have hc (r' m : Int) (hlo : 0 ≤ r') (hhi : r' < r₂) (hle : m ≤ stripOffset k q r₁ r₂) :
-      stripOffset k q r₂ r' = m ↔
-        layerOffset k (q - 1) (q - r₂ - 4) (q - r' - 5 - k) = m := by
-    have hcomparison := hcmp r' hlo hhi
-    dsimp only at hcomparison
-    unfold stripOffset at hle ⊢
-    rw [show q - r' - 3 = (q - r' - 5 - k) + (k + 2) by omega] at hcomparison ⊢
-    simp only [layerOffset, Stationary.onRepresentatives, ← Int.emod_eq_add_self_emod,
-      Int.min_comm, Int.max_comm] at hcomparison hle ⊢
-    rcases hcomparison with he | he <;> omega
+    exact Stationary.onRepresentatives_comm k _ _ _
+  -- The second ray traverses the single unwrapped interval [r₁, k + r₂).
+  have hb (j m : Int) (hj : r₁ - r₂ + 1 ≤ j ∧ j ≤ k) (hle : m ≤ stripOffset k q r₁ r₂) :
+      (if j ≤ k - r₂ then stripOffset k (q - 1) (r₂ + j - 1) r₂ = m
+        else stripOffset k q r₂ (r₂ + j - 1 - k) = m) ↔
+      layerOffset k (q - 1) (q - r₂ - 4) (q - r₂ - 4 - j) = m := by
+    split
+    · unfold stripOffset
+      rw [show q - 1 - r₂ - 3 = q - r₂ - 4 by omega,
+        show q - 1 - (r₂ + j - 1) - 4 = q - r₂ - 4 - j by omega]
+    · have h := hcmp (r₂ + j - 1 - k) (by omega) (by omega)
+      dsimp only at h
+      unfold stripOffset at hle ⊢
+      rw [show q - (r₂ + j - 1 - k) - 3 = (q - r₂ - 4 - j) + (k + 2) by omega] at h ⊢
+      simp only [layerOffset, Stationary.onRepresentatives, ← Int.emod_eq_add_self_emod,
+        Int.min_comm, Int.max_comm] at h hle ⊢
+      omega
   unfold ChordMexAt at hm
   rw [show q - r₂ - 3 - (r₁ - r₂ + 1) = q - r₁ - 4 by omega,
     show q - r₂ - 3 - 1 = q - r₂ - 4 by omega, show q - r₁ - 4 - 1 = q - r₁ - 5 by omega] at hm
   unfold StripMexAt
   apply OffsetMex.transport _ hm
   intro m hle
-  unfold StripHits HitsOffset
+  simp only [StripHits, HitsOffset, ← ha]
   constructor
   · rintro (⟨r', hlo, hhi, he⟩ | ⟨r', hlo, hhi, he⟩ | ⟨r', hlo, hhi, he⟩)
-    · refine Or.inl ⟨r₁ + 1 - r', by omega, by omega, ?_⟩
-      dsimp only
-      rwa [show q - r₁ - 5 + (r₁ + 1 - r') = q - r' - 4 by omega, ← ha]
-    · refine Or.inr ⟨r' - r₂ + 1, by omega, by omega, ?_⟩
-      dsimp only
-      rwa [show q - r₂ - 4 - (r' - r₂ + 1) = q - r' - 5 by omega, ← hb]
-    · refine Or.inr ⟨k - r₂ + 1 + r', by omega, by omega, ?_⟩
-      simpa only [show q - r₂ - 4 - (k - r₂ + 1 + r') = q - r' - 5 - k by omega] using
-        (hc r' m hlo hhi hle).1 he
+    · exact Or.inl ⟨r₁ + 1 - r', by omega, by omega,
+        by simpa only [show r₁ + 1 - (r₁ + 1 - r') = r' by omega] using he⟩
+    · refine Or.inr ⟨r' - r₂ + 1, by omega, by omega, (hb _ m (by omega) hle).1 ?_⟩
+      simpa only [ite_eq_left (by omega : r' - r₂ + 1 ≤ k - r₂),
+        show r₂ + (r' - r₂ + 1) - 1 = r' by omega] using he
+    · refine Or.inr ⟨k + r' - r₂ + 1, by omega, by omega, (hb _ m (by omega) hle).1 ?_⟩
+      simpa only [ite_eq_right (by omega : ¬ k + r' - r₂ + 1 ≤ k - r₂),
+        show r₂ + (k + r' - r₂ + 1) - 1 - k = r' by omega] using he
   · rintro (⟨j, hlo, hhi, he⟩ | ⟨j, hlo, hhi, he⟩)
-    · refine Or.inl ⟨r₁ + 1 - j, by omega, by omega, ?_⟩
-      simpa only [ha, show q - (r₁ + 1 - j) - 4 = q - r₁ - 5 + j by omega] using he
-    · by_cases hj : j ≤ k - r₂
-      · refine Or.inr (Or.inl ⟨r₂ + j - 1, by omega, by omega, ?_⟩)
-        simpa only [hb, show q - (r₂ + j - 1) - 5 = q - r₂ - 4 - j by omega] using he
-      · refine Or.inr (Or.inr ⟨r₂ + j - 1 - k, by omega, by omega, ?_⟩)
-        apply (hc _ m (by omega) (by omega) hle).2
-        simpa only [show q - (r₂ + j - 1 - k) - 5 - k = q - r₂ - 4 - j by omega] using he
+    · exact Or.inl ⟨r₁ + 1 - j, by omega, by omega, he⟩
+    · have h := (hb j m ⟨hlo, hhi⟩ hle).2 he
+      split at h
+      · exact Or.inr (Or.inl ⟨r₂ + j - 1, by omega, by omega, h⟩)
+      · exact Or.inr (Or.inr ⟨r₂ + j - 1 - k, by omega, by omega, h⟩)
 
 namespace Stationary
 
