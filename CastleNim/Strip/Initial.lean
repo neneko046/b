@@ -79,21 +79,13 @@ private theorem initial_witness (k r₁ r₂ m : Int) (hk : 2 ≤ k)
   have hr₂cap : r₂ ≤ max r₂ (if k ≤ 3 then 1 else 2) := Int.le_max_left _ _
   have hcaprk : max r₂ (if k ≤ 3 then 1 else 2) < k := by split <;> omega
   rw [blockValue_two_three k r₁ r₂ hk (by omega) (by omega), ite_eq_left hrlt] at hm
-  by_cases hl : m ≤ 3 ∨ (m = 4 ∧ 4 ≤ k)
+  by_cases hcommon : (m ≤ 3 ∨ (m = 4 ∧ 4 ≤ k)) ∨ QuotientOneRowImage k r₁ r₂ m
   · obtain ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hval, _⟩ :=
-      initialStrip_low_witness k r₁ r₂ _ m hr₂ hrlt hr₁k hr₂cap hcaprk hm0 (by omega)
-        (by split <;> omega) (by omega)
+      initialStrip_common_witness k r₁ r₂ _ m hr₂ hrlt hr₁k hr₂cap hcaprk hm0
+        (hcommon.elim (fun h => Or.inl ⟨by omega, by split <;> omega, by omega⟩) Or.inr)
     exact ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hval⟩
-  by_cases hrow : QuotientOneRowImage k r₁ r₂ m
-  · obtain ⟨r₂', hrlo, hrhi, he⟩ :=
-      (quotientOneValue_two_image k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
-    refine ⟨1, 2, r₁, r₂', ?_, ?_, ?_, ?_⟩ <;>
-      first
-      | (unfold IsBlockMove IsBlockShift; omega)
-      | (unfold LexLE; omega)
-      | skip
-    rwa [blockValue_quotientOne k 2 r₁ r₂' (by omega)]
-  · unfold QuotientOneRowImage at hrow
+  · have hrow : ¬ QuotientOneRowImage k r₁ r₂ m := by omega
+    unfold QuotientOneRowImage at hrow
     let r₁' := if r₂ ≤ 4 then max 0 (m - 5) else m
     have hr₁' : 0 ≤ r₁' ∧ r₁' < r₂ := by
       dsimp [r₁']
