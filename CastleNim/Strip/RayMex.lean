@@ -63,11 +63,21 @@ theorem hitsOffset_reverse_iff (k d m : ℤ) (first second : ℤ → ℤ) :
       HitsOffset k d first second m := by
   simp only [HitsOffset, rayOffsets_reverse]
 
-/-- The two lower-layer remainder intervals and the wrapped same-layer interval. -/
-def StripHits (k q r₁ r₂ m : ℤ) : Prop :=
-  (∃ r', r₂ ≤ r' ∧ r' < r₁ ∧ stripOffset k (q - 1) r₁ r' = m) ∨
-  (∃ r', r₁ ≤ r' ∧ r' < k ∧ stripOffset k (q - 1) r' r₂ = m) ∨
-  (∃ r', 0 ≤ r' ∧ r' < r₂ ∧ stripOffset k q r₂ r' = m)
+/-- The label image of the two lower-layer intervals and the wrapped same-layer interval. -/
+def stripOffsets (k q r₁ r₂ : ℤ) : Finset ℤ :=
+  (Finset.Ico r₂ r₁).image (stripOffset k (q - 1) r₁) ∪
+    ((Finset.Ico r₁ k).image (fun r => stripOffset k (q - 1) r r₂) ∪
+      (Finset.Ico 0 r₂).image (stripOffset k q r₂))
+
+def StripHits (k q r₁ r₂ m : ℤ) : Prop := m ∈ stripOffsets k q r₁ r₂
+
+theorem stripHits_iff (k q r₁ r₂ m : ℤ) :
+    StripHits k q r₁ r₂ m ↔
+      (∃ r', r₂ ≤ r' ∧ r' < r₁ ∧ stripOffset k (q - 1) r₁ r' = m) ∨
+      (∃ r', r₁ ≤ r' ∧ r' < k ∧ stripOffset k (q - 1) r' r₂ = m) ∨
+      (∃ r', 0 ≤ r' ∧ r' < r₂ ∧ stripOffset k q r₂ r' = m) := by
+  simp only [StripHits, stripOffsets, Finset.mem_union, Finset.mem_image, Finset.mem_Ico,
+    and_assoc]
 
 def StripMexAt (k q r₁ r₂ : ℤ) : Prop :=
   OffsetMex (stripOffset k q r₁ r₂) (StripHits k q r₁ r₂)
@@ -114,18 +124,16 @@ theorem stripMexAt_of_cyclic_successors (k q r₁ r₂ : ℤ) (hr₂ : 0 ≤ r�
   unfold StripMexAt
   apply OffsetMex.congr _ hm
   intro m hle
-  simp only [StripHits, hitsOffset_iff, ← ha]
-  have hfirst :
-      (∃ r' : ℤ, r₂ ≤ r' ∧ r' < r₁ ∧ stripOffset k (q - 1) r₁ r' = m) ↔
-        (∃ j : ℤ, 2 ≤ j ∧ j ≤ r₁ - r₂ + 1 ∧
-          stripOffset k (q - 1) r₁ (r₁ + 1 - j) = m) := by
-    have h := image_Icc_reflect (r₁ + 1) 2 (r₁ - r₂ + 1) (stripOffset k (q - 1) r₁)
-    rw [show r₁ + 1 - (r₁ - r₂ + 1) = r₂ by omega, show r₁ + 1 - 2 = r₁ - 1 by omega] at h
-    have hm' := Iff.of_eq (congrArg (fun s : Finset ℤ => m ∈ s) h.symm)
-    simpa only [Finset.mem_image, Finset.mem_Icc, and_assoc,
-      show ∀ x : ℤ, x ≤ r₁ - 1 ↔ x < r₁ by intro; omega] using hm'
-  rw [hfirst]
+  simp only [StripHits, stripOffsets, HitsOffset, rayOffsets, ← ha]
+  have hI : Finset.Icc r₂ (r₁ - 1) = Finset.Ico r₂ r₁ := by
+    ext x
+    simp only [Finset.mem_Icc, Finset.mem_Ico]
+    omega
+  rw [image_Icc_reflect (r₁ + 1) 2 (r₁ - r₂ + 1) (stripOffset k (q - 1) r₁),
+    show r₁ + 1 - (r₁ - r₂ + 1) = r₂ by omega, show r₁ + 1 - 2 = r₁ - 1 by omega, hI]
+  simp only [Finset.mem_union]
   apply or_congr Iff.rfl
+  simp only [Finset.mem_image, Finset.mem_Icc, Finset.mem_Ico, and_assoc]
   constructor
   · rintro (⟨r', hlo, hhi, he⟩ | ⟨r', hlo, hhi, he⟩)
     · refine ⟨r' - r₂ + 1, by omega, by omega, (hb _ m (by omega) hle).1 ?_⟩

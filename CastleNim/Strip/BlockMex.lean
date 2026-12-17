@@ -27,6 +27,7 @@ theorem stripHits_and_caps_of_blockValue_eq
     (by omega) (by omega) (by omega)).1 (by omega)
   refine ⟨?_,
     by unfold LexLE; omega, by unfold LexLE; omega⟩
+  rw [stripHits_iff]
   have hcases :
       (q₁' = q - 1 ∧ q₂' = q ∧ r₁' = r₁ ∧ r₂ ≤ r₂' ∧ r₂' < r₁) ∨
       (q₁' = q - 1 ∧ q₂' = q ∧ r₂' = r₂ ∧ r₁ ≤ r₁') ∨
@@ -60,6 +61,7 @@ theorem stripHits_iff_exists_capped_blockMove (k q r₁ r₂ m : ℤ) (hq : 3 �
       obtain ⟨_, hcap₁, hcap₂⟩ := stripHits_and_caps_of_blockValue_eq k q r₁ r₂
         q₁' q₂' r₁' r₂' m hq hr₂ hrlt hr₁k hm0 hmove hv
       exact ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hv⟩
+    rw [stripHits_iff] at hhit
     rcases hhit with
       ⟨r', hlo, hhi, hv⟩ | ⟨r', hlo, hhi, hv⟩ | ⟨r', hlo, hhi, hv⟩
     · refine ⟨q - 1, q, r₁, r', by unfold IsBlockMove IsBlockShift; omega, ?_⟩
