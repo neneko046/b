@@ -1,6 +1,7 @@
 module
 
 public import CastleNim.Formula
+public import Mathlib.Data.Int.Interval
 
 /-!
 # Ray Mex
@@ -12,9 +13,19 @@ Ray successor predicates and transport of mex certificates.
 
 namespace CastleNim.Strip
 
+/-- The finite set of offset labels reached along the two rays. -/
+def rayOffsets (k d : ℤ) (first second : ℤ → ℤ) : Finset ℤ :=
+  (Finset.Icc 2 d).image first ∪ (Finset.Icc d k).image second
+
 def HitsOffset (k d : ℤ) (first second : ℤ → ℤ) (m : ℤ) : Prop :=
-  (∃ j : ℤ, 2 ≤ j ∧ j ≤ d ∧ first j = m) ∨
-  (∃ j : ℤ, d ≤ j ∧ j ≤ k ∧ second j = m)
+  m ∈ rayOffsets k d first second
+
+theorem hitsOffset_iff (k d : ℤ) (first second : ℤ → ℤ) (m : ℤ) :
+    HitsOffset k d first second m ↔
+      (∃ j : ℤ, 2 ≤ j ∧ j ≤ d ∧ first j = m) ∨
+      (∃ j : ℤ, d ≤ j ∧ j ≤ k ∧ second j = m) := by
+  simp only [HitsOffset, rayOffsets, Finset.mem_union, Finset.mem_image, Finset.mem_Icc,
+    and_assoc]
 
 -- Mex of strip offsets, not full game values.
 def OffsetMex (n : ℤ) (hits : ℤ → Prop) : Prop :=
@@ -31,6 +42,7 @@ theorem OffsetMex.congr {n : ℤ} {hits hits' : ℤ → Prop}
 theorem hitsOffset_reverse_iff (k d m : ℤ) (first second : ℤ → ℤ) :
     HitsOffset k (k + 2 - d) (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j)) m ↔
       HitsOffset k d first second m := by
+  simp only [hitsOffset_iff]
   have hj (j : ℤ) : k + 2 - (k + 2 - j) = j := by omega
   constructor <;> rintro (⟨j, hlo, hhi, hv⟩ | ⟨j, hlo, hhi, hv⟩) <;>
     first
@@ -88,7 +100,7 @@ theorem stripMexAt_of_cyclic_successors (k q r₁ r₂ : ℤ) (hr₂ : 0 ≤ r�
   unfold StripMexAt
   apply OffsetMex.congr _ hm
   intro m hle
-  simp only [StripHits, HitsOffset, ← ha]
+  simp only [StripHits, hitsOffset_iff, ← ha]
   constructor
   · rintro (⟨r', hlo, hhi, he⟩ | ⟨r', hlo, hhi, he⟩ | ⟨r', hlo, hhi, he⟩)
     · exact Or.inl ⟨r₁ + 1 - r', by omega, by omega,
@@ -112,7 +124,7 @@ namespace Stationary
 theorem cyclicMexAt_emod_iff (f g : ℤ → ℤ → ℤ) (k t d : ℤ) :
     CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k t d ↔
       CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k (t % (k + 2)) d := by
-  simp only [CyclicMexAt, OffsetMex, HitsOffset, onRepresentatives, Int.sub_eq_add_neg,
+  simp only [CyclicMexAt, OffsetMex, hitsOffset_iff, onRepresentatives, Int.sub_eq_add_neg,
     Int.add_assoc, Int.emod_add_emod, Int.emod_emod]
 
 end Stationary

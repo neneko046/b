@@ -30,7 +30,7 @@ theorem cyclicMexAt_of_ordered (k q a b : ℤ) (hv : IsValidPair k a b) (hno : N
     ⟨fun ⟨a', b', hm, he⟩ => hno a b a' b' hv hm he, hwit⟩
   apply OffsetMex.congr _ hmex
   intro m _
-  simp only [CastleNim.Strip.HitsOffset, HitsOffset]
+  simp only [CastleNim.Strip.hitsOffset_iff, HitsOffset]
   constructor
   case' mp =>
     rintro (⟨j, hj, hjd, he⟩ | ⟨j, hj, hjk, he⟩)
