@@ -28,18 +28,22 @@ theorem initialStrip_common_witness
       blockValue k q₁' q₂' r₁' r₂' = m ∧
       (q₁' = 1 ∨ (q₁' = 2 ∧ q₂' = 2) ∨ (q₁' = 3 ∧ q₂' = 2 ∧ r₁' = r₂')) := by
   rcases hm with hlo | hrow
-  · rcases (show m = 0 ∨ m = 1 ∨ 2 ≤ m by omega) with rfl | rfl | hm
-    · refine ⟨2, 2, 0, r₂, ?_, ?_, ?_, rfl, by omega⟩
-    · refine ⟨3, 2, r₂, r₂, ?_, ?_, ?_, ?value1, by omega⟩
+  case' inl =>
+    rcases (show m = 0 ∨ m = 1 ∨ 2 ≤ m by omega) with rfl | rfl | hm
+    case' inl => refine ⟨2, 2, 0, r₂, ?_, ?_, ?_, rfl, by omega⟩
+    case' inr.inl =>
+      refine ⟨3, 2, r₂, r₂, ?_, ?_, ?_, ?value1, by omega⟩
       case value1 => simp [blockValue, orderedBlockValue, quotientParity]
-    · refine ⟨1, 3, r₁, m - 2, ?_, ?_, ?_, ?value2, by omega⟩
+    case' inr.inr =>
+      refine ⟨1, 3, r₁, m - 2, ?_, ?_, ?_, ?value2, by omega⟩
       case value2 =>
         rw [blockValue_quotientOne k 3 r₁ (m - 2) (by omega)]
         simp [quotientOneValue] <;> omega
-  · obtain ⟨r₂', hrlo, hrhi, he⟩ :=
+  case' inr =>
+    obtain ⟨r₂', hrlo, hrhi, he⟩ :=
       (quotientOneValue_two_image k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
-    refine ⟨1, 2, r₁, r₂', ?_, ?_, ?_, ?_, Or.inl rfl⟩
-    rwa [blockValue_quotientOne k 2 r₁ r₂' (by omega)]
+    refine ⟨1, 2, r₁, r₂', ?_, ?_, ?_, ?value, Or.inl rfl⟩
+    case value => rwa [blockValue_quotientOne k 2 r₁ r₂' (by omega)]
   all_goals first
     | (unfold IsBlockMove IsBlockShift; omega)
     | (unfold LexLE; omega)
