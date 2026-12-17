@@ -1,16 +1,16 @@
 module
 
-public import CastleNim.Strip.Ridge
+public import CastleNim.Strip.Cyclic.Ridge
 
 /-!
-# Chord Level Sets
+# Cyclic level sets
 
 Characterization of ordinary level sets and exceptional offsets.
 -/
 
 @[expose] public section
 
-namespace CastleNim.Strip.Chord
+namespace CastleNim.Strip.Cyclic
 
 /-- Three geometric lines supporting ordinary positive labels. -/
 def IsOrdinaryLevelLine (k q a b v : ℤ) : Prop :=
@@ -41,7 +41,7 @@ theorem bandOffset_level_cases (k q a b v : ℤ)
     intro _ _ _
     exact Or.inr ⟨hq4, ha2, hd6, hn4, hsum, hhigh, hval.symm⟩
   · have ht : ¬ (4 ≤ q ∧ q - 1 ≤ a ∧ b - a = 6 ∧ q + (k + 2 - b) ≤ 7) := by omega
-    unfold Chord.bandOffset layerBandOffset at hval
+    unfold Cyclic.bandOffset layerBandOffset at hval
     rw [ite_eq_right ht] at hval
     unfold stripBaseOffset Stationary.bandOffset at hval
     repeat' split at hval
@@ -53,19 +53,19 @@ theorem bandOffset_level_cases (k q a b v : ℤ)
         omega
 
 /-- The ordinary positive labels are exactly the three geometric level lines. -/
-theorem orderedChordOffset_eq_ordinary_iff (k q a b v : ℤ)
+theorem orderedOffset_eq_ordinary_iff (k q a b v : ℤ)
     (hq : 2 ≤ q) (ha : 1 ≤ a) (hd : 2 ≤ b - a) (hn : 1 ≤ k + 2 - b)
     (hv : 0 < v) (ho : v ≤ 5 ∨ v ≤ k - 5) :
-    orderedChordOffset k q a b = v ↔ IsOrdinaryLevelLine k q a b v := by
+    orderedOffset k q a b = v ↔ IsOrdinaryLevelLine k q a b v := by
   constructor
   · intro h
-    rw [orderedChordOffset_eq_bandOffset] at h
+    rw [orderedOffset_eq_bandOffset] at h
     exact (bandOffset_level_cases k q a b v hq (by omega) hd hn h).2.1 hv ho
   · intro h
     unfold IsOrdinaryLevelLine at h
     rcases h with h | ⟨hv5, hb, hleft | ⟨ha1, hq3⟩⟩ | ⟨haeq, hb_lower, hb_bound, hq3, hq4⟩ <;>
-      unfold orderedChordOffset layerBandOffset stripBaseOffset Stationary.bandOffset <;>
+      unfold orderedOffset layerBandOffset stripBaseOffset Stationary.bandOffset <;>
       simp (disch := omega) only [ite_eq_left, ite_eq_right, Int.max_eq_left, Int.max_eq_right] <;>
       (repeat' first | contradiction | omega | split)
 
-end CastleNim.Strip.Chord
+end CastleNim.Strip.Cyclic

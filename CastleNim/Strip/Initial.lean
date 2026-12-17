@@ -26,7 +26,7 @@ theorem stripOffset_two (k r₁ r₂ : ℤ) (hk : 5 ≤ k)
     emod_negative (k + 2) (2 - r₁ - 4) (by omega) (by omega)]
   rw [show min (2 - r₂ - 3 + (k + 2)) (2 - r₁ - 4 + (k + 2)) = 2 - r₁ - 4 + (k + 2) by omega,
     show max (2 - r₂ - 3 + (k + 2)) (2 - r₁ - 4 + (k + 2)) = 2 - r₂ - 3 + (k + 2) by omega]
-  unfold Chord.orderedChordOffset Chord.layerBandOffset stripBaseOffset
+  unfold Cyclic.orderedOffset Cyclic.layerBandOffset stripBaseOffset
   simp (disch := omega) only [ite_eq_left]
   omega
 

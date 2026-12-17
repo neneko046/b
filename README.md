@@ -21,7 +21,7 @@ Outside the adjacent strip (`2 ≤ q₁`, `q₂ = q₁ + 1`, `r₂ < r₁`), the
 
 In the strip, the infinite-board formula is `4 + stripOffset k q₁ r₁ r₂`.
 The two representatives of `q₁-r₂-3` and `q₁-r₁-4` modulo `k+2` determine the band coordinates.
-For `k ≥ 5`, a common chord mex argument handles the early and periodic layers from quotient three onward.
+For `k ≥ 5`, a common cyclic mex argument handles the early and periodic layers from quotient three onward.
 The quotient-two boundary and `k ≤ 4` cases are handled separately.
 
 Mex witnesses have height at most `H = max a b` below `3*k`, and at most `max H (3*k+2)` otherwise.
@@ -35,7 +35,7 @@ For the two boundary sizes, the truncated strip has its own mex certificate; the
 nimbers independently of the concrete graphs.
 `Formula` and `Mex` provide the Castle Nim formulas and bounded mex transfer lemmas.
 `DivMod` provides the integer division and remainder facts.
-`Block/` handles quotient coordinates and non-strip cases, `Strip/` the initial and chord-based strip proofs, and `Boundary/` the truncated-board analysis.
+`Block/` handles quotient coordinates and non-strip cases, `Strip/` the initial and cyclic-coordinate strip proofs, and `Boundary/` the truncated-board analysis.
 `Infinite`, `Finite`, and `Comparison` assemble the final theorems.
 
 ## Build

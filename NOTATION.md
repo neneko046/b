@@ -19,14 +19,14 @@ the quotient and `r` the remainder. For multiple coordinates, use matching
 Unicode subscripts: `q₁ r₁`, `q₂ r₂`, `q₃ r₃`.
 
 ```lean
-def LexLE (q₁ r₁ q₂ r₂ : Int) : Prop :=
+def LexLE (q₁ r₁ q₂ r₂ : ℤ) : Prop :=
   q₁ < q₂ ∨ (q₁ = q₂ ∧ r₁ ≤ r₂)
 ```
 
 Use primes for corresponding quantities before and after a transformation.
 
 ```lean
-def IsBlockShift (q r q' r' : Int) : Prop :=
+def IsBlockShift (q r q' r' : ℤ) : Prop :=
   (q' = q - 1 ∧ r ≤ r') ∨ q' = q ∨ (q' = q + 1 ∧ r' < r)
 ```
 
@@ -41,15 +41,15 @@ the boundary correction parameter.
 See [Block/Coordinates.lean](CastleNim/Block/Coordinates.lean) and
 [Block/Move.lean](CastleNim/Block/Move.lean).
 
-## Circular chords
+## Cyclic coordinates
 
-Use `a b` for ordered chord endpoints and `a' b'` for the ordered successor.
+Use `a b` for ordered representatives of a cyclic pair and `a' b'` for the ordered successor.
 Wrapping or reordering may change the correspondence between endpoints.
 Use `x y` for arbitrary, not necessarily ordered, representatives.
 
 For a band, use `a` for the left endpoint, `d = b - a` for the gap and
 `n = k + 2 - b` for the right margin. Thus `k = a + d + n - 2`.
-For a directed chord, use the anchor `t` and gap `d`, with endpoints
+For a directed cyclic pair, use the anchor `t` and gap `d`, with endpoints
 `t` and `t - d` modulo `k + 2`. In ray mex predicates, `d` is the
 split index and `j` is the ray index.
 
@@ -57,7 +57,7 @@ Use `n` for a source label and `m` for a requested smaller label.
 Use `v` for a source or common label when `n` denotes the right margin.
 Use `prev`, `curr` and `src` for previous-layer, current-layer and source labels.
 
-See [Strip/Chord.lean](CastleNim/Strip/Chord.lean) and
+See [Strip/Cyclic/Basic.lean](CastleNim/Strip/Cyclic/Basic.lean) and
 [Strip/RayMex.lean](CastleNim/Strip/RayMex.lean).
 
 ## Hypotheses and local names
@@ -73,8 +73,9 @@ when their roles need to be distinguished.
 ## Declaration naming
 
 Use lower camel case for definitions (`blockValue`, `stripOffset`) and
-upper camel case for predicates (`IsMove`, `IsMex`). Theorem names preserve
-definition names and separate mathematical relationships with underscores
+upper camel case for predicates (`IsMove`, `IsMex`). Theorem names follow [Mathlib naming conventions](https://mathlib.org/contribute/naming.html):
+prefer the conclusion, with hypotheses included only where needed for disambiguation.
+Preserve definition names and separate mathematical relationships with underscores
 (`blockCoord_le_iff_lexLE`, `ridge_bounds`, `parity_witness`).
 
 ## Source formatting

@@ -27,7 +27,7 @@ theorem OffsetMex.transport {n : ℤ} {hits hits' : ℤ → Prop}
   ⟨fun he => hm.1 ((h n (by omega)).1 he),
     fun m hlo hhi => (h m (by omega)).2 (hm.2 m hlo hhi)⟩
 
--- Chord reversal exchanges the rays by the involution j ↦ k + 2 - j.
+-- Endpoint reversal exchanges the rays by the involution j ↦ k + 2 - j.
 theorem hitsOffset_reverse (k d m : ℤ) (first second : ℤ → ℤ) :
     HitsOffset k (k + 2 - d) (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j)) m ↔
       HitsOffset k d first second m := by
@@ -47,17 +47,17 @@ def StripMexAt (k q r₁ r₂ : ℤ) : Prop :=
   OffsetMex (stripOffset k q r₁ r₂) (StripHits k q r₁ r₂)
 
 -- Both transient and stationary transitions use the same successor geometry.
-def ChordMexAt (f g : ℤ → ℤ → ℤ) (k t d : ℤ) : Prop :=
+def CyclicMexAt (f g : ℤ → ℤ → ℤ) (k t d : ℤ) : Prop :=
   OffsetMex (f t (t - d))
     (HitsOffset k d (fun j => g (t - d - 1) (t - d - 1 + j)) (fun j => g (t - 1) (t - 1 - j)))
 
-theorem stripMexAt_of_chord_successors (k q r₁ r₂ : ℤ) (hr₂ : 0 ≤ r₂) (hr₁k : r₁ < k)
+theorem stripMexAt_of_cyclic_successors (k q r₁ r₂ : ℤ) (hr₂ : 0 ≤ r₂) (hr₁k : r₁ < k)
     (hcmp : ∀ r', 0 ≤ r' → r' < r₂ →
       let prev := layerOffset k (q - 1) (q - r' - 3) (q - r₂ - 4)
       let curr := layerOffset k q (q - r' - 3) (q - r₂ - 4)
       let src := layerOffset k q (q - r₂ - 3) (q - r₁ - 4)
       curr = prev ∨ (src < curr ∧ src < prev))
-    (hm : ChordMexAt (layerOffset k q) (layerOffset k (q - 1))
+    (hm : CyclicMexAt (layerOffset k q) (layerOffset k (q - 1))
       k (q - r₂ - 3) (r₁ - r₂ + 1)) :
     StripMexAt k q r₁ r₂ := by
   have ha (j : ℤ) : stripOffset k (q - 1) r₁ (r₁ + 1 - j) =
@@ -82,7 +82,7 @@ theorem stripMexAt_of_chord_successors (k q r₁ r₂ : ℤ) (hr₂ : 0 ≤ r₂
       simp only [layerOffset, Stationary.onRepresentatives, ← Int.emod_eq_add_self_emod,
         Int.min_comm, Int.max_comm] at h hle ⊢
       omega
-  unfold ChordMexAt at hm
+  unfold CyclicMexAt at hm
   rw [show q - r₂ - 3 - (r₁ - r₂ + 1) = q - r₁ - 4 by omega,
     show q - r₂ - 3 - 1 = q - r₂ - 4 by omega, show q - r₁ - 4 - 1 = q - r₁ - 5 by omega] at hm
   unfold StripMexAt
@@ -109,10 +109,10 @@ theorem stripMexAt_of_chord_successors (k q r₁ r₂ : ℤ) (hr₂ : 0 ≤ r₂
 namespace Stationary
 
 -- Circular normalization follows directly from the representative chart.
-theorem chordMexAt_emod_iff (f g : ℤ → ℤ → ℤ) (k t d : ℤ) :
-    ChordMexAt (onRepresentatives k f) (onRepresentatives k g) k t d ↔
-      ChordMexAt (onRepresentatives k f) (onRepresentatives k g) k (t % (k + 2)) d := by
-  simp only [ChordMexAt, OffsetMex, HitsOffset, onRepresentatives, Int.sub_eq_add_neg,
+theorem cyclicMexAt_emod_iff (f g : ℤ → ℤ → ℤ) (k t d : ℤ) :
+    CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k t d ↔
+      CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k (t % (k + 2)) d := by
+  simp only [CyclicMexAt, OffsetMex, HitsOffset, onRepresentatives, Int.sub_eq_add_neg,
     Int.add_assoc, Int.emod_add_emod, Int.emod_emod]
 
 end Stationary

@@ -40,7 +40,7 @@ theorem onRepresentatives_comm (k : ℤ) (f : ℤ → ℤ → ℤ) (x y : ℤ) :
 
 end Strip.Stationary
 
-namespace Strip.Chord
+namespace Strip.Cyclic
 
 -- a: left endpoint, d: gap, n: right margin; k = a+d+n-2.
 def layerBandOffset (k q a d n : ℤ) : ℤ :=
@@ -48,11 +48,11 @@ def layerBandOffset (k q a d n : ℤ) : ℤ :=
   else if 4 ≤ q ∧ q - 1 ≤ a ∧ d = 6 ∧ q + n ≤ 7 then transientRidgeOffset k q a
   else Stationary.bandOffset a d n
 
--- Ordered chord view of the single band value definition.
-def orderedChordOffset (k q a b : ℤ) : ℤ :=
+-- Ordered representative view of the single band value definition.
+def orderedOffset (k q a b : ℤ) : ℤ :=
   layerBandOffset k q a (b - a) (k + 2 - b)
 
-end Strip.Chord
+end Strip.Cyclic
 
 namespace Strip
 
@@ -68,7 +68,7 @@ def smallLayerOffset (k q a b : ℤ) : ℤ :=
 /-- The layer label on the circle of length `k+2`. -/
 def layerOffset (k q : ℤ) : ℤ → ℤ → ℤ :=
   Stationary.onRepresentatives k fun a b =>
-    if k ≤ 4 then smallLayerOffset k q a b else Chord.orderedChordOffset k q a b
+    if k ≤ 4 then smallLayerOffset k q a b else Cyclic.orderedOffset k q a b
 
 end Strip
 
@@ -191,7 +191,7 @@ theorem stripOffset_nonneg (k q r₁ r₂ : ℤ) (hk : 0 < k) :
   split
   · unfold Strip.smallLayerOffset
     repeat' first | omega | split
-  · unfold Strip.Chord.orderedChordOffset Strip.Chord.layerBandOffset
+  · unfold Strip.Cyclic.orderedOffset Strip.Cyclic.layerBandOffset
       Strip.Stationary.bandOffset stripBaseOffset transientRidgeOffset
     repeat' first | omega | split
 

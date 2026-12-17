@@ -1,6 +1,6 @@
 module
 
-public import CastleNim.Strip.Chord
+public import CastleNim.Strip.Cyclic.Basic
 
 /-!
 # Ridge
@@ -10,7 +10,7 @@ Distance and residual offset identities for the exceptional ridge.
 
 @[expose] public section
 
-namespace CastleNim.Strip.Chord
+namespace CastleNim.Strip.Cyclic
 
 /-- Number of diagonal steps to the nearest boundary face. -/
 def ridgeDistance (q a n : ℤ) : ℤ := min (q - 4) (min (a - 2) (4 - n))
@@ -78,4 +78,4 @@ theorem ridge_bounds (q a n : ℤ)
   unfold ridgeDistanceValue
   repeat' first | omega | split
 
-end CastleNim.Strip.Chord
+end CastleNim.Strip.Cyclic
