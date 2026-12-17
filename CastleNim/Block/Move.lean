@@ -24,7 +24,7 @@ theorem isBlockShift_iff (k q r q' r' : ℤ) (hk : 0 < k)
   have hhi := blockCoord_le_iff_lexLE k (q + 1) q' r r' hk ⟨hr0, hrk⟩ ⟨hr0', hrk'⟩
   rw [Int.sub_mul, Int.one_mul] at hlo
   rw [Int.add_mul, Int.one_mul] at hhi
-  unfold IsBlockShift LexLE at *
+  unfold IsBlockShift at *; simp only [lexLE_iff] at *
   omega
 
 def IsBlockMove (k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) : Prop :=

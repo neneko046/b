@@ -1,6 +1,8 @@
 module
 
 public import CastleNim.DivMod
+public import Mathlib.Data.Int.Order.Basic
+public import Mathlib.Order.Prod.Lex.Basic
 
 /-!
 # Coordinates
@@ -26,18 +28,23 @@ theorem blockCoord_lt_of_quotient_lt (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
   rw [Int.add_mul, Int.one_mul] at h
   omega
 
-def LexLE (q₁ r₁ q₂ r₂ : ℤ) : Prop := q₁ < q₂ ∨ (q₁ = q₂ ∧ r₁ ≤ r₂)
+/-- The standard lexicographic order on quotient-remainder coordinates. -/
+def LexLE (q₁ r₁ q₂ r₂ : ℤ) : Prop :=
+  toLex (q₁, r₁) ≤ toLex (q₂, r₂)
+
+theorem lexLE_iff (q₁ r₁ q₂ r₂ : ℤ) :
+    LexLE q₁ r₁ q₂ r₂ ↔ q₁ < q₂ ∨ (q₁ = q₂ ∧ r₁ ≤ r₂) :=
+  Prod.Lex.toLex_le_toLex
 
 theorem LexLE.trans {q₁ r₁ q₂ r₂ q₃ r₃ : ℤ}
     (h₁ : LexLE q₁ r₁ q₂ r₂) (h₂ : LexLE q₂ r₂ q₃ r₃) :
-    LexLE q₁ r₁ q₃ r₃ := by
-  unfold LexLE at *
-  omega
+    LexLE q₁ r₁ q₃ r₃ :=
+  le_trans h₁ h₂
 
 theorem blockCoord_le_iff_lexLE (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) :
     q₁ * k + r₁ ≤ q₂ * k + r₂ ↔ LexLE q₁ r₁ q₂ r₂ := by
-  unfold LexLE
+  rw [lexLE_iff]
   rcases Int.lt_trichotomy q₁ q₂ with h | rfl | h
   · have hh := blockCoord_lt_of_quotient_lt k q₁ q₂ r₁ r₂ hk h hr₁.2 hr₂.1
     omega
@@ -64,7 +71,7 @@ theorem blockCoord_nonneg_iff (k q r : ℤ) (hk : 0 < k)
     (hr : 0 ≤ r ∧ r < k) :
     0 ≤ q * k + r ↔ 0 ≤ q := by
   have hh := blockCoord_le_iff_lexLE k 0 q 0 r hk (by omega) hr
-  simp only [Int.zero_mul, Int.zero_add, LexLE] at hh
+  simp only [Int.zero_mul, Int.zero_add, lexLE_iff] at hh
   omega
 
 end CastleNim.Block

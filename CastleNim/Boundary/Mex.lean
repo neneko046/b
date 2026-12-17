@@ -32,7 +32,7 @@ theorem boundaryValueInt_mex (k c a b : ℤ) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c 
   have hdecomp₁ : q₁ * k + r₁ = a := by simpa [q₁, r₁, Int.mul_comm] using quotient_remainder_eq k a
   have hdecomp₂ : q₂ * k + r₂ = b := by simpa [q₂, r₂, Int.mul_comm] using quotient_remainder_eq k b
   have hsort := (blockCoord_le_iff_lexLE k q₁ q₂ r₁ r₂ (by omega) hr₁ hr₂).1 (by omega)
-  unfold LexLE at hsort
+  simp only [lexLE_iff] at hsort
   have hkpos : 0 < k := by omega
   have hck : 0 ≤ c ∧ c < k := by omega
   have hin₁ := (insideBoundaryCoord_iff k c q₁ r₁ hkpos hck hr₁).2 (by omega)

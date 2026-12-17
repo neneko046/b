@@ -35,7 +35,7 @@ theorem insideBoundaryCoord_iff (k c q r : ℤ) (hk : 0 < k) (hc : 0 ≤ c ∧ c
     (hr : 0 ≤ r ∧ r < k) :
     InsideBoundaryCoord k c q r ↔ 0 ≤ q * k + r ∧ q * k + r ≤ 3 * k + c := by
   rw [blockCoord_nonneg_iff k q r hk hr, blockCoord_le_iff_lexLE k q 3 r c hk hr hc]
-  unfold InsideBoundaryCoord LexLE
+  unfold InsideBoundaryCoord; simp only [lexLE_iff]
   omega
 
 def IsBoundaryBlockMove (k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) : Prop :=
@@ -52,7 +52,7 @@ theorem isBoundaryBlockMove_iff (k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂'
     IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ↔
       IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ∧
       LexLE q₁' r₁' 3 c ∧ LexLE q₂' r₂' 3 c := by
-  unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockMove LexLE
+  unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockMove; simp only [lexLE_iff]
   constructor
   · rintro ⟨⟨hq₁', hr₁', hr₁k', hcap₁⟩, ⟨hq₂', hr₂', hr₂k', hcap₂⟩, hm⟩
     exact ⟨⟨hq₁', hq₂', ⟨hr₁', hr₁k'⟩, ⟨hr₂', hr₂k'⟩, hm⟩, hcap₁, hcap₂⟩

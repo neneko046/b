@@ -96,7 +96,7 @@ private theorem initial_witness (k r₁ r₂ m : ℤ) (hk : 2 ≤ k)
     refine ⟨3, 2, r₁', r₂, ?_, ?_, ?_, ?_⟩ <;>
       first
       | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega)
-      | (unfold LexLE; omega)
+      | (simp only [lexLE_iff]; omega)
       | skip
     change blockValue k 2 3 r₂ r₁' = m
     rw [blockValue_two_three k r₂ r₁' hk (by omega) (by omega), ite_eq_left hr₁'.2]
