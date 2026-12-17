@@ -52,37 +52,34 @@ theorem parity_witness
       LexLE q₁' r₁' q₂ r₂ ∧ LexLE q₂' r₂' q₂ r₂ ∧
       blockValue k q₁' q₂' r₁' r₂' = m := by
   unfold quotientParity at hc
-  by_cases hbit : m / 2 = q₁ % 2
-  · by_cases hm1 : m % 2 = 1
-    · have hstrip : q₂ = q₁ + 1 ∧ r₂ < r₁ := by omega
-      refine ⟨q₂, q₁, r₂, r₂,
-        by unfold IsBlockMove IsBlockShift; omega,
-        by unfold LexLE; omega,
-        by unfold LexLE; omega, ?_⟩
-      rw [blockValue, ite_eq_right (by omega : ¬ q₂ ≤ q₁)]
-      simp [orderedBlockValue, show q₁ ≠ 1 by omega, quotientParity]
-      omega
-    · refine ⟨q₁, q₂ - 1, 0, r₂,
-        by unfold IsBlockMove IsBlockShift; omega,
-        by unfold LexLE; omega,
-        by unfold LexLE; omega, ?_⟩
-      rw [blockValue_eq_quotientParity k q₁ (q₂ - 1) 0 r₂ hq₁ (by omega) (by omega)]
-      unfold quotientParity
-      omega
-  · let δ : Int := if m % 2 = (q₁ + q₂) % 2 then 1 else 0
-    let r₂' := if δ = 1 then k - 1 else if q₁ = q₂ then r₁ else 0
-    have hr₂' : 0 ≤ δ ∧ δ ≤ 1 ∧ 0 ≤ r₂' ∧ r₂' < k ∧
-        (δ = 1 → r₂ ≤ r₂') ∧ (δ = 0 → r₂' ≤ r₂) ∧ ¬ (q₂ - δ = q₁ ∧ r₂' < r₁) := by
-      dsimp [δ, r₂']
-      repeat' first | omega | split
-    refine ⟨q₁ - 1, q₂ - δ, r₁, r₂',
-      by unfold IsBlockMove IsBlockShift; omega,
-      by unfold LexLE; omega,
-      by unfold LexLE; omega, ?_⟩
-    rw [blockValue_eq_quotientParity k (q₁ - 1) (q₂ - δ) r₁ r₂' (by omega) (by omega) (by omega)]
+  by_cases hs : m / 2 = q₁ % 2 ∧ m % 2 = 1
+  · have hstrip : q₂ = q₁ + 1 ∧ r₂ < r₁ := by omega
+    refine ⟨q₂, q₁, r₂, r₂, by unfold IsBlockMove IsBlockShift; omega,
+      by unfold LexLE; omega, by unfold LexLE; omega, ?_⟩
+    rw [blockValue_comm k q₂ q₁ r₂ r₂,
+      blockValue_eq_quotientParity k q₁ q₂ r₂ r₂ hq₁ hqle (by omega)]
     unfold quotientParity
-    dsimp [δ]
-    split <;> omega
+    omega
+  -- The two quotient parities are recovered independently from the label.
+  let δ₁ := (q₁ - m / 2) % 2
+  let δ₂ := (q₂ - (m - m / 2)) % 2
+  let r₁' := if δ₁ = 1 then r₁ else 0
+  let r₂' := if δ₁ = 1 ∧ δ₂ = 1 then k - 1 else r₂
+  have hbits : (q₁ - δ₁) % 2 = m / 2 ∧ (q₁ + q₂ - δ₁ - δ₂) % 2 = m % 2 ∧
+      0 ≤ δ₁ ∧ δ₁ ≤ 1 ∧ 0 ≤ δ₂ ∧ δ₂ ≤ 1 := by
+    dsimp only [δ₁, δ₂]; omega
+  obtain ⟨hlo, hle, hstrip, hmove, hcap₁, hcap₂⟩ :
+      2 ≤ q₁ - δ₁ ∧ q₁ - δ₁ ≤ q₂ - δ₂ ∧
+      ¬ (q₂ - δ₂ = q₁ - δ₁ + 1 ∧ r₂' < r₁') ∧
+      IsBlockMove k q₁ q₂ r₁ r₂ (q₁ - δ₁) (q₂ - δ₂) r₁' r₂' ∧
+      LexLE (q₁ - δ₁) r₁' q₂ r₂ ∧ LexLE (q₂ - δ₂) r₂' q₂ r₂ := by
+    unfold IsBlockMove IsBlockShift LexLE
+    dsimp only [r₁', r₂']
+    repeat' first | omega | split
+  refine ⟨q₁ - δ₁, q₂ - δ₂, r₁', r₂', hmove, hcap₁, hcap₂, ?_⟩
+  rw [blockValue_eq_quotientParity k _ _ _ _ hlo hle hstrip]
+  unfold quotientParity
+  omega
 
 /-- Transport successor labels. `bounded` is `False` for unrestricted hits
     and `True` for capped hits. -/
