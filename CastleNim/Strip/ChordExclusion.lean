@@ -10,23 +10,15 @@ theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
   intro a b a' b' hv hm he
   unfold IsValidChord at hv
   unfold IsChordMove at hm
-  have ha'0 : 0 ≤ a' := by omega
-  have hd' : 2 ≤ b' - a' := by omega
-  have hn' : 1 ≤ k + 2 - b' := by omega
   rw [orderedChordOffset_eq_bandOffset, orderedChordOffset_eq_bandOffset] at he
   generalize hsrcval : bandOffset q a (b - a) (k + 2 - b) = v at he
   obtain ⟨⟨hvnonneg, hzero⟩, hordinary, hexceptional⟩ :=
     bandOffset_level_cases k q a b v (by omega) (by omega) (by omega) (by omega) hsrcval
   obtain ⟨⟨_, hzero'⟩, hordinary', hexceptional'⟩ :=
-    bandOffset_level_cases k (q - 1) a' b' v (by omega) ha'0 hd' hn' he
+    bandOffset_level_cases k (q - 1) a' b' v (by omega) (by omega) (by omega) (by omega) he
   clear hsrcval he
-  by_cases hz : v = 0
-  · have ha0 := hzero.mp hz
-    have ha'zero := hzero'.mp hz
-    omega
-  have hvpos : 0 < v := by omega
-  have ha1 : 1 ≤ a := by omega
-  have ha'1 : 1 ≤ a' := by omega
+  -- Zero is confined to the left boundary, which no move preserves.
+  obtain ⟨hvpos, ha1, ha'1⟩ : 0 < v ∧ 1 ≤ a ∧ 1 ≤ a' := by omega
   by_cases hord : v ≤ 5 ∨ v ≤ k - 5
   · have hcase := hordinary hvpos hord
     have hcase' := hordinary' hvpos hord
@@ -34,8 +26,9 @@ theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
     unfold IsOrdinaryLevelLine at hcase hcase'
     rcases hcase with hcase | hcase | hcase <;>
       rcases hcase' with hcase' | hcase' | hcase' <;> omega
+  -- The only exceptional transition not excluded by geometry is diagonal.
   have hcase := hexceptional hq (by omega) (by omega)
-  have hq4 : 4 ≤ q := by rcases hcase with hcase | hcase <;> omega
+  have hq4 : 4 ≤ q := by omega
   have hcase' := hexceptional' (by omega) (by omega) (by omega)
   clear hordinary hordinary' hexceptional hexceptional'
   rcases hcase with hcase | hcase <;> rcases hcase' with hcase' | hcase' <;> try omega
