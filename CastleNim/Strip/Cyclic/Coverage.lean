@@ -40,7 +40,7 @@ theorem hitsOffset_of_lt (k q a b m : ℤ) (hk : 5 ≤ k) (hq : 3 ≤ q)
   · let a' := if b' < b then a - 1 else b - 1
     refine ⟨a', b', ?_, ?_⟩
     · unfold IsMove; dsimp [a', b'] at *; split <;> omega
-    · apply hline <;> dsimp [a', b'] at * <;> (repeat' first | omega | split)
+    · apply hline <;> dsimp [a', b'] at * <;> omega
   by_cases ho : v ≤ 5 ∨ v ≤ k - 5
   · rcases hordinary (by omega) ho with h | h | ⟨ha_eq, hb_lower, hb_bound, hleft, _⟩
     · omega

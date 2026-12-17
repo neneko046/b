@@ -190,10 +190,10 @@ theorem stripOffset_nonneg (k q r₁ r₂ : ℤ) (hk : 0 < k) :
   have hn : 1 ≤ k + 2 - b := by omega
   split
   · unfold Strip.smallLayerOffset
-    repeat' first | omega | split
+    omega
   · unfold Strip.Cyclic.orderedOffset Strip.Cyclic.layerBandOffset
       Strip.Stationary.bandOffset stripBaseOffset transientRidgeOffset
-    repeat' first | omega | split
+    omega
 
 theorem infiniteGrundyFormulaInt_nonneg (k a b : ℤ) (hk : 0 < k) :
     0 ≤ infiniteGrundyFormulaInt k a b := by

@@ -89,9 +89,9 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : ℤ)
         (q₁' = 1 ∧ q₂' = 3 ∧ r₁' = r₁) ∨ (q₁' = 2 ∧ q₂' = 2) ∨
         (q₁' = 3 ∧ q₂' = 2 ∧ r₂' = r₂ ∧ r₁' < r₁) := by omega
     rcases hg with ⟨rfl, rfl, hcase⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl, rfl, hcase⟩ <;>
-      simp [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity, quotientOneValue,
-        boundaryStripValue, Int.max_def] at hv ⊢ <;>
-      (repeat' first | omega | split at hv | split)
+      simp only [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity,
+        quotientOneValue, boundaryStripValue, Int.reduceEq, Int.reduceLE, true_and, false_and,
+        ite_true, ite_false] at hv <;> omega
   · intro hm
     simp only [Int.max_def] at hm
     by_cases hcommon : m ≤ c + 2 ∨ QuotientOneRowImage k r₁ r₂ m
@@ -109,7 +109,7 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : ℤ)
     refine ⟨3, 2, 0, r₂,
       by unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockShift; omega, ?_⟩
     simp [boundaryBlockValue, boundaryStripValue, hrev.2, hrev.1,
-      show c = 1 by omega, Int.max_def]
+      show c = 1 by omega]
 
 -- At any ordered nonstrip source, the corrected source value is unchanged.
 theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip
@@ -158,9 +158,9 @@ theorem blockValue_le_two_of_boundaryBlockValue_ne
   · have hv := Formula.stripOffset_nonneg k 2 r₁' r₂' (by omega)
     have hv' := Formula.stripOffset_nonneg k 2 r₂' r₁' (by omega)
     rcases htarget with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-      simp [boundaryBlockValue, boundaryStripValue, blockValue, orderedBlockValue,
-        quotientParity, adjacentStripValue] at hd ⊢ <;>
-      (repeat' first | omega | split at hd | split)
+      simp only [boundaryBlockValue, boundaryStripValue, blockValue, orderedBlockValue,
+        quotientParity, adjacentStripValue, Int.reduceEq, Int.reduceLE, true_and,
+        false_and, ite_true, ite_false] at hd ⊢ <;> omega
 
 -- No separate nonstrip hypothesis: use the original source-height theorem.
 theorem isMex_boundaryBlockValue

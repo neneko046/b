@@ -16,7 +16,8 @@ namespace CastleNim.Strip.Cyclic
 def IsValidPair (k a b : ℤ) : Prop :=
   0 ≤ a ∧ a + 2 ≤ b ∧ b < k + 2 ∧ b - a ≤ k
 
-/-- Both pairs use ordered representatives; a wrap or reordering may change endpoint correspondence. -/
+/-- Both pairs use ordered representatives; a wrap or reordering may change
+    endpoint correspondence. -/
 def IsMove (k a b a' b' : ℤ) : Prop :=
   (1 ≤ a ∧ a' = a - 1 ∧ a + 1 ≤ b' ∧ b' ≤ b - 1) ∨
   (a = 0 ∧ 1 ≤ a' ∧ a' ≤ b - 1 ∧ b' = k + 1) ∨
@@ -60,7 +61,7 @@ theorem orderedOffset_eq_margin_of_gap_le_five
     orderedOffset k q a b = k + 2 - b := by
   simp (disch := omega) only [orderedOffset, layerBandOffset,
     stripBaseOffset, Stationary.bandOffset, ite_eq_left, ite_eq_right,
-    Int.max_eq_right] <;> omega
+    Int.max_eq_right]; omega
 
 open CastleNim
 open CastleNim.Strip.Stationary
@@ -103,7 +104,7 @@ theorem sub_le_orderedOffset_of_six_le_gap (k q a b : ℤ)
     k - 3 - a ≤ orderedOffset k q a b := by
   unfold orderedOffset layerBandOffset stripBaseOffset Stationary.bandOffset transientRidgeOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right]
-  repeat' first | omega | split
+  omega
 
 -- Only changed labels above the source's mex can occur on a same-layer ray.
 theorem offset_eq_or_lt_of_same_layer_move (k q r₁ r₂ r' : ℤ) (hq : 3 ≤ q)

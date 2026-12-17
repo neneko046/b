@@ -66,6 +66,6 @@ theorem orderedOffset_eq_ordinary_iff (k q a b v : ℤ)
     rcases h with h | ⟨hv5, hb, hleft | ⟨ha1, hq3⟩⟩ | ⟨haeq, hb_lower, hb_bound, hq3, hq4⟩ <;>
       unfold orderedOffset layerBandOffset stripBaseOffset Stationary.bandOffset <;>
       simp (disch := omega) only [ite_eq_left, ite_eq_right, Int.max_eq_left, Int.max_eq_right] <;>
-      (repeat' first | contradiction | omega | split)
+      omega
 
 end CastleNim.Strip.Cyclic

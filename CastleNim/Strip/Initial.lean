@@ -43,11 +43,13 @@ theorem blockValue_two_three (k r₁ r₂ : ℤ) (hk : 2 ≤ k)
   by_cases h : r₂ < r₁
   · rw [ite_eq_left h, blockValue_adjacent_strip k 2 3 r₁ r₂ (by omega) rfl h]
     by_cases hk4 : k ≤ 4
-    · rcases (show k = 2 ∨ k = 3 ∨ k = 4 by omega) with rfl | rfl | rfl <;>
-        simp [stripOffset, layerOffset, Stationary.onRepresentatives, smallLayerOffset, value] <;>
-        (repeat' first | omega | split)
+    · have hsmall : ∀ a ∈ Finset.Ico (0 : ℤ) k, ∀ b ∈ Finset.Ico 0 a,
+          4 + stripOffset k 2 a b = value k a b := by
+        rcases (show k = 2 ∨ k = 3 ∨ k = 4 by omega) with rfl | rfl | rfl <;> decide
+      exact hsmall r₁ (Finset.mem_Ico.mpr hr₁) r₂ (Finset.mem_Ico.mpr ⟨hr₂.1, h⟩)
     · rw [stripOffset_two k r₁ r₂ (by omega) hr₂.1 h hr₁.2]
-      simp (disch := omega) [value] <;> (repeat' first | omega | split)
+      unfold value
+      omega
   · rw [ite_eq_right h, blockValue_eq_quotientParity k 2 3 r₁ r₂ (by omega) (by omega) (by omega)]
     rfl
 
@@ -68,7 +70,7 @@ theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) (hk : 2 ≤ k)
     rw [blockValue_comm k 3 2 r₁' r₂, blockValue_two_three k r₂ r₁' hk hr₂' hr₁']
   all_goals
     unfold value
-    repeat' first | omega | split
+    omega
 
 /-- One inverse witness rule for all initial-layer widths. -/
 private theorem initial_witness (k r₁ r₂ m : ℤ) (hk : 2 ≤ k)
@@ -92,17 +94,16 @@ private theorem initial_witness (k r₁ r₂ m : ℤ) (hk : 2 ≤ k)
     have hr₁' : 0 ≤ r₁' ∧ r₁' < r₂ := by
       dsimp [r₁']
       unfold value at hm
-      repeat' first | omega | split | split at hm
-    refine ⟨3, 2, r₁', r₂, ?_, ?_, ?_, ?_⟩ <;>
-      first
-      | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega)
-      | (apply (lexLE_iff _ _ _ _).2; omega)
-      | skip
-    change blockValue k 2 3 r₂ r₁' = m
-    rw [blockValue_two_three k r₂ r₁' hk (by omega) (by omega), ite_eq_left hr₁'.2]
-    dsimp [r₁']
-    unfold value at hm ⊢
-    repeat' first | omega | split | split at hm
+      omega
+    refine ⟨3, 2, r₁', r₂, ?_, ?_, ?_, ?_⟩
+    · unfold IsBlockMove CastleNim.Block.IsBlockShift; omega
+    · apply (lexLE_iff _ _ _ _).2; omega
+    · apply (lexLE_iff _ _ _ _).2; omega
+    · change blockValue k 2 3 r₂ r₁' = m
+      rw [blockValue_two_three k r₂ r₁' hk (by omega) (by omega), ite_eq_left hr₁'.2]
+      dsimp [r₁']
+      unfold value at hm ⊢
+      repeat' first | omega | split
 
 theorem mexWithHeightBound (k r₁ r₂ : ℤ) (hk : 2 ≤ k)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :

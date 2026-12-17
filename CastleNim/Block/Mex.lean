@@ -48,7 +48,7 @@ theorem initialStrip_common_witness
       refine ⟨1, 3, r₁, m - 2, ?_, ?_, ?_, ?value2, by omega⟩
       case value2 =>
         rw [blockValue_one_left k 3 r₁ (m - 2) (by omega)]
-        simp [quotientOneValue] <;> omega
+        simp [quotientOneValue]; omega
   case' inr =>
     obtain ⟨r₂', hrlo, hrhi, he⟩ :=
       (quotientOneValue_two_image_iff k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
@@ -91,7 +91,7 @@ theorem parity_witness
       LexLE (q₁ - δ₁) r₁' q₂ r₂ ∧ LexLE (q₂ - δ₂) r₂' q₂ r₂ := by
     unfold IsBlockMove IsBlockShift; simp only [lexLE_iff]
     dsimp only [r₁', r₂']
-    repeat' first | omega | split
+    omega
   refine ⟨q₁ - δ₁, q₂ - δ₂, r₁', r₂', hmove, hcap₁, hcap₂, ?_⟩
   rw [blockValue_eq_quotientParity k _ _ _ _ hlo hle hstrip]
   unfold quotientParity

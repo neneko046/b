@@ -59,11 +59,13 @@ private theorem layerOffset_eq_cyclicOffset (k q : ℤ) (hk : 5 ≤ k) :
   funext x y
   simp [layerOffset, Cyclic.offset, onRepresentatives, show ¬ k ≤ 4 by omega]
 
-theorem cyclicMexAt_layerOffset (k q t d : ℤ) (hq : 3 ≤ q) (hd : 2 ≤ d) (hdk : d ≤ k) :
+theorem cyclicMexAt_layerOffset (k q t d : ℤ) (hq : 3 ≤ q)
+    (hd : 2 ≤ d) (hdk : d ≤ k) :
     CyclicMexAt (layerOffset k q) (layerOffset k (q - 1)) k t d := by
   by_cases hk4 : k ≤ 4
   · exact cyclicMexAt_layerOffset_of_le_four k q t d hk4 hq hd hdk
-  · rw [layerOffset_eq_cyclicOffset k q (by omega), layerOffset_eq_cyclicOffset k (q - 1) (by omega)]
+  · rw [layerOffset_eq_cyclicOffset k q (by omega),
+      layerOffset_eq_cyclicOffset k (q - 1) (by omega)]
     exact Cyclic.cyclicMexAt_offset k q t d (by omega) hq hd hdk
 
 private theorem layerOffset_eq_or_lt_of_same_layer_move (k q r₁ r₂ r' : ℤ) (hq : 3 ≤ q)
@@ -75,13 +77,15 @@ private theorem layerOffset_eq_or_lt_of_same_layer_move (k q r₁ r₂ r' : ℤ)
   dsimp only
   by_cases hk4 : k ≤ 4
   · exact Or.inl (layerOffset_eq_prev_of_le_four k q r₁ r₂ r' hk4 hq hr' hr'lt hrlt hr₁k)
-  · rw [layerOffset_eq_cyclicOffset k q (by omega), layerOffset_eq_cyclicOffset k (q - 1) (by omega)]
+  · rw [layerOffset_eq_cyclicOffset k q (by omega),
+      layerOffset_eq_cyclicOffset k (q - 1) (by omega)]
     exact Cyclic.offset_eq_or_lt_of_same_layer_move k q r₁ r₂ r' hq hr' hr'lt hrlt hr₁k
 
 theorem stripMexAt (k q r₁ r₂ : ℤ) (hq : 3 ≤ q) (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
     StripMexAt k q r₁ r₂ := by
   exact stripMexAt_of_cyclic_successors k q r₁ r₂ hr₂ hr₁k
-    (fun r' hr' hr'lt => layerOffset_eq_or_lt_of_same_layer_move k q r₁ r₂ r' hq hr' hr'lt hrlt hr₁k)
+    (fun r' hr' hr'lt =>
+      layerOffset_eq_or_lt_of_same_layer_move k q r₁ r₂ r' hq hr' hr'lt hrlt hr₁k)
     (cyclicMexAt_layerOffset k q _ _ hq (by omega) (by omega))
 
 end CastleNim.Strip
