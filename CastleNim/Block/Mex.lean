@@ -56,7 +56,7 @@ theorem initialStrip_common_witness
     case value => rwa [blockValue_one_left k 2 r₁ r₂' (by omega)]
   all_goals first
     | (unfold IsBlockMove IsBlockShift; omega)
-    | (simp only [lexLE_iff]; omega)
+    | (apply (lexLE_iff _ _ _ _).2; omega)
 
 /-- Ordinary blocks and later strips share the same capped parity witnesses. -/
 theorem parity_witness
@@ -71,7 +71,7 @@ theorem parity_witness
   by_cases hs : m / 2 = q₁ % 2 ∧ m % 2 = 1
   · have hstrip : q₂ = q₁ + 1 ∧ r₂ < r₁ := by omega
     refine ⟨q₂, q₁, r₂, r₂, by unfold IsBlockMove IsBlockShift; omega,
-      by simp only [lexLE_iff]; omega, by simp only [lexLE_iff]; omega, ?_⟩
+      by apply (lexLE_iff _ _ _ _).2; omega, by apply (lexLE_iff _ _ _ _).2; omega, ?_⟩
     rw [blockValue_comm k q₂ q₁ r₂ r₂,
       blockValue_eq_quotientParity k q₁ q₂ r₂ r₂ hq₁ hqle (by omega)]
     unfold quotientParity

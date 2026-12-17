@@ -26,7 +26,7 @@ theorem stripHits_and_caps_of_blockValue_eq
   have hg := (blockValue_ge_four_iff_adjacent k q₁' q₂' r₁' r₂'
     (by omega) (by omega) (by omega)).1 (by omega)
   refine ⟨?_,
-    by simp only [lexLE_iff]; omega, by simp only [lexLE_iff]; omega⟩
+    by apply (lexLE_iff _ _ _ _).2; omega, by apply (lexLE_iff _ _ _ _).2; omega⟩
   rw [stripHits_iff]
   have hcases :
       (q₁' = q - 1 ∧ q₂' = q ∧ r₁' = r₁ ∧ r₂ ≤ r₂' ∧ r₂' < r₁) ∨

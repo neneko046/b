@@ -89,7 +89,7 @@ private theorem low_quotient_witness
     refine ⟨0, q₂ - δ, r₁, r₂', ?_, ?_, ?_, ?_⟩ <;>
       first
       | (unfold IsBlockMove IsBlockShift; dsimp [δ] at *; omega)
-      | (simp only [lexLE_iff]; dsimp [δ] at *; omega)
+      | (apply (lexLE_iff _ _ _ _).2; dsimp [δ] at *; omega)
       | skip
     rw [blockValue_zero_left k (q₂ - δ) r₁ r₂' (by dsimp [δ]; omega), ite_eq_right (by omega)]
     dsimp [δ]
@@ -110,7 +110,7 @@ private theorem low_quotient_witness
       dsimp [r₁']
       split <;> omega
     refine ⟨1, 0, r₁', r₂, by unfold IsBlockMove IsBlockShift; omega,
-      by simp only [lexLE_iff]; omega, by simp only [lexLE_iff]; omega, ?_⟩
+      by apply (lexLE_iff _ _ _ _).2; omega, by apply (lexLE_iff _ _ _ _).2; omega, ?_⟩
     rw [blockValue_comm k 1 0 r₁' r₂, blockValue_zero_left k 1 r₂ r₁' (by omega)]
     dsimp [r₁']
     repeat' first | omega | split
@@ -121,7 +121,7 @@ private theorem low_quotient_witness
   obtain ⟨q₁', r₁', hrow, hrlo, hrhi, he⟩ :=
     quotientOne_prev_witness k q₂ r₁ r₂ m (by omega) hr₁ hr₂ ⟨by omega, hm⟩
   exact ⟨q₁', q₂ - 1, r₁', r₂, by unfold IsBlockMove IsBlockShift; omega,
-    by simp only [lexLE_iff]; omega, by simp only [lexLE_iff]; omega, he⟩
+    by apply (lexLE_iff _ _ _ _).2; omega, by apply (lexLE_iff _ _ _ _).2; omega, he⟩
 
 /-- Ordinary moves flip at least one parity bit. Exceptional targets
     are excluded by their lower bounds, before looking at their exact value.
