@@ -2,6 +2,7 @@ module
 
 public import CastleNim.Formula
 public import Mathlib.Data.Int.Interval
+public import Mathlib.Data.Int.ModEq
 
 /-!
 # Ray Mex
@@ -150,12 +151,35 @@ theorem stripMexAt_of_cyclic_successors (k q r₁ r₂ : ℤ) (hr₂ : 0 ≤ r�
 
 namespace Stationary
 
--- Circular normalization follows directly from the representative chart.
+/-- The representative chart depends only on the two residue classes. -/
+theorem onRepresentatives_congr (k : ℤ) (f : ℤ → ℤ → ℤ)
+    {x x' y y' : ℤ} (hx : x ≡ x' [ZMOD k + 2]) (hy : y ≡ y' [ZMOD k + 2]) :
+    onRepresentatives k f x y = onRepresentatives k f x' y' := by
+  unfold onRepresentatives
+  rw [hx.eq, hy.eq]
+
+/-- Changing the starting representative by a multiple of the period preserves the mex. -/
+theorem cyclicMexAt_modEq_iff (f g : ℤ → ℤ → ℤ) (k d : ℤ) {t t' : ℤ}
+    (h : t ≡ t' [ZMOD k + 2]) :
+    CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k t d ↔
+      CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k t' d := by
+  have hsrc := onRepresentatives_congr k f h (h.sub_right d)
+  have hfirst : (fun j : ℤ => onRepresentatives k g (t - d - 1) (t - d - 1 + j)) =
+      (fun j : ℤ => onRepresentatives k g (t' - d - 1) (t' - d - 1 + j)) := by
+    funext j
+    exact onRepresentatives_congr k g ((h.sub_right d).sub_right 1)
+      (((h.sub_right d).sub_right 1).add_right j)
+  have hsecond : (fun j : ℤ => onRepresentatives k g (t - 1) (t - 1 - j)) =
+      (fun j : ℤ => onRepresentatives k g (t' - 1) (t' - 1 - j)) := by
+    funext j
+    exact onRepresentatives_congr k g (h.sub_right 1) ((h.sub_right 1).sub_right j)
+  unfold CyclicMexAt
+  rw [hsrc, hfirst, hsecond]
+
 theorem cyclicMexAt_emod_iff (f g : ℤ → ℤ → ℤ) (k t d : ℤ) :
     CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k t d ↔
-      CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k (t % (k + 2)) d := by
-  simp only [CyclicMexAt, OffsetMex, hitsOffset_iff, onRepresentatives, Int.sub_eq_add_neg,
-    Int.add_assoc, Int.emod_add_emod, Int.emod_emod]
+      CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k (t % (k + 2)) d :=
+  cyclicMexAt_modEq_iff f g k d (Int.mod_modEq t (k + 2)).symm
 
 end Stationary
 

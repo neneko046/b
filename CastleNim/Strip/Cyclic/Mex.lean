@@ -56,7 +56,7 @@ private theorem cyclicMexAt_of_swap (k q t d : ℤ) :
     CyclicMexAt (offset k q) (offset k (q - 1)) k (t - d) (k + 2 - d) →
     CyclicMexAt (offset k q) (offset k (q - 1)) k t d := by
   have hperiod (x : ℤ) : (x - (k + 2)) % (k + 2) = x % (k + 2) := by
-    rw [Int.sub_emod, Int.emod_self, Int.sub_zero, Int.emod_emod]
+    exact (Int.sub_modulus_modEq_iff.mpr (Int.ModEq.refl x)).eq
   have he₁ : t - d - (k + 2 - d) = t - (k + 2) := by omega
   have he₂ : t - (k + 2) - 1 = t - 1 - (k + 2) := by omega
   have he₃ (j : ℤ) : t - 1 - (k + 2) + j = t - 1 - (k + 2 - j) := by omega
@@ -87,8 +87,9 @@ theorem cyclicMexAt_of_noEqualOffset_of_witness
   · simpa only [show t' - (t' - d) = d by omega] using
       hordered (t' - d) t' (by unfold IsValidPair; omega)
   · apply cyclicMexAt_of_swap
-    apply (cyclicMexAt_emod_iff _ _ k (t' - d) (k + 2 - d)).mpr
-    rw [emod_negative (k + 2) (t' - d) (by omega) (by omega)]
+    have hwrap : t' - d ≡ t' - d + (k + 2) [ZMOD k + 2] :=
+      Int.add_modEq_right.symm
+    apply (cyclicMexAt_modEq_iff _ _ k (k + 2 - d) hwrap).mpr
     change CyclicMexAt (offset k q) (offset k (q - 1)) k
       (t' - d + (k + 2)) (k + 2 - d)
     simpa only [show t' - d + (k + 2) - t' = k + 2 - d by omega] using
