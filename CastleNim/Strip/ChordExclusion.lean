@@ -23,15 +23,15 @@ theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
     clear hordinary hordinary' hexceptional hexceptional' hsrcval he
     unfold IsOrdinaryLevelLine at hcase hcase'
     omega
-  have hcase := hexceptional hq (by omega) (by omega)
-  have hcase' := hexceptional' (by omega) (by omega) (by omega)
-  clear hordinary hordinary' hexceptional hexceptional'
-  obtain ⟨haeq, hbeq, hd, hd', hsum⟩ :
-      a' = a - 1 ∧ b' = b - 1 ∧ b - a = 6 ∧ b' - a' = 6 ∧ a + (k + 2 - b) ≤ v := by omega
-  rw [hd] at hsrcval
-  rw [hd', haeq, show k + 2 - b' = k + 2 - b + 1 by omega] at he
-  have hlt := (ridge_residual_iff q a (k + 2 - b) v (by omega) (by omega)
-    (by omega) (by omega) (by omega)).2 (Or.inr ⟨by omega, he⟩)
-  omega
+  · have hcase := hexceptional hq (by omega) (by omega)
+    have hcase' := hexceptional' (by omega) (by omega) (by omega)
+    clear hordinary hordinary' hexceptional hexceptional'
+    obtain ⟨haeq, hbeq, hd, hd', hsum⟩ :
+        a' = a - 1 ∧ b' = b - 1 ∧ b - a = 6 ∧ b' - a' = 6 ∧ a + (k + 2 - b) ≤ v := by omega
+    rw [hd] at hsrcval
+    rw [hd', haeq, show k + 2 - b' = k + 2 - b + 1 by omega] at he
+    have hlt := (ridge_residual_iff q a (k + 2 - b) v (by omega) (by omega)
+      (by omega) (by omega) (by omega)).2 (Or.inr ⟨by omega, he⟩)
+    omega
 
 end CastleNim.Strip.Chord.Direct
