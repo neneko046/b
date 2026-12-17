@@ -200,7 +200,7 @@ theorem isMex_boundaryBlockValue
         ((hsameLabel q₁' q₂' r₁' r₂' _ hm (by omega)).2 he)
     · intro m hm0 hm
       obtain ⟨q₁', q₂', r₁', r₂', hblockMove, hcap₁, hcap₂, hval⟩ := hwit m hm0 hm
-      have hcap : LexLE q₂ r₂ 3 c := hin₂.2.2.2
+      have hcap : LexLE q₂ r₂ 3 c := (lexLE_iff q₂ r₂ 3 c).2 hin₂.2.2.2
       have hmove :=
         (isBoundaryBlockMove_iff k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂').2
           ⟨hblockMove, hcap₁.trans hcap, hcap₂.trans hcap⟩
