@@ -3,6 +3,9 @@ module
 public import CastleNim.Formula
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.Int.ModEq
+import Mathlib.Algebra.Order.Group.Pointwise.Interval
+import Mathlib.Order.Interval.Set.SuccPred
+import Mathlib.Order.SuccPred.Int
 
 /-!
 # Ray Mex
@@ -53,25 +56,15 @@ theorem OffsetMex.congr {n : ℤ} {hits hits' : ℤ → Prop}
   ⟨fun he => hm.1 ((h n (by omega)).1 he),
     fun m hlo hhi => (h m (by omega)).2 (hm.2 m hlo hhi)⟩
 
--- Reflection reverses an integer interval, including the empty-interval case.
-private theorem image_Icc_reflect (c a b : ℤ) (f : ℤ → ℤ) :
-    (Finset.Icc a b).image (fun j => f (c - j)) =
-      (Finset.Icc (c - b) (c - a)).image f := by
-  ext m
-  simp only [Finset.mem_image, Finset.mem_Icc, and_assoc]
-  constructor <;> rintro ⟨j, hlo, hhi, he⟩ <;>
-    exact ⟨c - j, by omega, by omega,
-      by simpa only [show c - (c - j) = j by omega] using he⟩
-
 -- Endpoint reversal exchanges the rays by the involution j ↦ k + 2 - j.
 theorem rayOffsets_reverse (k d : ℤ) (first second : ℤ → ℤ) :
     rayOffsets k (k + 2 - d) (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j)) =
       rayOffsets k d first second := by
-  unfold rayOffsets
-  rw [image_Icc_reflect (k + 2) 2 (k + 2 - d) second,
-    image_Icc_reflect (k + 2) (k + 2 - d) k first,
+  apply Finset.coe_injective
+  simp only [rayOffsets, Finset.coe_union, Finset.coe_image, Finset.coe_Icc,
+    ← Set.image_image, Set.image_const_sub_Icc,
     show k + 2 - (k + 2 - d) = d by omega, show k + 2 - 2 = k by omega,
-    show k + 2 - k = 2 by omega, Finset.union_comm]
+    show k + 2 - k = 2 by omega, Set.union_comm]
 
 theorem hitsOffset_reverse_iff (k d m : ℤ) (first second : ℤ → ℤ) :
     HitsOffset k (k + 2 - d) (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j)) m ↔
@@ -132,51 +125,43 @@ theorem stripMexAt_of_cyclic_successors (k q r₁ r₂ : ℤ) (hr₂ : 0 ≤ r�
     rw [show q - 1 - (r₁ + 1 - j) - 3 = q - r₁ - 5 + j by omega,
       show q - 1 - r₁ - 4 = q - r₁ - 5 by omega]
     exact Stationary.onRepresentatives_comm k _ _ _
-  -- The second ray traverses the single unwrapped interval [r₁, k + r₂).
-  have hb (j m : ℤ) (hj : r₁ - r₂ + 1 ≤ j ∧ j ≤ k) (hle : m ≤ stripOffset k q r₁ r₂) :
-      (if j ≤ k - r₂ then stripOffset k (q - 1) (r₂ + j - 1) r₂ = m
-        else stripOffset k q r₂ (r₂ + j - 1 - k) = m) ↔
-      layerOffset k (q - 1) (q - r₂ - 4) (q - r₂ - 4 - j) = m := by
-    split
-    · unfold stripOffset
-      rw [show q - 1 - r₂ - 3 = q - r₂ - 4 by omega,
-        show q - 1 - (r₂ + j - 1) - 4 = q - r₂ - 4 - j by omega]
-    · have h := hcmp (r₂ + j - 1 - k) (by omega) (by omega)
-      dsimp only at h
-      unfold stripOffset at hle ⊢
-      rw [show q - (r₂ + j - 1 - k) - 3 = (q - r₂ - 4 - j) + (k + 2) by omega] at h ⊢
-      simp only [layerOffset, Stationary.onRepresentatives, ← Int.emod_eq_add_self_emod,
-        Int.min_comm, Int.max_comm] at h hle ⊢
-      omega
+  have hb (j : ℤ) : stripOffset k (q - 1) (j + (r₂ - 1)) r₂ =
+      layerOffset k (q - 1) (q - r₂ - 4) (q - r₂ - 4 - j) := by
+    unfold stripOffset
+    congr 1 <;> omega
   unfold CyclicMexAt at hm
   rw [show q - r₂ - 3 - (r₁ - r₂ + 1) = q - r₁ - 4 by omega,
     show q - r₂ - 3 - 1 = q - r₂ - 4 by omega, show q - r₁ - 4 - 1 = q - r₁ - 5 by omega] at hm
   unfold StripMexAt
   apply OffsetMex.congr _ hm
   intro m hle
-  simp only [StripHits, stripOffsets, HitsOffset, rayOffsets, ← ha]
-  have hI : Finset.Icc r₂ (r₁ - 1) = Finset.Ico r₂ r₁ := by
-    ext x
-    simp only [Finset.mem_Icc, Finset.mem_Ico]
-    omega
-  rw [image_Icc_reflect (r₁ + 1) 2 (r₁ - r₂ + 1) (stripOffset k (q - 1) r₁),
-    show r₁ + 1 - (r₁ - r₂ + 1) = r₂ by omega, show r₁ + 1 - 2 = r₁ - 1 by omega, hI]
-  simp only [Finset.mem_union]
-  apply or_congr Iff.rfl
-  simp only [Finset.mem_image, Finset.mem_Icc, Finset.mem_Ico, and_assoc]
-  constructor
-  · rintro (⟨r', hlo, hhi, he⟩ | ⟨r', hlo, hhi, he⟩)
-    · refine ⟨r' - r₂ + 1, by omega, by omega, (hb _ m (by omega) hle).1 ?_⟩
-      simpa only [ite_eq_left (by omega : r' - r₂ + 1 ≤ k - r₂),
-        show r₂ + (r' - r₂ + 1) - 1 = r' by omega] using he
-    · refine ⟨k + r' - r₂ + 1, by omega, by omega, (hb _ m (by omega) hle).1 ?_⟩
-      simpa only [ite_eq_right (by omega : ¬ k + r' - r₂ + 1 ≤ k - r₂),
-        show r₂ + (k + r' - r₂ + 1) - 1 - k = r' by omega] using he
-  · rintro ⟨j, hlo, hhi, he⟩
-    have h := (hb j m ⟨hlo, hhi⟩ hle).2 he
-    split at h
-    · exact Or.inl ⟨r₂ + j - 1, by omega, by omega, h⟩
-    · exact Or.inr ⟨r₂ + j - 1 - k, by omega, by omega, h⟩
+  simp only [StripHits, stripOffsets, HitsOffset, rayOffsets, ← ha, ← hb,
+    ← Finset.mem_coe, Finset.coe_union, Finset.coe_image, Finset.coe_Ico, Finset.coe_Icc,
+    ← Set.image_image, Set.image_const_sub_Icc,
+    show r₁ + 1 - (r₁ - r₂ + 1) = r₂ by omega,
+    show r₁ + 1 - 2 = Order.pred r₁ by change _ = r₁ - 1; omega, Set.Icc_pred_right_eq_Ico]
+  rw [← Set.image_image (fun r => stripOffset k (q - 1) r r₂) (· + (r₂ - 1)),
+    Set.image_add_const_Icc, show r₁ - r₂ + 1 + (r₂ - 1) = r₁ by omega,
+    show k + (r₂ - 1) = Order.pred (k + r₂) by change _ = k + r₂ - 1; omega,
+    Set.Icc_pred_right_eq_Ico]
+  -- Split the translated second ray at k and shift its wrapped part back to [0, r₂).
+  rw [← Set.Ico_union_Ico_eq_Ico (le_of_lt hr₁k) (by omega : k ≤ k + r₂), Set.image_union,
+    ← show (k + ·) '' Set.Ico 0 r₂ = Set.Ico k (k + r₂) by
+      rw [Set.image_const_add_Ico, add_zero], Set.image_image]
+  simp only [Set.mem_union, Set.mem_image, Set.mem_Ico]
+  apply or_congr Iff.rfl (or_congr Iff.rfl ?_)
+  apply exists_congr
+  intro r
+  apply and_congr_right
+  intro hr
+  have h := hcmp r hr.1 hr.2
+  dsimp only at h
+  unfold stripOffset
+  rw [show q - 1 - r₂ - 3 = q - r₂ - 4 by omega,
+    show q - 1 - (k + r) - 4 = (q - r - 3) - (k + 2) by omega]
+  simp only [layerOffset, Stationary.onRepresentatives, Int.sub_emod_right,
+    Int.min_comm, Int.max_comm] at h hle ⊢
+  omega
 
 namespace Stationary
 
@@ -192,18 +177,10 @@ theorem cyclicMexAt_modEq_iff (f g : ℤ → ℤ → ℤ) (k d : ℤ) {t t' : �
     (h : t ≡ t' [ZMOD k + 2]) :
     CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k t d ↔
       CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k t' d := by
-  have hsrc := onRepresentatives_congr k f h (h.sub_right d)
-  have hfirst : (fun j : ℤ => onRepresentatives k g (t - d - 1) (t - d - 1 + j)) =
-      (fun j : ℤ => onRepresentatives k g (t' - d - 1) (t' - d - 1 + j)) := by
-    funext j
-    exact onRepresentatives_congr k g ((h.sub_right d).sub_right 1)
-      (((h.sub_right d).sub_right 1).add_right j)
-  have hsecond : (fun j : ℤ => onRepresentatives k g (t - 1) (t - 1 - j)) =
-      (fun j : ℤ => onRepresentatives k g (t' - 1) (t' - 1 - j)) := by
-    funext j
-    exact onRepresentatives_congr k g (h.sub_right 1) ((h.sub_right 1).sub_right j)
-  unfold CyclicMexAt
-  rw [hsrc, hfirst, hsecond]
+  simp only [CyclicMexAt, onRepresentatives_congr k f h (h.sub_right d),
+    (fun j => onRepresentatives_congr k g ((h.sub_right d).sub_right 1)
+      (((h.sub_right d).sub_right 1).add_right j)),
+    (fun j => onRepresentatives_congr k g (h.sub_right 1) ((h.sub_right 1).sub_right j))]
 
 theorem cyclicMexAt_emod_iff (f g : ℤ → ℤ → ℤ) (k t d : ℤ) :
     CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k t d ↔
