@@ -58,8 +58,8 @@ private theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) (hk : 2 ≤ k
     (hm : IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂') :
     blockValue k q₁' q₂' r₁' r₂' ≠ blockValue k 2 3 r₁ r₂ := by
   rw [blockValue_two_three k r₁ r₂ hk (by omega) (by omega), ite_eq_left hrlt]
-  obtain ⟨_, _, hr₁', hr₂', hm⟩ := hm
-  unfold IsBlockShift at hm
+  obtain ⟨_, _, hr₁', hr₂', hm⟩ := isBlockMove_iff.mp hm
+  simp only [isBlockShift_iff_cases] at hm
   have hg : q₁' = 1 ∨ (q₁' = 2 ∧ q₂' = 2) ∨
       (q₁' = 3 ∧ q₂' = 2 ∧ r₂' = r₂ ∧ r₁' < r₁) := by omega
   rcases hg with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl, hkeep, _⟩
@@ -96,7 +96,7 @@ private theorem initial_witness (k r₁ r₂ m : ℤ) (hk : 2 ≤ k)
       unfold value at hm
       omega
     refine ⟨3, 2, r₁', r₂, ?_, ?_, ?_, ?_⟩
-    · unfold IsBlockMove CastleNim.Block.IsBlockShift; omega
+    · rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega
     · apply (lexLE_iff _ _ _ _).2; omega
     · apply (lexLE_iff _ _ _ _).2; omega
     · change blockValue k 2 3 r₂ r₁' = m
@@ -108,6 +108,7 @@ private theorem initial_witness (k r₁ r₂ m : ℤ) (hk : 2 ≤ k)
 private theorem mexWithHeightBound (k r₁ r₂ : ℤ) (hk : 2 ≤ k)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
     Block.MexWithHeightBound k 2 3 r₁ r₂ 3 (max r₂ (if k ≤ 3 then 1 else 2)) := by
+  rw [Block.mexWithHeightBound_iff]
   exact ⟨fun q₁' q₂' r₁' r₂' hm => no_hit k r₁ r₂ q₁' q₂' r₁' r₂' hk hr₂ hrlt hr₁k hm,
     fun m hm0 hm => initial_witness k r₁ r₂ m hk hr₂ hrlt hr₁k hm0 hm⟩
 
@@ -120,10 +121,9 @@ theorem mexAtWitnessCap (k r₁ r₂ : ℕ) (hk : 0 < k)
     split <;> omega
   rw [show 2 * k + k + r₂ = 3 * k + r₂ by omega]
   apply Block.mexAtWitnessCap_of_heightBound k 2 3 r₁ r₂ 3 capr hk hr₁k (by omega) hcapr
-  · unfold witnessCap
+  · rw [witnessCap_eq_of_height_ge k _ (by omega) (by dsimp; omega)]
     dsimp [capr]
-    rw [Nat.max_eq_right (show 2 * k + r₁ ≤ 3 * k + r₂ by omega),
-      ite_eq_right (show ¬ (k ≤ 1 ∨ 3 * k + r₂ < 3 * k) by omega)]
+    rw [Nat.max_eq_right (show 2 * k + r₁ ≤ 3 * k + r₂ by omega)]
     by_cases h : k ≤ 3 <;> simp [h] <;> omega
   · exact mexWithHeightBound k r₁ r₂ (by omega) (by omega) (by omega) (by omega)
 

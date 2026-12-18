@@ -16,6 +16,7 @@ public section
 namespace CastleNim
 
 private theorem mexAtWitnessCap_zero (p : ℕ × ℕ) : MexAtWitnessCap 0 p := by
+  rw [mexAtWitnessCap_iff, mexWithHeightBound_iff]
   constructor
   · intro p' hmove
     rw [isMove_iff] at hmove
@@ -59,7 +60,8 @@ theorem mexAtWitnessCap (k : ℕ) (p : ℕ × ℕ) : MexAtWitnessCap k p := by
 theorem isMex_infiniteGrundyFormula (k : ℕ) (p : ℕ × ℕ) :
     IsMex (IsMove k p) (fun p' => infiniteGrundyFormula k p'.1 p'.2)
       (infiniteGrundyFormula k p.1 p.2) :=
-  MexWithHeightBound.toIsMex k p (witnessCap k p) (mexAtWitnessCap k p)
+  MexWithHeightBound.toIsMex k p (witnessCap k p)
+    ((mexAtWitnessCap_iff k p).mp (mexAtWitnessCap k p))
 
 theorem grundy_infiniteCastleGame (k : ℕ) (p : ℕ × ℕ) :
     IGame.Impartial.grundy (infiniteCastleGame k p) =

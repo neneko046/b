@@ -12,8 +12,13 @@ public section
 
 namespace CastleNim
 
-@[expose] def IsMex {α : Type} (move : α → Prop) (value : α → ℕ) (n : ℕ) : Prop :=
+def IsMex {α : Type} (move : α → Prop) (value : α → ℕ) (n : ℕ) : Prop :=
   (∀ x, move x → value x ≠ n) ∧
   (∀ m, m < n → ∃ x, move x ∧ value x = m)
+
+theorem isMex_iff {α : Type} {move : α → Prop} {value : α → ℕ} {n : ℕ} :
+    IsMex move value n ↔
+      (∀ x, move x → value x ≠ n) ∧ (∀ m, m < n → ∃ x, move x ∧ value x = m) :=
+  Iff.rfl
 
 end CastleNim

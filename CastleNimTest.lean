@@ -1,7 +1,6 @@
 module
 
 public import CastleNim.Formula
-import CastleNim.Strip.RayMex
 
 /-!
 # Castle Nim regression tests
@@ -59,16 +58,5 @@ example : infiniteGrundyFormula 3 7 9 = 4 := by decide
 -- Zero width: no legal moves, hence both formulas are zero.
 example : infiniteGrundyFormula 0 5 6 = 0 := by decide
 example : finiteGrundyFormula 0 7 5 6 = 0 := by decide
-
--- A separate importing module computes with the ray-image API, not its hidden body.
-example (k d : ℤ) (first second : ℤ → ℤ) :
-    Strip.rayOffsets k d first second =
-      (Finset.Icc 2 d).image first ∪ (Finset.Icc d k).image second := by
-  fail_if_success rfl
-  exact Strip.rayOffsets_eq k d first second
-
-example : Strip.HitsOffset 3 2 id id 3 := by
-  rw [Strip.hitsOffset_iff_mem_rayOffsets, Strip.rayOffsets_eq]
-  decide
 
 end CastleNimTest

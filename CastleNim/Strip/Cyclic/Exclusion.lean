@@ -16,9 +16,10 @@ open CastleNim.Strip.Stationary
 /-- Equal ordinary labels are separated by their level-set geometry; only a
     diagonal ridge-to-ridge transition needs the internal ridge formula. -/
 theorem noEqualOffset (k q : ℤ) (hq : 3 ≤ q) : NoEqualOffset k q := by
+  rw [noEqualOffset_iff]
   intro a b a' b' hv hm he
-  unfold IsValidPair at hv
-  unfold IsMove at hm
+  simp only [isValidPair_iff] at hv
+  rw [Cyclic.isMove_iff] at hm
   rw [orderedOffset_eq_bandOffset, orderedOffset_eq_bandOffset] at he
   generalize hsrcval : bandOffset q a (b - a) (k + 2 - b) = v at he
   obtain ⟨⟨hvnonneg, hzero⟩, hordinary, hexceptional⟩ :=
@@ -30,7 +31,7 @@ theorem noEqualOffset (k q : ℤ) (hq : 3 ≤ q) : NoEqualOffset k q := by
   · have hcase := hordinary hvpos hord
     have hcase' := hordinary' hvpos hord
     clear hordinary hordinary' hexceptional hexceptional' hsrcval he
-    unfold IsOrdinaryLevelLine at hcase hcase'
+    simp only [isOrdinaryLevelLine_iff] at hcase hcase'
     omega
   · have hcase := hexceptional hq (by omega) (by omega)
     have hcase' := hexceptional' (by omega) (by omega) (by omega)

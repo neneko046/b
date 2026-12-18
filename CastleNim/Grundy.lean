@@ -22,7 +22,7 @@ theorem grundyAux_eq_of_isMex {α : Type} (graph : GameGraph α) [graph.WellFoun
     (graph.toIGame p : IGame.{0}).grundyAux Player.right = Nimber.of (value p) := by
   induction p using (GameGraph.WellFounded.wf graph).induction with
   | h p ih =>
-    obtain ⟨hno, hwit⟩ := hc p
+    obtain ⟨hno, hwit⟩ := isMex_iff.mp (hc p)
     apply le_antisymm
     · apply IGame.grundyAux_le_of_notMem
       rw [graph.moves_toIGame]

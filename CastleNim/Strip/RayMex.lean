@@ -39,8 +39,12 @@ theorem hitsOffset_iff (k d : ℤ) (first second : ℤ → ℤ) (m : ℤ) :
     and_assoc]
 
 -- Mex of strip offsets, not full game values.
-@[expose] def OffsetMex (n : ℤ) (hits : ℤ → Prop) : Prop :=
+def OffsetMex (n : ℤ) (hits : ℤ → Prop) : Prop :=
   ¬ hits n ∧ (∀ m : ℤ, 0 ≤ m → m < n → hits m)
+
+theorem offsetMex_iff {n : ℤ} {hits : ℤ → Prop} :
+    OffsetMex n hits ↔ ¬ hits n ∧ (∀ m : ℤ, 0 ≤ m → m < n → hits m) :=
+  Iff.rfl
 
 -- Mex only depends on the successor memberships at or below the source value.
 theorem OffsetMex.congr {n : ℤ} {hits hits' : ℤ → Prop}
@@ -94,13 +98,24 @@ theorem stripHits_iff (k q r₁ r₂ m : ℤ) :
   simp only [StripHits, stripOffsets, Finset.mem_union, Finset.mem_image, Finset.mem_Ico,
     and_assoc]
 
-@[expose] def StripMexAt (k q r₁ r₂ : ℤ) : Prop :=
+def StripMexAt (k q r₁ r₂ : ℤ) : Prop :=
   OffsetMex (stripOffset k q r₁ r₂) (StripHits k q r₁ r₂)
 
+theorem stripMexAt_iff (k q r₁ r₂ : ℤ) :
+    StripMexAt k q r₁ r₂ ↔ OffsetMex (stripOffset k q r₁ r₂) (StripHits k q r₁ r₂) :=
+  Iff.rfl
+
 -- Both transient and stationary transitions use the same successor geometry.
-@[expose] def CyclicMexAt (f g : ℤ → ℤ → ℤ) (k t d : ℤ) : Prop :=
+def CyclicMexAt (f g : ℤ → ℤ → ℤ) (k t d : ℤ) : Prop :=
   OffsetMex (f t (t - d))
     (HitsOffset k d (fun j => g (t - d - 1) (t - d - 1 + j)) (fun j => g (t - 1) (t - 1 - j)))
+
+theorem cyclicMexAt_iff (f g : ℤ → ℤ → ℤ) (k t d : ℤ) :
+    CyclicMexAt f g k t d ↔
+      OffsetMex (f t (t - d))
+        (HitsOffset k d (fun j => g (t - d - 1) (t - d - 1 + j))
+          (fun j => g (t - 1) (t - 1 - j))) :=
+  Iff.rfl
 
 theorem stripMexAt_of_cyclic_successors (k q r₁ r₂ : ℤ) (hr₂ : 0 ≤ r₂) (hr₁k : r₁ < k)
     (hcmp : ∀ r', 0 ≤ r' → r' < r₂ →

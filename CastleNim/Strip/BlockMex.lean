@@ -22,7 +22,7 @@ private theorem stripHits_and_caps_of_blockValue_eq
     (hv : blockValue k q₁' q₂' r₁' r₂' = 4 + m) :
     StripHits k q r₁ r₂ m ∧
     LexLE q₁' r₁' (q + 1) r₂ ∧ LexLE q₂' r₂' (q + 1) r₂ := by
-  unfold IsBlockMove IsBlockShift at hm
+  rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases] at hm
   have hg := (blockValue_ge_four_iff_adjacent k q₁' q₂' r₁' r₂'
     (by omega) (by omega) (by omega)).1 (by omega)
   refine ⟨?_,
@@ -64,11 +64,14 @@ theorem stripHits_iff_exists_capped_blockMove (k q r₁ r₂ m : ℤ) (hq : 3 �
     rw [stripHits_iff] at hhit
     rcases hhit with
       ⟨r', hlo, hhi, hv⟩ | ⟨r', hlo, hhi, hv⟩ | ⟨r', hlo, hhi, hv⟩
-    · refine ⟨q - 1, q, r₁, r', by unfold IsBlockMove IsBlockShift; omega, ?_⟩
+    · refine ⟨q - 1, q, r₁, r',
+      by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega, ?_⟩
       rw [blockValue_adjacent_strip k (q - 1) q r₁ r' (by omega) (by omega) (by omega), hv]
-    · refine ⟨q - 1, q, r', r₂, by unfold IsBlockMove IsBlockShift; omega, ?_⟩
+    · refine ⟨q - 1, q, r', r₂,
+      by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega, ?_⟩
       rw [blockValue_adjacent_strip k (q - 1) q r' r₂ (by omega) (by omega) (by omega), hv]
-    · refine ⟨q + 1, q, r', r₂, by unfold IsBlockMove IsBlockShift; omega, ?_⟩
+    · refine ⟨q + 1, q, r', r₂,
+      by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega, ?_⟩
       rw [blockValue_comm k (q + 1) q r' r₂,
         blockValue_adjacent_strip k q (q + 1) r₂ r' (by omega) rfl (by omega), hv]
   · rintro ⟨q₁', q₂', r₁', r₂', hm, _, _, hv⟩
@@ -80,6 +83,8 @@ theorem mexAtSourceHeight (k q r₁ r₂ : ℤ) (hk : 0 < k) (hq : 3 ≤ q)
     Block.MexAtSourceHeight k q (q + 1) r₁ r₂ := by
   have he := blockValue_adjacent_strip k q (q + 1) r₁ r₂ (by omega) rfl hrlt
   have hc := Formula.stripOffset_nonneg k q r₁ r₂ hk
+  rw [Block.mexAtSourceHeight_iff, Block.mexWithHeightBound_iff]
+  rw [stripMexAt_iff, offsetMex_iff] at hmex
   constructor
   · intro q₁' q₂' r₁' r₂' hm hv
     rw [he] at hv

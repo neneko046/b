@@ -14,28 +14,48 @@ public section
 
 namespace CastleNim
 
-@[expose] def witnessCap (k : ℕ) (p : ℕ × ℕ) : ℕ :=
+def witnessCap (k : ℕ) (p : ℕ × ℕ) : ℕ :=
   let height := max p.1 p.2
   if k ≤ 1 ∨ height < 3 * k then height
   else max height (3 * k + (if k ≤ 3 then 1 else 2))
+
+/-- Above the initial height threshold the cap includes the exceptional board margin. -/
+theorem witnessCap_eq_of_height_ge (k : ℕ) (p : ℕ × ℕ)
+    (hk : 2 ≤ k) (hh : 3 * k ≤ max p.1 p.2) :
+    witnessCap k p = max (max p.1 p.2) (3 * k + (if k ≤ 3 then 1 else 2)) := by
+  unfold witnessCap
+  dsimp only
+  rw [ite_eq_right (by omega)]
 
 theorem height_le_witnessCap (k : ℕ) (p : ℕ × ℕ) :
     max p.1 p.2 ≤ witnessCap k p := by
   dsimp only [witnessCap]
   split <;> omega
 
-@[expose] def MexWithHeightBound (k : ℕ) (p : ℕ × ℕ) (cap : ℕ) : Prop :=
+def MexWithHeightBound (k : ℕ) (p : ℕ × ℕ) (cap : ℕ) : Prop :=
   (∀ p', IsMove k p p' → infiniteGrundyFormula k p'.1 p'.2 ≠ infiniteGrundyFormula k p.1 p.2) ∧
   (∀ m, m < infiniteGrundyFormula k p.1 p.2 →
     ∃ p', IsMove k p p' ∧ infiniteGrundyFormula k p'.1 p'.2 = m ∧ max p'.1 p'.2 ≤ cap)
 
-@[expose] def MexAtWitnessCap (k : ℕ) (p : ℕ × ℕ) : Prop :=
+theorem mexWithHeightBound_iff (k : ℕ) (p : ℕ × ℕ) (cap : ℕ) :
+    MexWithHeightBound k p cap ↔
+      (∀ p', IsMove k p p' → infiniteGrundyFormula k p'.1 p'.2 ≠ infiniteGrundyFormula k p.1 p.2) ∧
+      (∀ m, m < infiniteGrundyFormula k p.1 p.2 →
+        ∃ p', IsMove k p p' ∧ infiniteGrundyFormula k p'.1 p'.2 = m ∧ max p'.1 p'.2 ≤ cap) :=
+  Iff.rfl
+
+def MexAtWitnessCap (k : ℕ) (p : ℕ × ℕ) : Prop :=
   CastleNim.MexWithHeightBound k p (witnessCap k p)
+
+theorem mexAtWitnessCap_iff (k : ℕ) (p : ℕ × ℕ) :
+    MexAtWitnessCap k p ↔ MexWithHeightBound k p (witnessCap k p) :=
+  Iff.rfl
 
 theorem MexWithHeightBound.toIsMex (k : ℕ) (p : ℕ × ℕ) (cap : ℕ)
     (h : MexWithHeightBound k p cap) :
     IsMex (IsMove k p) (fun p' => infiniteGrundyFormula k p'.1 p'.2)
       (infiniteGrundyFormula k p.1 p.2) := by
+  rw [isMex_iff]
   constructor
   · exact h.1
   · intro m hm
@@ -58,12 +78,21 @@ theorem mexAtWitnessCap_swap (k a b : ℕ)
     · simpa only [infiniteGrundyFormula_comm] using hv
     · simpa only [hcap, Nat.max_comm] using hh
 
-@[expose] def IntPosition.MexWithHeightBound (k a b cap : ℤ) : Prop :=
+def IntPosition.MexWithHeightBound (k a b cap : ℤ) : Prop :=
   (∀ a' b', IntPosition.IsMove k a b a' b' →
     infiniteGrundyFormulaInt k a' b' ≠ infiniteGrundyFormulaInt k a b) ∧
   (∀ m, 0 ≤ m → m < infiniteGrundyFormulaInt k a b →
     ∃ a' b', IntPosition.IsMove k a b a' b' ∧ max a' b' ≤ cap ∧
       infiniteGrundyFormulaInt k a' b' = m)
+
+theorem IntPosition.mexWithHeightBound_iff (k a b cap : ℤ) :
+    IntPosition.MexWithHeightBound k a b cap ↔
+      (∀ a' b', IntPosition.IsMove k a b a' b' →
+        infiniteGrundyFormulaInt k a' b' ≠ infiniteGrundyFormulaInt k a b) ∧
+      (∀ m, 0 ≤ m → m < infiniteGrundyFormulaInt k a b →
+        ∃ a' b', IntPosition.IsMove k a b a' b' ∧ max a' b' ≤ cap ∧
+          infiniteGrundyFormulaInt k a' b' = m) :=
+  Iff.rfl
 
 -- Transfer exclusion through the nonnegative integer labels.
 theorem nat_no_hit_of_int (f : ℤ → ℤ → ℤ) (a b : ℕ) (p' : ℕ × ℕ)
@@ -111,16 +140,17 @@ theorem finite_mex_of_height_bound (k N : ℕ) (p : ℕ × ℕ) (cap : ℕ)
     (hc : cap < N) :
     IsMex (IsFiniteMove k N p) (fun p' => infiniteGrundyFormula k p'.1 p'.2)
       (infiniteGrundyFormula k p.1 p.2) := by
+  simp only [isMex_iff, isFiniteMove_iff]
   refine ⟨fun p' hmove => h.1 p' hmove.2.1, ?_⟩
   intro m hm
   obtain ⟨p', hmove, hvalue, hheight⟩ := h.2 m hm
-  exact ⟨p', ⟨hp, hmove, by unfold InsideBoard; constructor <;> omega⟩, hvalue⟩
+  exact ⟨p', ⟨hp, hmove, by rw [insideBoard_iff]; constructor <;> omega⟩, hvalue⟩
 
 theorem witnessCap_lt_of_regular_board (k N : ℕ) (p : ℕ × ℕ)
     (hp : InsideBoard N p)
     (hN : ¬ ((2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2))) :
     witnessCap k p < N := by
-  have hheight := Nat.max_lt.mpr hp
+  have hheight := Nat.max_lt.mpr (insideBoard_iff.mp hp)
   dsimp only [witnessCap]
   split
   · exact hheight

@@ -13,16 +13,28 @@ public section
 
 namespace CastleNim.Strip.Cyclic
 
-@[expose] def IsValidPair (k a b : ℤ) : Prop :=
+def IsValidPair (k a b : ℤ) : Prop :=
   0 ≤ a ∧ a + 2 ≤ b ∧ b < k + 2 ∧ b - a ≤ k
+
+theorem isValidPair_iff (k a b : ℤ) :
+    IsValidPair k a b ↔ 0 ≤ a ∧ a + 2 ≤ b ∧ b < k + 2 ∧ b - a ≤ k :=
+  Iff.rfl
 
 /-- Both pairs use ordered representatives; a wrap or reordering may change
     endpoint correspondence. -/
-@[expose] def IsMove (k a b a' b' : ℤ) : Prop :=
+def IsMove (k a b a' b' : ℤ) : Prop :=
   (1 ≤ a ∧ a' = a - 1 ∧ a + 1 ≤ b' ∧ b' ≤ b - 1) ∨
   (a = 0 ∧ 1 ≤ a' ∧ a' ≤ b - 1 ∧ b' = k + 1) ∨
   (0 ≤ a' ∧ a' < a ∧ b' = b - 1) ∨
   (a' = b - 1 ∧ b + 1 ≤ b' ∧ b' < k + 2)
+
+theorem isMove_iff (k a b a' b' : ℤ) :
+    IsMove k a b a' b' ↔
+      (1 ≤ a ∧ a' = a - 1 ∧ a + 1 ≤ b' ∧ b' ≤ b - 1) ∨
+      (a = 0 ∧ 1 ≤ a' ∧ a' ≤ b - 1 ∧ b' = k + 1) ∨
+      (0 ≤ a' ∧ a' < a ∧ b' = b - 1) ∨
+      (a' = b - 1 ∧ b + 1 ≤ b' ∧ b' < k + 2) :=
+  Iff.rfl
 
 end CastleNim.Strip.Cyclic
 
@@ -36,13 +48,23 @@ theorem orderedOffset_eq_bandOffset (k q a b : ℤ) :
   unfold orderedOffset bandOffset
   rw [show a + (b - a) + (k + 2 - b) - 2 = k by omega]
 
-@[expose] def HitsOffset (k q a b m : ℤ) : Prop :=
+def HitsOffset (k q a b m : ℤ) : Prop :=
   ∃ a' b', IsMove k a b a' b' ∧
     orderedOffset k (q - 1) a' b' = m
 
-@[expose] def NoEqualOffset (k q : ℤ) : Prop :=
+theorem hitsOffset_iff (k q a b m : ℤ) :
+    HitsOffset k q a b m ↔ ∃ a' b', IsMove k a b a' b' ∧ orderedOffset k (q - 1) a' b' = m :=
+  Iff.rfl
+
+def NoEqualOffset (k q : ℤ) : Prop :=
   ∀ a b a' b', IsValidPair k a b → IsMove k a b a' b' →
     orderedOffset k (q - 1) a' b' ≠ orderedOffset k q a b
+
+theorem noEqualOffset_iff (k q : ℤ) :
+    NoEqualOffset k q ↔
+      ∀ a b a' b', IsValidPair k a b → IsMove k a b a' b' →
+        orderedOffset k (q - 1) a' b' ≠ orderedOffset k q a b :=
+  Iff.rfl
 
 -- Uniform evaluation lemmas, independent of the transition number.
 theorem orderedOffset_zero_left (k q b : ℤ) (hq : 2 ≤ q) :

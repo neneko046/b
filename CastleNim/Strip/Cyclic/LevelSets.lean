@@ -13,11 +13,19 @@ public section
 namespace CastleNim.Strip.Cyclic
 
 /-- Three geometric lines supporting ordinary positive labels. -/
-@[expose] def IsOrdinaryLevelLine (k q a b v : ℤ) : Prop :=
+def IsOrdinaryLevelLine (k q a b v : ℤ) : Prop :=
   b = k - 3 - v ∨
   (v ≤ 5 ∧ b = k + 2 - v ∧ (k - 3 - v ≤ a ∨ a = 1 ∧ 3 ≤ q)) ∨
   (a = k - 3 - v ∧ k + 3 - v ≤ b ∧ k - 3 ≤ b ∧
     (3 ≤ q → 2 ≤ a) ∧ (4 ≤ q ∧ v ≤ 5 → 3 ≤ a ∧ k + 4 - v ≤ b))
+
+theorem isOrdinaryLevelLine_iff (k q a b v : ℤ) :
+    IsOrdinaryLevelLine k q a b v ↔
+      b = k - 3 - v ∨
+      (v ≤ 5 ∧ b = k + 2 - v ∧ (k - 3 - v ≤ a ∨ a = 1 ∧ 3 ≤ q)) ∨
+      (a = k - 3 - v ∧ k + 3 - v ≤ b ∧ k - 3 ≤ b ∧
+        (3 ≤ q → 2 ≤ a) ∧ (4 ≤ q ∧ v ≤ 5 → 3 ≤ a ∧ k + 4 - v ≤ b)) :=
+  Iff.rfl
 
 -- The three ordinary label lines and the high exceptional floor or ridge.
 theorem bandOffset_level_cases (k q a b v : ℤ)

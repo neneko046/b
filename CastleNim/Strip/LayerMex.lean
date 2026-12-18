@@ -28,7 +28,7 @@ private theorem cyclicMexAt_layerOffset_of_le_four (k q t d : ℤ) (hk : k ≤ 4
     apply (cyclicMexAt_emod_iff _ _ _ _ _).mpr
     have hbounded : ∀ t₀ : ℤ, 0 ≤ t₀ → t₀ ≤ k + 1 → ∀ d₀ : ℤ, 2 ≤ d₀ → d₀ ≤ k →
         CyclicMexAt (layerOffset k 4) (layerOffset k q₀) k t₀ d₀ := by
-      simp only [CyclicMexAt, OffsetMex, hitsOffset_iff_mem_rayOffsets, rayOffsets_eq,
+      simp only [cyclicMexAt_iff, offsetMex_iff, hitsOffset_iff_mem_rayOffsets, rayOffsets_eq,
         ← and_imp, ← Finset.mem_Icc, ← Finset.mem_Ico]
       rcases hcases with rfl | rfl | rfl <;> rcases hq₀ with rfl | rfl <;> decide
     have ht := Int.emod_lt_of_pos t (show 0 < k + 2 by omega)

@@ -6,6 +6,7 @@ public import CastleNim.DivMod
 # Formula
 
 Explicit infinite- and finite-board Grundy formulas and their elementary properties.
+The formula definitions are exposed so that downstream kernel-checked computations can reduce them.
 -/
 
 public section
