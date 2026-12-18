@@ -1,6 +1,8 @@
-import CastleNim.Infinite
-import CastleNim.GameGraph
-import CastleNim.Boundary.Mex
+module
+
+public import CastleNim.Infinite
+public import CastleNim.GameGraph
+public import CastleNim.Boundary.Mex
 
 /-!
 # Finite-board correctness
@@ -8,9 +10,11 @@ import CastleNim.Boundary.Mex
 Restrict infinite witnesses or use boundary certificates, then obtain the finite Grundy formula.
 -/
 
+@[expose] public section
+
 namespace CastleNim
 
-theorem isMex_finiteGrundyFormula (k N : Nat) (p : Nat × Nat) (hp : InsideBoard N p) :
+theorem isMex_finiteGrundyFormula (k N : ℕ) (p : ℕ × ℕ) (hp : InsideBoard N p) :
     IsMex (IsFiniteMove k N p) (fun p' => finiteGrundyFormula k N p'.1 p'.2)
       (finiteGrundyFormula k N p.1 p.2) := by
   by_cases hN₁ : 2 ≤ k ∧ N = 3 * k + 1
@@ -25,14 +29,15 @@ theorem isMex_finiteGrundyFormula (k N : Nat) (p : Nat × Nat) (hp : InsideBoard
           (by simpa only [hN₂.2, show 3 * k + 1 + 1 = 3 * k + 2 by omega] using hp)
     · simp only [finiteGrundyFormula, ite_eq_right hN₁, ite_eq_right hN₂]
       exact finite_mex_of_height_bound k N p (witnessCap k p) hp
-        (MexAtWitnessCap.mk k p)
+        (mexAtWitnessCap k p)
         (witnessCap_lt_of_regular_board k N p hp (by omega))
 
 /-- Closed Grundy formula for every finite board, including the two exceptional sizes. -/
-theorem grundy_finiteCastleGame (k N : Nat)
+theorem grundy_finiteCastleGame (k N : ℕ)
     (p : Fin N × Fin N) :
     IGame.Impartial.grundy (finiteCastleGame k p) =
       Nimber.of (finiteGrundyFormula k N p.1.val p.2.val) := by
+  rw [← IGame.Impartial.grundyAux_eq_grundy Player.right, finiteCastleGame]
   apply grundyAux_eq_of_isMex (finiteCastleGraph k N)
     (fun p₀' => finiteGrundyFormula k N p₀'.1.val p₀'.2.val)
   intro p₀
@@ -46,7 +51,7 @@ theorem grundy_finiteCastleGame (k N : Nat)
     obtain ⟨p₀', ⟨_, hmove, ha', hb'⟩, hvalue⟩ := hwit m hm
     exact ⟨(⟨p₀'.1, ha'⟩, ⟨p₀'.2, hb'⟩), hmove, hvalue⟩
 
-theorem grundy_finiteCastleGame_eq_infiniteGrundyFormula (k N : Nat)
+theorem grundy_finiteCastleGame_eq_infiniteGrundyFormula (k N : ℕ)
     (hN : ¬ ((2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)))
     (p : Fin N × Fin N) :
     IGame.Impartial.grundy (finiteCastleGame k p) =

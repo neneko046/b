@@ -1,10 +1,20 @@
-import CastleNim.Block.Move
-import CastleNim.Block.Value
-import CastleNim.Mex
+module
+
+public import CastleNim.Block.Move
+public import CastleNim.Block.Value
+public import CastleNim.Mex
+
+/-!
+# Mex
+
+Bounded mex certificates in block coordinates and transport to board coordinates.
+-/
+
+@[expose] public section
 
 namespace CastleNim.Block
 
-def MexWithHeightBound (k q₁ q₂ r₁ r₂ capq capr : Int) : Prop :=
+def MexWithHeightBound (k q₁ q₂ r₁ r₂ capq capr : ℤ) : Prop :=
   (∀ q₁' q₂' r₁' r₂', IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' →
     blockValue k q₁' q₂' r₁' r₂' ≠ blockValue k q₁ q₂ r₁ r₂) ∧
   (∀ m, 0 ≤ m → m < blockValue k q₁ q₂ r₁ r₂ →
@@ -13,13 +23,13 @@ def MexWithHeightBound (k q₁ q₂ r₁ r₂ capq capr : Int) : Prop :=
 
 /-- Mex with witnesses capped at the second coordinate, i.e. the source height
     for an ordered source. -/
-def MexAtSourceHeight (k q₁ q₂ r₁ r₂ : Int) : Prop :=
+def MexAtSourceHeight (k q₁ q₂ r₁ r₂ : ℤ) : Prop :=
   Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂
 
 /-- Low labels and the descending quotient-one row have capped witnesses
     unchanged by the boundary correction. -/
 theorem initialStrip_common_witness
-    (k r₁ r₂ capr m : Int) (hr₂ : 0 ≤ r₂)
+    (k r₁ r₂ capr m : ℤ) (hr₂ : 0 ≤ r₂)
     (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hr₂cap : r₂ ≤ capr)
     (hcaprk : capr < k) (hm0 : 0 ≤ m)
     (hm : (m ≤ 4 ∧ m ≤ capr + 2 ∧ (m = 4 → 4 ≤ k)) ∨ QuotientOneRowImage k r₁ r₂ m) :
@@ -37,20 +47,20 @@ theorem initialStrip_common_witness
     case' inr.inr =>
       refine ⟨1, 3, r₁, m - 2, ?_, ?_, ?_, ?value2, by omega⟩
       case value2 =>
-        rw [blockValue_quotientOne k 3 r₁ (m - 2) (by omega)]
-        simp [quotientOneValue] <;> omega
+        rw [blockValue_one_left k 3 r₁ (m - 2) (by omega)]
+        simp [quotientOneValue]; omega
   case' inr =>
     obtain ⟨r₂', hrlo, hrhi, he⟩ :=
-      (quotientOneValue_two_image k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
+      (quotientOneValue_two_image_iff k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
     refine ⟨1, 2, r₁, r₂', ?_, ?_, ?_, ?value, Or.inl rfl⟩
-    case value => rwa [blockValue_quotientOne k 2 r₁ r₂' (by omega)]
+    case value => rwa [blockValue_one_left k 2 r₁ r₂' (by omega)]
   all_goals first
     | (unfold IsBlockMove IsBlockShift; omega)
-    | (unfold LexLE; omega)
+    | (apply (lexLE_iff _ _ _ _).2; omega)
 
 /-- Ordinary blocks and later strips share the same capped parity witnesses. -/
 theorem parity_witness
-    (k q₁ q₂ r₁ r₂ m : Int) (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂)
+    (k q₁ q₂ r₁ r₂ m : ℤ) (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂)
     (ho : q₁ < q₂ ∨ r₁ ≤ r₂) (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (hm : 0 ≤ m ∧ m < 4)
     (hc : m < quotientParity q₁ q₂ ∨ (3 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁)) :
@@ -61,7 +71,7 @@ theorem parity_witness
   by_cases hs : m / 2 = q₁ % 2 ∧ m % 2 = 1
   · have hstrip : q₂ = q₁ + 1 ∧ r₂ < r₁ := by omega
     refine ⟨q₂, q₁, r₂, r₂, by unfold IsBlockMove IsBlockShift; omega,
-      by unfold LexLE; omega, by unfold LexLE; omega, ?_⟩
+      by apply (lexLE_iff _ _ _ _).2; omega, by apply (lexLE_iff _ _ _ _).2; omega, ?_⟩
     rw [blockValue_comm k q₂ q₁ r₂ r₂,
       blockValue_eq_quotientParity k q₁ q₂ r₂ r₂ hq₁ hqle (by omega)]
     unfold quotientParity
@@ -79,9 +89,9 @@ theorem parity_witness
       ¬ (q₂ - δ₂ = q₁ - δ₁ + 1 ∧ r₂' < r₁') ∧
       IsBlockMove k q₁ q₂ r₁ r₂ (q₁ - δ₁) (q₂ - δ₂) r₁' r₂' ∧
       LexLE (q₁ - δ₁) r₁' q₂ r₂ ∧ LexLE (q₂ - δ₂) r₂' q₂ r₂ := by
-    unfold IsBlockMove IsBlockShift LexLE
+    unfold IsBlockMove IsBlockShift; simp only [lexLE_iff]
     dsimp only [r₁', r₂']
-    repeat' first | omega | split
+    omega
   refine ⟨q₁ - δ₁, q₂ - δ₂, r₁', r₂', hmove, hcap₁, hcap₂, ?_⟩
   rw [blockValue_eq_quotientParity k _ _ _ _ hlo hle hstrip]
   unfold quotientParity
@@ -90,18 +100,18 @@ theorem parity_witness
 /-- Transport successor labels. `bounded` is `False` for unrestricted hits
     and `True` for capped hits. -/
 theorem hitsValue_iff
-    (k q₁ q₂ r₁ r₂ capq capr : Int) (hk : 0 < k)
+    (k q₁ q₂ r₁ r₂ capq capr : ℤ) (hk : 0 < k)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) (hcapr : 0 ≤ capr ∧ capr < k)
-    (f : Int → Int → Int) (g : Int → Int → Int → Int → Int)
+    (f : ℤ → ℤ → ℤ) (g : ℤ → ℤ → ℤ → ℤ → ℤ)
     (he : ∀ q₁' q₂' r₁' r₂',
       0 ≤ r₁' ∧ r₁' < k → 0 ≤ r₂' ∧ r₂' < k →
-      f (q₁' * k + r₁') (q₂' * k + r₂') = g q₁' q₂' r₁' r₂') (bounded : Prop) (m : Int) :
+      f (q₁' * k + r₁') (q₂' * k + r₂') = g q₁' q₂' r₁' r₂') (bounded : Prop) (m : ℤ) :
     (∃ a' b', IntPosition.IsMove k (q₁ * k + r₁) (q₂ * k + r₂) a' b' ∧
       (bounded → max a' b' ≤ capq * k + capr) ∧ f a' b' = m) ↔
       ∃ q₁' q₂' r₁' r₂', IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ∧
         (bounded → LexLE q₁' r₁' capq capr ∧ LexLE q₂' r₂' capq capr) ∧
         g q₁' q₂' r₁' r₂' = m := by
-  have hbounds (q₁' q₂' r₁' r₂' : Int) (hr₁' : 0 ≤ r₁' ∧ r₁' < k) (hr₂' : 0 ≤ r₂' ∧ r₂' < k) :
+  have hbounds (q₁' q₂' r₁' r₂' : ℤ) (hr₁' : 0 ≤ r₁' ∧ r₁' < k) (hr₂' : 0 ≤ r₂' ∧ r₂' < k) :
       max (q₁' * k + r₁') (q₂' * k + r₂') ≤ capq * k + capr ↔
         LexLE q₁' r₁' capq capr ∧ LexLE q₂' r₂' capq capr := by
     rw [Int.max_le, blockCoord_le_iff_lexLE k q₁' capq r₁' capr hk hr₁' hcapr,
@@ -124,7 +134,7 @@ theorem hitsValue_iff
       fun h' => (hbounds q₁' q₂' r₁' r₂' hr₁' hr₂').2 (hb h'),
       (he q₁' q₂' r₁' r₂' hr₁' hr₂').trans hv⟩
 
-theorem mexWithHeightBound_toInt (k q₁ q₂ r₁ r₂ capq capr : Int) (hk : 0 < k)
+theorem mexWithHeightBound_toInt (k q₁ q₂ r₁ r₂ capq capr : ℤ) (hk : 0 < k)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (hcapr : 0 ≤ capr ∧ capr < k)
     (hmex : Block.MexWithHeightBound k q₁ q₂ r₁ r₂ capq capr) :
@@ -144,7 +154,7 @@ theorem mexWithHeightBound_toInt (k q₁ q₂ r₁ r₂ capq capr : Int) (hk : 0
     exact hmex.1 q₁' q₂' r₁' r₂' hmove hval
   · exact fun m hm0 hm => (hcovered m).2 (hmex.2 m hm0 hm)
 
-theorem mexAtWitnessCap_of_heightBound (k q₁ q₂ r₁ r₂ : Nat) (capq capr : Int) (hk : 0 < k)
+theorem mexAtWitnessCap_of_heightBound (k q₁ q₂ r₁ r₂ : ℕ) (capq capr : ℤ) (hk : 0 < k)
     (hr₁ : r₁ < k) (hr₂ : r₂ < k) (hcapr : 0 ≤ capr ∧ capr < k)
     (hcaple : capq * k + capr ≤ witnessCap k (q₁ * k + r₁, q₂ * k + r₂))
     (hm : Block.MexWithHeightBound k q₁ q₂ r₁ r₂ capq capr) :
@@ -153,7 +163,7 @@ theorem mexAtWitnessCap_of_heightBound (k q₁ q₂ r₁ r₂ : Nat) (capq capr 
   simpa only [Int.natCast_add, Int.natCast_mul] using
     mexWithHeightBound_toInt k q₁ q₂ r₁ r₂ capq capr (by omega) (by omega) (by omega) hcapr hm
 
-theorem mexAtWitnessCap (k q₁ q₂ r₁ r₂ : Nat) (hk : 0 < k)
+theorem mexAtWitnessCap (k q₁ q₂ r₁ r₂ : ℕ) (hk : 0 < k)
     (hr₁ : r₁ < k) (hr₂ : r₂ < k) (hm : Block.MexAtSourceHeight k q₁ q₂ r₁ r₂) :
     MexAtWitnessCap k (q₁ * k + r₁, q₂ * k + r₂) := by
   apply mexAtWitnessCap_of_heightBound k q₁ q₂ r₁ r₂ q₂ r₂ hk hr₁ hr₂ (by omega) _ hm

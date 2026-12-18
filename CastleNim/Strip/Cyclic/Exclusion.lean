@@ -1,16 +1,25 @@
-import CastleNim.Strip.ChordLevelSets
+module
 
-namespace CastleNim.Strip.Chord.Direct
-open CastleNim.Strip.Chord
+public import CastleNim.Strip.Cyclic.LevelSets
+
+/-!
+# Cyclic offset exclusion
+
+Exclusion of equal offsets along legal layer transitions.
+-/
+
+@[expose] public section
+
+namespace CastleNim.Strip.Cyclic
 open CastleNim.Strip.Stationary
 
 /-- Equal ordinary labels are separated by their level-set geometry; only a
     diagonal ridge-to-ridge transition needs the internal ridge formula. -/
-theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
+theorem noEqualOffset (k q : ℤ) (hq : 3 ≤ q) : NoEqualOffset k q := by
   intro a b a' b' hv hm he
-  unfold IsValidChord at hv
-  unfold IsChordMove at hm
-  rw [orderedChordOffset_eq_bandOffset, orderedChordOffset_eq_bandOffset] at he
+  unfold IsValidPair at hv
+  unfold IsMove at hm
+  rw [orderedOffset_eq_bandOffset, orderedOffset_eq_bandOffset] at he
   generalize hsrcval : bandOffset q a (b - a) (k + 2 - b) = v at he
   obtain ⟨⟨hvnonneg, hzero⟩, hordinary, hexceptional⟩ :=
     bandOffset_level_cases k q a b v (by omega) (by omega) (by omega) (by omega) hsrcval
@@ -34,4 +43,4 @@ theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
       (by omega) (by omega) (by omega)).2 (Or.inr ⟨by omega, he⟩)
     omega
 
-end CastleNim.Strip.Chord.Direct
+end CastleNim.Strip.Cyclic

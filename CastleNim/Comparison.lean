@@ -1,5 +1,7 @@
-import CastleNim.Finite
-import CastleNim.Strip.Initial
+module
+
+public import CastleNim.Finite
+public import CastleNim.Strip.Initial
 
 /-!
 # Comparison of finite and infinite games
@@ -7,12 +9,14 @@ import CastleNim.Strip.Initial
 Exact boundary discrepancies of the explicit formulas and the associated Grundy nimbers.
 -/
 
+@[expose] public section
+
 namespace CastleNim
 
 /-- The positions where truncating the board changes the infinite-board formula.
     The coordinates are sorted so both orientations are included.
     Board membership is a separate hypothesis of the comparison theorem. -/
-def IsBoundaryDiscrepancy (k N a b : Nat) : Prop :=
+def IsBoundaryDiscrepancy (k N a b : ℕ) : Prop :=
   ((2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)) ∧
   min a b / k = 2 ∧ max a b / k = 3 ∧
   max a b % k < min a b % k ∧ min a b % k ≤ max a b % k + 3
@@ -20,7 +24,7 @@ def IsBoundaryDiscrepancy (k N a b : Nat) : Prop :=
 namespace Finite
 open Block
 
-private theorem boundaryValueInt_ne_infiniteGrundyFormulaInt_iff (k c a b : Int)
+private theorem boundaryValueInt_ne_infiniteGrundyFormulaInt_iff (k c a b : ℤ)
     (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1) (hcase : c = 0 ∨ 4 ≤ k)
     (hab : a ≤ b) (hb : b ≤ 3 * k + c) :
     boundaryValueInt k c a b ≠ infiniteGrundyFormulaInt k a b ↔
@@ -44,7 +48,7 @@ private theorem boundaryValueInt_ne_infiniteGrundyFormulaInt_iff (k c a b : Int)
     rw [boundaryValueInt, ite_eq_right h, ite_eq_right hn]
     exact ⟨fun he => False.elim (he rfl), fun he => False.elim (h ⟨he.1, he.2.1⟩)⟩
 
-private theorem boundaryValue_ne_infiniteGrundyFormula_iff (k c a b : Nat)
+private theorem boundaryValue_ne_infiniteGrundyFormula_iff (k c a b : ℕ)
     (hk : 2 ≤ k) (hc : c ≤ 1) (hcase : c = 0 ∨ 4 ≤ k)
     (hab : a ≤ b) (hb : b < 3 * k + 1 + c) :
     boundaryValue k c a b ≠ infiniteGrundyFormula k a b ↔
@@ -64,10 +68,10 @@ private theorem boundaryValue_ne_infiniteGrundyFormula_iff (k c a b : Nat)
 end Finite
 
 /-- Exact pointwise comparison of the two explicit formulas, on the finite board. -/
-theorem finiteGrundyFormula_ne_infiniteGrundyFormula_iff (k N a b : Nat)
+theorem finiteGrundyFormula_ne_infiniteGrundyFormula_iff (k N a b : ℕ)
     (ha : a < N) (hb : b < N) :
     finiteGrundyFormula k N a b ≠ infiniteGrundyFormula k a b ↔ IsBoundaryDiscrepancy k N a b := by
-  have hordered (a₀ b₀ : Nat) (hab₀ : a₀ ≤ b₀) (hb₀ : b₀ < N) :
+  have hordered (a₀ b₀ : ℕ) (hab₀ : a₀ ≤ b₀) (hb₀ : b₀ < N) :
       finiteGrundyFormula k N a₀ b₀ ≠ infiniteGrundyFormula k a₀ b₀ ↔
         IsBoundaryDiscrepancy k N a₀ b₀ := by
     unfold finiteGrundyFormula IsBoundaryDiscrepancy
@@ -88,7 +92,7 @@ theorem finiteGrundyFormula_ne_infiniteGrundyFormula_iff (k N a b : Nat)
   · rw [finiteGrundyFormula_comm k N a b, infiniteGrundyFormula_comm k a b]
     simpa only [IsBoundaryDiscrepancy, Nat.min_comm, Nat.max_comm] using hordered b a (by omega) ha
 
-theorem exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula (k N : Nat)
+theorem exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula (k N : ℕ)
     (hN : (2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)) :
     ∃ p : Fin N × Fin N, IGame.Impartial.grundy (finiteCastleGame k p) ≠
       Nimber.of (infiniteGrundyFormula k p.1.val p.2.val) := by
@@ -112,7 +116,7 @@ theorem exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula (k N : Nat)
 
 /-- Exact positions where the finite and infinite games have different Grundy nimbers. -/
 theorem grundy_finiteCastleGame_ne_grundy_infiniteCastleGame_iff
-    (k N : Nat) (p : Fin N × Fin N) :
+    (k N : ℕ) (p : Fin N × Fin N) :
     IGame.Impartial.grundy (finiteCastleGame k p) ≠
       IGame.Impartial.grundy (infiniteCastleGame k (p.1.val, p.2.val)) ↔
         IsBoundaryDiscrepancy k N p.1.val p.2.val := by
