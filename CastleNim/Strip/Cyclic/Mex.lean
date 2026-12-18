@@ -54,7 +54,12 @@ private theorem cyclicMexAt_of_ordered (k q a b : ℤ)
     simp (disch := omega) only [offset, onRepresentatives, emod_centered, ite_eq_left,
       ite_eq_right, Int.min_eq_left, Int.min_eq_right, Int.max_eq_left, Int.max_eq_right] at *
     first
-    | refine ⟨_, _, ?_, he⟩; rw [Cyclic.isMove_iff]; omega
+    | refine ⟨_, _, ?_, he⟩
+      first
+      | apply IsMove.of_fst <;> omega
+      | apply IsMove.of_fst_wrap <;> omega
+      | apply IsMove.of_snd <;> omega
+      | apply IsMove.of_snd_swap <;> omega
     | rw [← heq]; congr 1 <;> omega
 
 private theorem cyclicMexAt_of_swap (k q t d : ℤ) :

@@ -58,8 +58,10 @@ private theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) (hk : 2 ≤ k
     (hm : IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂') :
     blockValue k q₁' q₂' r₁' r₂' ≠ blockValue k 2 3 r₁ r₂ := by
   rw [blockValue_two_three k r₁ r₂ hk (by omega) (by omega), ite_eq_left hrlt]
-  obtain ⟨_, _, hr₁', hr₂', hm⟩ := isBlockMove_iff.mp hm
-  simp only [isBlockShift_iff_cases] at hm
+  obtain ⟨hq₁', hr₁'⟩ := hm.fst_bounds
+  obtain ⟨hq₂', hr₂'⟩ := hm.snd_bounds
+  have hdir := hm.directions
+  simp only [isBlockShift_iff_cases] at hdir
   have hg : q₁' = 1 ∨ (q₁' = 2 ∧ q₂' = 2) ∨
       (q₁' = 3 ∧ q₂' = 2 ∧ r₂' = r₂ ∧ r₁' < r₁) := by omega
   rcases hg with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl, hkeep, _⟩
@@ -96,7 +98,7 @@ private theorem initial_witness (k r₁ r₂ m : ℤ) (hk : 2 ≤ k)
       unfold value at hm
       omega
     refine ⟨3, 2, r₁', r₂, ?_, ?_, ?_, ?_⟩
-    · rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega
+    · apply IsBlockMove.of_snd (IsBlockShift.of_succ rfl (by omega)) <;> omega
     · apply (lexLE_iff _ _ _ _).2; omega
     · apply (lexLE_iff _ _ _ _).2; omega
     · change blockValue k 2 3 r₂ r₁' = m

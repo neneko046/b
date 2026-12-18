@@ -53,23 +53,27 @@ theorem initialStrip_common_witness
   rcases hm with hlo | hrow
   case' inl =>
     rcases (show m = 0 ∨ m = 1 ∨ 2 ≤ m by omega) with rfl | rfl | hm
-    case' inl => refine ⟨2, 2, 0, r₂, ?_, ?_, ?_, rfl, by omega⟩
+    case' inl =>
+      refine ⟨2, 2, 0, r₂, by apply IsBlockMove.of_snd (IsBlockShift.of_eq rfl) <;> omega,
+        ?_, ?_, rfl, by omega⟩
     case' inr.inl =>
-      refine ⟨3, 2, r₂, r₂, ?_, ?_, ?_, ?value1, by omega⟩
+      refine ⟨3, 2, r₂, r₂,
+        by apply IsBlockMove.of_snd (IsBlockShift.of_succ rfl hrlt) <;> omega,
+        ?_, ?_, ?value1, by omega⟩
       case value1 => simp [blockValue, orderedBlockValue, quotientParity]
     case' inr.inr =>
-      refine ⟨1, 3, r₁, m - 2, ?_, ?_, ?_, ?value2, by omega⟩
+      refine ⟨1, 3, r₁, m - 2, by apply IsBlockMove.of_fst (IsBlockShift.of_eq rfl) <;> omega,
+        ?_, ?_, ?value2, by omega⟩
       case value2 =>
         rw [blockValue_one_left k 3 r₁ (m - 2) (by omega)]
         simp [quotientOneValue]; omega
   case' inr =>
     obtain ⟨r₂', hrlo, hrhi, he⟩ :=
       (quotientOneValue_two_image_iff k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
-    refine ⟨1, 2, r₁, r₂', ?_, ?_, ?_, ?value, Or.inl rfl⟩
+    refine ⟨1, 2, r₁, r₂', by apply IsBlockMove.of_fst (IsBlockShift.of_pred rfl hrlo) <;> omega,
+      ?_, ?_, ?value, Or.inl rfl⟩
     case value => rwa [blockValue_one_left k 2 r₁ r₂' (by omega)]
-  all_goals first
-    | (rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega)
-    | (apply (lexLE_iff _ _ _ _).2; omega)
+  all_goals (apply (lexLE_iff _ _ _ _).2; omega)
 
 /-- Ordinary blocks and later strips share the same capped parity witnesses. -/
 theorem parity_witness
@@ -84,7 +88,7 @@ theorem parity_witness
   by_cases hs : m / 2 = q₁ % 2 ∧ m % 2 = 1
   · have hstrip : q₂ = q₁ + 1 ∧ r₂ < r₁ := by omega
     refine ⟨q₂, q₁, r₂, r₂,
-      by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega,
+      by apply IsBlockMove.of_snd (IsBlockShift.of_succ hstrip.1 hstrip.2) <;> omega,
       by apply (lexLE_iff _ _ _ _).2; omega, by apply (lexLE_iff _ _ _ _).2; omega, ?_⟩
     rw [blockValue_comm k q₂ q₁ r₂ r₂,
       blockValue_eq_quotientParity k q₁ q₂ r₂ r₂ hq₁ hqle (by omega)]
@@ -98,14 +102,28 @@ theorem parity_witness
   have hbits : (q₁ - δ₁) % 2 = m / 2 ∧ (q₁ + q₂ - δ₁ - δ₂) % 2 = m % 2 ∧
       0 ≤ δ₁ ∧ δ₁ ≤ 1 ∧ 0 ≤ δ₂ ∧ δ₂ ≤ 1 := by
     dsimp only [δ₁, δ₂]; omega
-  obtain ⟨hlo, hle, hstrip, hmove, hcap₁, hcap₂⟩ :
+  obtain ⟨hlo, hle, hstrip, hcap₁, hcap₂⟩ :
       2 ≤ q₁ - δ₁ ∧ q₁ - δ₁ ≤ q₂ - δ₂ ∧
       ¬ (q₂ - δ₂ = q₁ - δ₁ + 1 ∧ r₂' < r₁') ∧
-      IsBlockMove k q₁ q₂ r₁ r₂ (q₁ - δ₁) (q₂ - δ₂) r₁' r₂' ∧
       LexLE (q₁ - δ₁) r₁' q₂ r₂ ∧ LexLE (q₂ - δ₂) r₂' q₂ r₂ := by
-    rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; simp only [lexLE_iff]
+    simp only [lexLE_iff]
     dsimp only [r₁', r₂']
     omega
+  have hmove : IsBlockMove k q₁ q₂ r₁ r₂ (q₁ - δ₁) (q₂ - δ₂) r₁' r₂' := by
+    have hr₁' : 0 ≤ r₁' ∧ r₁' < k := by
+      dsimp only [r₁']; split <;> omega
+    have hr₂' : 0 ≤ r₂' ∧ r₂' < k := by
+      dsimp only [r₂']; split <;> omega
+    by_cases hd₁ : δ₁ = 1
+    · have he₁ : r₁' = r₁ := by simp [r₁', hd₁]
+      apply IsBlockMove.of_fst
+      · by_cases hd₂ : δ₂ = 1
+        · apply IsBlockShift.of_pred (by omega)
+          simp [r₂', hd₁, hd₂]; omega
+        · apply IsBlockShift.of_eq; omega
+      all_goals omega
+    · have he₂ : r₂' = r₂ := by simp [r₂', hd₁]
+      apply IsBlockMove.of_snd (IsBlockShift.of_eq (by omega)) <;> omega
   refine ⟨q₁ - δ₁, q₂ - δ₂, r₁', r₂', hmove, hcap₁, hcap₂, ?_⟩
   rw [blockValue_eq_quotientParity k _ _ _ _ hlo hle hstrip]
   unfold quotientParity
@@ -141,8 +159,8 @@ theorem hitsValue_iff
       (intMove_iff_isBlockMove k q₁ q₂ r₁ r₂ _ _ _ _ hk hr₁ hr₂ hr₁' hr₂').1 hm,
       fun hbnd => (hbounds _ _ _ _ hr₁' hr₂').1 (hb hbnd), (he _ _ _ _ hr₁' hr₂').symm.trans hv⟩
   · rintro ⟨q₁', q₂', r₁', r₂', hm, hb, hv⟩
-    have hr₁' := (isBlockMove_iff.mp hm).2.2.1
-    have hr₂' := (isBlockMove_iff.mp hm).2.2.2.1
+    have hr₁' := hm.fst_bounds.2
+    have hr₂' := hm.snd_bounds.2
     exact ⟨q₁' * k + r₁', q₂' * k + r₂',
       (intMove_iff_isBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' hk hr₁ hr₂ hr₁' hr₂').2 hm,
       fun h' => (hbounds q₁' q₂' r₁' r₂' hr₁' hr₂').2 (hb h'),

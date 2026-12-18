@@ -36,6 +36,32 @@ theorem isMove_iff (k a b a' b' : ℤ) :
       (a' = b - 1 ∧ b + 1 ≤ b' ∧ b' < k + 2) :=
   Iff.rfl
 
+namespace IsMove
+
+variable {k a b a' b' : ℤ}
+
+/-- Decrement the first endpoint without wrapping or changing the order. -/
+theorem of_fst (ha : 1 ≤ a) (hstep : a' = a - 1) (hlo : a + 1 ≤ b') (hhi : b' ≤ b - 1) :
+    IsMove k a b a' b' :=
+  Or.inl ⟨ha, hstep, hlo, hhi⟩
+
+/-- The first endpoint wraps from zero to the last representative. -/
+theorem of_fst_wrap (ha : a = 0) (hlo : 1 ≤ a') (hhi : a' ≤ b - 1) (hstep : b' = k + 1) :
+    IsMove k a b a' b' :=
+  Or.inr (Or.inl ⟨ha, hlo, hhi, hstep⟩)
+
+/-- Decrement the second endpoint without changing the order. -/
+theorem of_snd (hlo : 0 ≤ a') (hhi : a' < a) (hstep : b' = b - 1) :
+    IsMove k a b a' b' :=
+  Or.inr (Or.inr (Or.inl ⟨hlo, hhi, hstep⟩))
+
+/-- Decrement the second endpoint and reorder the representatives. -/
+theorem of_snd_swap (hstep : a' = b - 1) (hlo : b + 1 ≤ b') (hhi : b' < k + 2) :
+    IsMove k a b a' b' :=
+  Or.inr (Or.inr (Or.inr ⟨hstep, hlo, hhi⟩))
+
+end IsMove
+
 end CastleNim.Strip.Cyclic
 
 namespace CastleNim.Strip.Cyclic

@@ -61,20 +61,22 @@ theorem isMex_boundaryValue (k c : ℕ) (hk : 2 ≤ k) (hc : c ≤ 1)
     obtain ⟨hno, hwit⟩ :=
       boundaryValueInt_mex k c a b
         (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-    simp only [isMex_iff, isFiniteMove_iff, insideBoard_iff]
+    rw [isMex_iff]
     constructor
     · intro p' hp'
       exact nat_no_hit_of_int (boundaryValueInt k c) a b p'
         (fun x y => boundaryValueInt_nonneg k c x y (by omega) (by omega))
-        (hno p'.1 p'.2 ((isMove_iff_intPositionIsMove k (a, b) p').1 hp'.2.1)
-          (by have := Nat.max_lt.mpr hp'.2.2; omega))
+        (hno p'.1 p'.2 ((isMove_iff_intPositionIsMove k (a, b) p').1 hp'.toIsMove)
+          (by have := hp'.target_inside.max_lt; omega))
     · intro m hm
       obtain ⟨p', hmove, hvalue, hheight⟩ :=
         nat_witness_of_int (boundaryValueInt k c) k a b
           (3 * (k : ℤ) + c) hwit m hm
-      exact ⟨p', ⟨⟨by omega, hb⟩, hmove, Nat.max_lt.mp (by omega)⟩, hvalue⟩
+      exact ⟨p', IsFiniteMove.of_move hmove (InsideBoard.of_lt (by omega) hb)
+        (InsideBoard.of_max_lt (by omega)), hvalue⟩
   rcases p with ⟨a, b⟩
-  obtain ⟨ha, hb⟩ := insideBoard_iff.mp hp
+  have ha := hp.fst_lt
+  have hb := hp.snd_lt
   by_cases h : a ≤ b
   · exact hordered a b h hb
   · obtain ⟨hno, hwit⟩ := isMex_iff.mp (hordered b a (by omega) ha)

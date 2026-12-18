@@ -140,17 +140,17 @@ theorem finite_mex_of_height_bound (k N : ℕ) (p : ℕ × ℕ) (cap : ℕ)
     (hc : cap < N) :
     IsMex (IsFiniteMove k N p) (fun p' => infiniteGrundyFormula k p'.1 p'.2)
       (infiniteGrundyFormula k p.1 p.2) := by
-  simp only [isMex_iff, isFiniteMove_iff]
-  refine ⟨fun p' hmove => h.1 p' hmove.2.1, ?_⟩
+  rw [isMex_iff]
+  refine ⟨fun p' hmove => h.1 p' hmove.toIsMove, ?_⟩
   intro m hm
   obtain ⟨p', hmove, hvalue, hheight⟩ := h.2 m hm
-  exact ⟨p', ⟨hp, hmove, by rw [insideBoard_iff]; constructor <;> omega⟩, hvalue⟩
+  exact ⟨p', IsFiniteMove.of_move hmove hp (InsideBoard.of_max_lt (by omega)), hvalue⟩
 
 theorem witnessCap_lt_of_regular_board (k N : ℕ) (p : ℕ × ℕ)
     (hp : InsideBoard N p)
     (hN : ¬ ((2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2))) :
     witnessCap k p < N := by
-  have hheight := Nat.max_lt.mpr (insideBoard_iff.mp hp)
+  have hheight := hp.max_lt
   dsimp only [witnessCap]
   split
   · exact hheight

@@ -61,6 +61,28 @@ theorem insideBoard_iff {N : ℕ} {p : ℕ × ℕ} :
     InsideBoard N p ↔ p.1 < N ∧ p.2 < N :=
   Iff.rfl
 
+namespace InsideBoard
+
+variable {N : ℕ} {p : ℕ × ℕ}
+
+theorem of_lt (hfst : p.1 < N) (hsnd : p.2 < N) : InsideBoard N p :=
+  ⟨hfst, hsnd⟩
+
+theorem fst_lt (h : InsideBoard N p) : p.1 < N := h.1
+
+theorem snd_lt (h : InsideBoard N p) : p.2 < N := h.2
+
+theorem max_lt (h : InsideBoard N p) : max p.1 p.2 < N :=
+  Nat.max_lt.mpr h
+
+theorem of_max_lt (h : max p.1 p.2 < N) : InsideBoard N p :=
+  Nat.max_lt.mp h
+
+theorem swap (h : InsideBoard N p) : InsideBoard N (p.2, p.1) :=
+  of_lt h.snd_lt h.fst_lt
+
+end InsideBoard
+
 def IsFiniteMove (k N : ℕ) (p p' : ℕ × ℕ) : Prop :=
   InsideBoard N p ∧ IsMove k p p' ∧ InsideBoard N p'
 
@@ -68,12 +90,31 @@ theorem isFiniteMove_iff {k N : ℕ} {p p' : ℕ × ℕ} :
     IsFiniteMove k N p p' ↔ InsideBoard N p ∧ IsMove k p p' ∧ InsideBoard N p' :=
   Iff.rfl
 
+namespace IsFiniteMove
+
+variable {k N : ℕ} {p p' : ℕ × ℕ}
+
+/-- Restrict an infinite-board move to source and target positions inside the finite board. -/
+theorem of_move (hm : IsMove k p p') (hsrc : InsideBoard N p) (htgt : InsideBoard N p') :
+    IsFiniteMove k N p p' :=
+  ⟨hsrc, hm, htgt⟩
+
+theorem source_inside (h : IsFiniteMove k N p p') : InsideBoard N p := h.1
+
+theorem toIsMove (h : IsFiniteMove k N p p') : IsMove k p p' := h.2.1
+
+theorem target_inside (h : IsFiniteMove k N p p') : InsideBoard N p' := h.2.2
+
+end IsFiniteMove
+
 theorem isFiniteMove_swap_iff (k N : ℕ) (p p' : ℕ × ℕ) :
     IsFiniteMove k N p p' ↔ IsFiniteMove k N (p.2, p.1) (p'.2, p'.1) := by
   constructor
-  · rintro ⟨⟨hp₁, hp₂⟩, hm, hp₁', hp₂'⟩
-    exact ⟨⟨hp₂, hp₁⟩, (isMove_swap_iff k p p').mp hm, hp₂', hp₁'⟩
-  · rintro ⟨⟨hp₂, hp₁⟩, hm, hp₂', hp₁'⟩
-    exact ⟨⟨hp₁, hp₂⟩, (isMove_swap_iff k p p').mpr hm, hp₁', hp₂'⟩
+  · intro h
+    exact IsFiniteMove.of_move ((isMove_swap_iff k p p').mp h.toIsMove)
+      h.source_inside.swap h.target_inside.swap
+  · intro h
+    exact IsFiniteMove.of_move ((isMove_swap_iff k p p').mpr h.toIsMove)
+      h.source_inside.swap h.target_inside.swap
 
 end CastleNim
