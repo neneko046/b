@@ -10,11 +10,11 @@ public import CastleNim.Formula
 Height-bounded mex certificates and their transfer to finite boards.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim
 
-def witnessCap (k : ℕ) (p : ℕ × ℕ) : ℕ :=
+@[expose] def witnessCap (k : ℕ) (p : ℕ × ℕ) : ℕ :=
   let height := max p.1 p.2
   if k ≤ 1 ∨ height < 3 * k then height
   else max height (3 * k + (if k ≤ 3 then 1 else 2))
@@ -24,12 +24,12 @@ theorem height_le_witnessCap (k : ℕ) (p : ℕ × ℕ) :
   dsimp only [witnessCap]
   split <;> omega
 
-def MexWithHeightBound (k : ℕ) (p : ℕ × ℕ) (cap : ℕ) : Prop :=
+@[expose] def MexWithHeightBound (k : ℕ) (p : ℕ × ℕ) (cap : ℕ) : Prop :=
   (∀ p', IsMove k p p' → infiniteGrundyFormula k p'.1 p'.2 ≠ infiniteGrundyFormula k p.1 p.2) ∧
   (∀ m, m < infiniteGrundyFormula k p.1 p.2 →
     ∃ p', IsMove k p p' ∧ infiniteGrundyFormula k p'.1 p'.2 = m ∧ max p'.1 p'.2 ≤ cap)
 
-def MexAtWitnessCap (k : ℕ) (p : ℕ × ℕ) : Prop :=
+@[expose] def MexAtWitnessCap (k : ℕ) (p : ℕ × ℕ) : Prop :=
   CastleNim.MexWithHeightBound k p (witnessCap k p)
 
 theorem MexWithHeightBound.toIsMex (k : ℕ) (p : ℕ × ℕ) (cap : ℕ)
@@ -58,7 +58,7 @@ theorem mexAtWitnessCap_swap (k a b : ℕ)
     · simpa only [infiniteGrundyFormula_comm] using hv
     · simpa only [hcap, Nat.max_comm] using hh
 
-def IntPosition.MexWithHeightBound (k a b cap : ℤ) : Prop :=
+@[expose] def IntPosition.MexWithHeightBound (k a b cap : ℤ) : Prop :=
   (∀ a' b', IntPosition.IsMove k a b a' b' →
     infiniteGrundyFormulaInt k a' b' ≠ infiniteGrundyFormulaInt k a b) ∧
   (∀ m, 0 ≤ m → m < infiniteGrundyFormulaInt k a b →

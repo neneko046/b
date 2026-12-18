@@ -10,7 +10,7 @@ public import CombinatorialGames.Game.Impartial.Grundy
 Transfer mex certificates on well-founded game graphs to Grundy nimbers.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim
 

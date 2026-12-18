@@ -8,7 +8,7 @@ public import CastleNim.Block.Mex
 Mex certificates for positions outside the adjacent strip.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Block.NonStrip
 
@@ -153,7 +153,7 @@ private theorem parity_successor_ne
       · exact h hparity.2
       · omega
 
-theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
+private theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂) (horder : q₁ < q₂ ∨ r₁ ≤ r₂)
     (hd : ¬ (q₂ = q₁ + 1 ∧ r₂ < r₁))
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) :

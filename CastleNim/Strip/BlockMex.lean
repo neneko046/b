@@ -9,13 +9,13 @@ public import CastleNim.Block.Mex
 Transport of strip certificates to capped moves in block coordinates.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Strip
 open Block
 
 /-- Every high-valued strip move belongs to one of the three rays and is capped. -/
-theorem stripHits_and_caps_of_blockValue_eq
+private theorem stripHits_and_caps_of_blockValue_eq
     (k q r₁ r₂ q₁' q₂' r₁' r₂' m : ℤ) (hq : 3 ≤ q)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hm0 : 0 ≤ m)
     (hm : IsBlockMove k q (q + 1) r₁ r₂ q₁' q₂' r₁' r₂')

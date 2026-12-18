@@ -10,7 +10,7 @@ public import Mathlib.Order.Prod.Lex.Basic
 Quotient and remainder coordinates, and their lexicographic order.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Block
 
@@ -21,7 +21,7 @@ theorem div_mul_add_mod (k q r : ℤ) (hk : 0 < k)
   refine ⟨?_, hr0, hrk⟩
   simp only [Int.mul_comm, Int.add_comm]
 
-theorem blockCoord_lt_of_quotient_lt (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
+private theorem blockCoord_lt_of_quotient_lt (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hq : q₁ < q₂) (hr₁k : r₁ < k) (hr₂0 : 0 ≤ r₂) :
     q₁ * k + r₁ < q₂ * k + r₂ := by
   have h := Int.mul_le_mul_of_nonneg_right (show q₁ + 1 ≤ q₂ by omega) (show 0 ≤ k by omega)

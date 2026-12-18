@@ -11,12 +11,12 @@ public import CastleNim.Block.Mex
 Mex certificates for the initial strip layer.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Strip.Initial
 
 -- The initial layer can be evaluated directly, without the old transient case framework.
-theorem stripOffset_two (k r₁ r₂ : ℤ) (hk : 5 ≤ k)
+private theorem stripOffset_two (k r₁ r₂ : ℤ) (hk : 5 ≤ k)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
     stripOffset k 2 r₁ r₂ = if r₂ ≤ 4 then max (r₁ - 3) (r₂ + 1) else r₂ - 4 := by
   unfold stripOffset layerOffset Stationary.onRepresentatives
@@ -31,7 +31,7 @@ theorem stripOffset_two (k r₁ r₂ : ℤ) (hk : 5 ≤ k)
   omega
 
 /-- The descending initial strip has the general value with three small-width corrections. -/
-def value (k r₁ r₂ : ℤ) : ℤ :=
+@[expose] def value (k r₁ r₂ : ℤ) : ℤ :=
   if k ≤ 3 ∧ r₂ = 0 then 4 else if k = 4 ∧ 1 ≤ r₂ then 8 - r₂
   else if r₂ ≤ 4 then max (r₂ + 5) (r₁ + 1) else r₂
 
@@ -53,7 +53,7 @@ theorem blockValue_two_three (k r₁ r₂ : ℤ) (hk : 2 ≤ k)
   · rw [ite_eq_right h, blockValue_eq_quotientParity k 2 3 r₁ r₂ (by omega) (by omega) (by omega)]
     rfl
 
-theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) (hk : 2 ≤ k)
+private theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) (hk : 2 ≤ k)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k)
     (hm : IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂') :
     blockValue k q₁' q₂' r₁' r₂' ≠ blockValue k 2 3 r₁ r₂ := by
@@ -105,7 +105,7 @@ private theorem initial_witness (k r₁ r₂ m : ℤ) (hk : 2 ≤ k)
       unfold value at hm ⊢
       repeat' first | omega | split
 
-theorem mexWithHeightBound (k r₁ r₂ : ℤ) (hk : 2 ≤ k)
+private theorem mexWithHeightBound (k r₁ r₂ : ℤ) (hk : 2 ≤ k)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
     Block.MexWithHeightBound k 2 3 r₁ r₂ 3 (max r₂ (if k ≤ 3 then 1 else 2)) := by
   exact ⟨fun q₁' q₂' r₁' r₂' hm => no_hit k r₁ r₂ q₁' q₂' r₁' r₂' hk hr₂ hrlt hr₁k hm,

@@ -11,7 +11,7 @@ public import CastleNim.Grundy
 Bounded mex witnesses and the infinite-board Grundy formula.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim
 

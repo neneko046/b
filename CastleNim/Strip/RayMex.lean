@@ -10,7 +10,7 @@ public import Mathlib.Data.Int.ModEq
 Ray successor predicates and transport of mex certificates.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Strip
 
@@ -21,6 +21,16 @@ def rayOffsets (k d : ℤ) (first second : ℤ → ℤ) : Finset ℤ :=
 def HitsOffset (k d : ℤ) (first second : ℤ → ℤ) (m : ℤ) : Prop :=
   m ∈ rayOffsets k d first second
 
+/-- The ray image is the union of the two closed-interval images. -/
+theorem rayOffsets_eq (k d : ℤ) (first second : ℤ → ℤ) :
+    rayOffsets k d first second = (Finset.Icc 2 d).image first ∪ (Finset.Icc d k).image second := by
+  unfold rayOffsets
+  rfl
+
+theorem hitsOffset_iff_mem_rayOffsets (k d : ℤ) (first second : ℤ → ℤ) (m : ℤ) :
+    HitsOffset k d first second m ↔ m ∈ rayOffsets k d first second :=
+  Iff.rfl
+
 theorem hitsOffset_iff (k d : ℤ) (first second : ℤ → ℤ) (m : ℤ) :
     HitsOffset k d first second m ↔
       (∃ j : ℤ, 2 ≤ j ∧ j ≤ d ∧ first j = m) ∨
@@ -29,7 +39,7 @@ theorem hitsOffset_iff (k d : ℤ) (first second : ℤ → ℤ) (m : ℤ) :
     and_assoc]
 
 -- Mex of strip offsets, not full game values.
-def OffsetMex (n : ℤ) (hits : ℤ → Prop) : Prop :=
+@[expose] def OffsetMex (n : ℤ) (hits : ℤ → Prop) : Prop :=
   ¬ hits n ∧ (∀ m : ℤ, 0 ≤ m → m < n → hits m)
 
 -- Mex only depends on the successor memberships at or below the source value.
@@ -62,7 +72,7 @@ theorem rayOffsets_reverse (k d : ℤ) (first second : ℤ → ℤ) :
 theorem hitsOffset_reverse_iff (k d m : ℤ) (first second : ℤ → ℤ) :
     HitsOffset k (k + 2 - d) (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j)) m ↔
       HitsOffset k d first second m := by
-  simp only [HitsOffset, rayOffsets_reverse]
+  simp only [hitsOffset_iff_mem_rayOffsets, rayOffsets_reverse]
 
 /-- The label image of the two lower-layer intervals and the wrapped same-layer interval. -/
 def stripOffsets (k q r₁ r₂ : ℤ) : Finset ℤ :=
@@ -72,6 +82,10 @@ def stripOffsets (k q r₁ r₂ : ℤ) : Finset ℤ :=
 
 def StripHits (k q r₁ r₂ m : ℤ) : Prop := m ∈ stripOffsets k q r₁ r₂
 
+theorem stripHits_iff_mem_stripOffsets (k q r₁ r₂ m : ℤ) :
+    StripHits k q r₁ r₂ m ↔ m ∈ stripOffsets k q r₁ r₂ :=
+  Iff.rfl
+
 theorem stripHits_iff (k q r₁ r₂ m : ℤ) :
     StripHits k q r₁ r₂ m ↔
       (∃ r', r₂ ≤ r' ∧ r' < r₁ ∧ stripOffset k (q - 1) r₁ r' = m) ∨
@@ -80,11 +94,11 @@ theorem stripHits_iff (k q r₁ r₂ m : ℤ) :
   simp only [StripHits, stripOffsets, Finset.mem_union, Finset.mem_image, Finset.mem_Ico,
     and_assoc]
 
-def StripMexAt (k q r₁ r₂ : ℤ) : Prop :=
+@[expose] def StripMexAt (k q r₁ r₂ : ℤ) : Prop :=
   OffsetMex (stripOffset k q r₁ r₂) (StripHits k q r₁ r₂)
 
 -- Both transient and stationary transitions use the same successor geometry.
-def CyclicMexAt (f g : ℤ → ℤ → ℤ) (k t d : ℤ) : Prop :=
+@[expose] def CyclicMexAt (f g : ℤ → ℤ → ℤ) (k t d : ℤ) : Prop :=
   OffsetMex (f t (t - d))
     (HitsOffset k d (fun j => g (t - d - 1) (t - d - 1 + j)) (fun j => g (t - 1) (t - 1 - j)))
 

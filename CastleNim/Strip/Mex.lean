@@ -10,7 +10,7 @@ public import CastleNim.Strip.BlockMex
 Assembly of strip mex certificates for all layers.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Strip
 

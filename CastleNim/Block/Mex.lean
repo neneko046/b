@@ -10,11 +10,11 @@ public import CastleNim.Mex
 Bounded mex certificates in block coordinates and transport to board coordinates.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Block
 
-def MexWithHeightBound (k q₁ q₂ r₁ r₂ capq capr : ℤ) : Prop :=
+@[expose] def MexWithHeightBound (k q₁ q₂ r₁ r₂ capq capr : ℤ) : Prop :=
   (∀ q₁' q₂' r₁' r₂', IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' →
     blockValue k q₁' q₂' r₁' r₂' ≠ blockValue k q₁ q₂ r₁ r₂) ∧
   (∀ m, 0 ≤ m → m < blockValue k q₁ q₂ r₁ r₂ →
@@ -23,7 +23,7 @@ def MexWithHeightBound (k q₁ q₂ r₁ r₂ capq capr : ℤ) : Prop :=
 
 /-- Mex with witnesses capped at the second coordinate, i.e. the source height
     for an ordered source. -/
-def MexAtSourceHeight (k q₁ q₂ r₁ r₂ : ℤ) : Prop :=
+@[expose] def MexAtSourceHeight (k q₁ q₂ r₁ r₂ : ℤ) : Prop :=
   Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂
 
 /-- Low labels and the descending quotient-one row have capped witnesses

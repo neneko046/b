@@ -9,11 +9,11 @@ public import CastleNim.Block.Coordinates
 Characterization of legal moves in quotient and remainder coordinates.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Block
 
-def IsBlockShift (q r q' r' : ℤ) : Prop :=
+@[expose] def IsBlockShift (q r q' r' : ℤ) : Prop :=
   (q' = q - 1 ∧ r ≤ r') ∨ q' = q ∨ (q' = q + 1 ∧ r' < r)
 
 theorem isBlockShift_iff (k q r q' r' : ℤ) (hk : 0 < k)
@@ -27,7 +27,7 @@ theorem isBlockShift_iff (k q r q' r' : ℤ) (hk : 0 < k)
   unfold IsBlockShift at *; simp only [lexLE_iff] at *
   omega
 
-def IsBlockMove (k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) : Prop :=
+@[expose] def IsBlockMove (k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) : Prop :=
   0 ≤ q₁' ∧ 0 ≤ q₂' ∧ (0 ≤ r₁' ∧ r₁' < k) ∧ (0 ≤ r₂' ∧ r₂' < k) ∧
   ((q₁' = q₁ - 1 ∧ r₁' = r₁ ∧ IsBlockShift q₂ r₂ q₂' r₂') ∨
    (q₂' = q₂ - 1 ∧ r₂' = r₂ ∧ IsBlockShift q₁ r₁ q₁' r₁'))

@@ -8,7 +8,7 @@ public import CastleNim.Strip.Cyclic.LevelSets
 Exclusion of equal offsets along legal layer transitions.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Strip.Cyclic
 open CastleNim.Strip.Stationary

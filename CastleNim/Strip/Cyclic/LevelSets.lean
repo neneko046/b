@@ -8,12 +8,12 @@ public import CastleNim.Strip.Cyclic.Ridge
 Characterization of ordinary level sets and exceptional offsets.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Strip.Cyclic
 
 /-- Three geometric lines supporting ordinary positive labels. -/
-def IsOrdinaryLevelLine (k q a b v : ℤ) : Prop :=
+@[expose] def IsOrdinaryLevelLine (k q a b v : ℤ) : Prop :=
   b = k - 3 - v ∨
   (v ≤ 5 ∧ b = k + 2 - v ∧ (k - 3 - v ≤ a ∨ a = 1 ∧ 3 ≤ q)) ∨
   (a = k - 3 - v ∧ k + 3 - v ≤ b ∧ k - 3 ≤ b ∧

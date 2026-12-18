@@ -9,7 +9,7 @@ public import CastleNim.Block.NonStrip
 Successor images and mex certificates on the exceptional finite boards.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Finite
 open Block
@@ -43,7 +43,7 @@ def IsBoundaryBlockMove (k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) 
   ((q₁' = q₁ - 1 ∧ r₁' = r₁ ∧ IsBlockShift q₂ r₂ q₂' r₂') ∨
    (q₂' = q₂ - 1 ∧ r₂' = r₂ ∧ IsBlockShift q₁ r₁ q₁' r₁'))
 
-def HitsBlockValue (k c q₁ q₂ r₁ r₂ m : ℤ) : Prop :=
+@[expose] def HitsBlockValue (k c q₁ q₂ r₁ r₂ m : ℤ) : Prop :=
   ∃ q₁' q₂' r₁' r₂' : ℤ,
     IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ∧ boundaryBlockValue k c q₁' q₂' r₁' r₂' = m
 
@@ -67,6 +67,10 @@ def boundaryStripValues (k c r₁ r₂ : ℤ) : Finset ℤ :=
 
 def BoundaryStripValueImage (k c r₁ r₂ m : ℤ) : Prop :=
   m ∈ boundaryStripValues k c r₁ r₂
+
+theorem boundaryStripValueImage_iff_mem_boundaryStripValues (k c r₁ r₂ m : ℤ) :
+    BoundaryStripValueImage k c r₁ r₂ m ↔ m ∈ boundaryStripValues k c r₁ r₂ :=
+  Iff.rfl
 
 theorem boundaryStripValueImage_iff (k c r₁ r₂ m : ℤ) :
     BoundaryStripValueImage k c r₁ r₂ m ↔
@@ -112,7 +116,7 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : ℤ)
       show c = 1 by omega]
 
 -- At any ordered nonstrip source, the corrected source value is unchanged.
-theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip
+private theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip
     (k c q₁ q₂ r₁ r₂ : ℤ) (ho : q₁ ≤ q₂)
     (hn : ¬ (q₁ = 2 ∧ q₂ = 3 ∧ r₂ < r₁)) :
     boundaryBlockValue k c q₁ q₂ r₁ r₂ = blockValue k q₁ q₂ r₁ r₂ := by
@@ -126,7 +130,7 @@ theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip
   · rw [ite_eq_right (by omega)]
 
 -- Any change accessible from a nonstrip source is above its mex.
-theorem blockValue_le_two_of_boundaryBlockValue_ne
+private theorem blockValue_le_two_of_boundaryBlockValue_ne
     (k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : ℤ)
     (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1) (hin₁ : InsideBoundaryCoord k c q₁ r₁)
     (hin₂ : InsideBoundaryCoord k c q₂ r₂)

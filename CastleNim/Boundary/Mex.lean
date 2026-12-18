@@ -9,7 +9,7 @@ public import CastleNim.Formula
 Transport of exceptional-board mex certificates to board coordinates.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim
 namespace Finite

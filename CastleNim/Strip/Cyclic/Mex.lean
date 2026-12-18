@@ -11,14 +11,15 @@ public import CastleNim.Strip.Cyclic.Coverage
 Transfer of ordered endpoint certificates to ray mex certificates.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Strip.Cyclic
 open CastleNim
 open CastleNim.Strip
 open CastleNim.Strip.Stationary
 
-theorem cyclicMexAt_of_ordered (k q a b : ℤ) (hv : IsValidPair k a b) (hno : NoEqualOffset k q)
+private theorem cyclicMexAt_of_ordered (k q a b : ℤ)
+    (hv : IsValidPair k a b) (hno : NoEqualOffset k q)
     (hwit : ∀ m, 0 ≤ m → m < orderedOffset k q a b → HitsOffset k q a b m) :
     CyclicMexAt (offset k q) (offset k (q - 1)) k b (b - a) := by
   have hvalid := hv
@@ -68,7 +69,7 @@ private theorem cyclicMexAt_of_swap (k q t d : ℤ) :
   intro m _
   exact (hitsOffset_reverse_iff k d m _ _).symm
 
-theorem cyclicMexAt_of_noEqualOffset_of_witness
+private theorem cyclicMexAt_of_noEqualOffset_of_witness
     (k q t d : ℤ) (hk : 5 ≤ k) (hd : 2 ≤ d) (hdk : d ≤ k)
     (hno : NoEqualOffset k q)
     (hwit : ∀ a b m, IsValidPair k a b →

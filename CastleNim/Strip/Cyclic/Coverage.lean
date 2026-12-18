@@ -8,7 +8,7 @@ public import CastleNim.Strip.Cyclic.LevelSets
 Coverage of smaller offsets by legal transitions between layers.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Strip.Cyclic
 

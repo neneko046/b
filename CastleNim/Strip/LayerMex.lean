@@ -8,7 +8,7 @@ public import CastleNim.Strip.Cyclic.Mex
 Mex certificates for small widths and later strip transitions.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Strip
 open Stationary
@@ -28,8 +28,8 @@ private theorem cyclicMexAt_layerOffset_of_le_four (k q t d : ℤ) (hk : k ≤ 4
     apply (cyclicMexAt_emod_iff _ _ _ _ _).mpr
     have hbounded : ∀ t₀ : ℤ, 0 ≤ t₀ → t₀ ≤ k + 1 → ∀ d₀ : ℤ, 2 ≤ d₀ → d₀ ≤ k →
         CyclicMexAt (layerOffset k 4) (layerOffset k q₀) k t₀ d₀ := by
-      simp only [CyclicMexAt, OffsetMex, HitsOffset, ← and_imp,
-        ← Finset.mem_Icc, ← Finset.mem_Ico]
+      simp only [CyclicMexAt, OffsetMex, hitsOffset_iff_mem_rayOffsets, rayOffsets_eq,
+        ← and_imp, ← Finset.mem_Icc, ← Finset.mem_Ico]
       rcases hcases with rfl | rfl | rfl <;> rcases hq₀ with rfl | rfl <;> decide
     have ht := Int.emod_lt_of_pos t (show 0 < k + 2 by omega)
     exact hbounded _ (Int.emod_nonneg _ (by omega)) (by omega) d hd hdk
@@ -59,7 +59,7 @@ private theorem layerOffset_eq_cyclicOffset (k q : ℤ) (hk : 5 ≤ k) :
   funext x y
   simp [layerOffset, Cyclic.offset, onRepresentatives, show ¬ k ≤ 4 by omega]
 
-theorem cyclicMexAt_layerOffset (k q t d : ℤ) (hq : 3 ≤ q)
+private theorem cyclicMexAt_layerOffset (k q t d : ℤ) (hq : 3 ≤ q)
     (hd : 2 ≤ d) (hdk : d ≤ k) :
     CyclicMexAt (layerOffset k q) (layerOffset k (q - 1)) k t d := by
   by_cases hk4 : k ≤ 4

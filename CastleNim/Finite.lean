@@ -10,7 +10,7 @@ public import CastleNim.Boundary.Mex
 Restrict infinite witnesses or use boundary certificates, then obtain the finite Grundy formula.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim
 

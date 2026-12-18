@@ -9,14 +9,14 @@ public import CastleNim.Strip.Initial
 Exact boundary discrepancies of the explicit formulas and the associated Grundy nimbers.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim
 
 /-- The positions where truncating the board changes the infinite-board formula.
     The coordinates are sorted so both orientations are included.
     Board membership is a separate hypothesis of the comparison theorem. -/
-def IsBoundaryDiscrepancy (k N a b : ℕ) : Prop :=
+@[expose] def IsBoundaryDiscrepancy (k N a b : ℕ) : Prop :=
   ((2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)) ∧
   min a b / k = 2 ∧ max a b / k = 3 ∧
   max a b % k < min a b % k ∧ min a b % k ≤ max a b % k + 3
