@@ -10,7 +10,7 @@ public import CastleNim.Boundary.Mex
 Restrict infinite witnesses or use boundary certificates, then obtain the finite Grundy formula.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim
 
@@ -29,7 +29,7 @@ theorem isMex_finiteGrundyFormula (k N : ℕ) (p : ℕ × ℕ) (hp : InsideBoard
           (by simpa only [hN₂.2, show 3 * k + 1 + 1 = 3 * k + 2 by omega] using hp)
     · simp only [finiteGrundyFormula, ite_eq_right hN₁, ite_eq_right hN₂]
       exact finite_mex_of_height_bound k N p (witnessCap k p) hp
-        (mexAtWitnessCap k p)
+        ((mexAtWitnessCap_iff k p).mp (mexAtWitnessCap k p))
         (witnessCap_lt_of_regular_board k N p hp (by omega))
 
 /-- Closed Grundy formula for every finite board, including the two exceptional sizes. -/
@@ -42,11 +42,14 @@ theorem grundy_finiteCastleGame (k N : ℕ)
     (fun p₀' => finiteGrundyFormula k N p₀'.1.val p₀'.2.val)
   intro p₀
   let coords := (p₀.1.val, p₀.2.val)
-  have hp₀ : InsideBoard N coords := ⟨p₀.1.isLt, p₀.2.isLt⟩
-  obtain ⟨hno, hwit⟩ := isMex_finiteGrundyFormula k N coords hp₀
+  have hp₀ : InsideBoard N coords := insideBoard_iff.mpr ⟨p₀.1.isLt, p₀.2.isLt⟩
+  obtain ⟨hno, hwit⟩ := isMex_iff.mp (isMex_finiteGrundyFormula k N coords hp₀)
+  simp only [isFiniteMove_iff, insideBoard_iff] at hno hwit
+  rw [isMex_iff]
   constructor
   · intro p₀' hmove
-    exact hno (p₀'.1.val, p₀'.2.val) ⟨hp₀, hmove, p₀'.1.isLt, p₀'.2.isLt⟩
+    exact hno (p₀'.1.val, p₀'.2.val)
+      ⟨insideBoard_iff.mp hp₀, hmove, p₀'.1.isLt, p₀'.2.isLt⟩
   · intro m hm
     obtain ⟨p₀', ⟨_, hmove, ha', hb'⟩, hvalue⟩ := hwit m hm
     exact ⟨(⟨p₀'.1, ha'⟩, ⟨p₀'.2, hb'⟩), hmove, hvalue⟩

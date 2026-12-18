@@ -9,7 +9,7 @@ public import CastleNim.Formula
 Transport of exceptional-board mex certificates to board coordinates.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim
 namespace Finite
@@ -46,7 +46,7 @@ theorem boundaryValueInt_mex (k c a b : ℤ) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c 
       (fun q₁' q₂' r₁' r₂' hr₁' hr₂' =>
         boundaryValueInt_eq_boundaryBlockValue k c q₁' q₂' r₁' r₂' hkpos hr₁' hr₂') True
   simp only [true_implies, and_assoc] at hhits
-  simp only [HitsBlockValue, isBoundaryBlockMove_iff, and_assoc] at hno hwit
+  simp only [hitsBlockValue_iff_exists_capped_blockMove] at hno hwit
   rw [← hdecomp₁, ← hdecomp₂, boundaryValueInt_eq_boundaryBlockValue k c q₁ q₂ r₁ r₂ hkpos hr₁ hr₂]
   exact ⟨fun a' b' hm hheight he => hno ((hhits _).1 ⟨a', b', hm, hheight, he⟩),
     fun m hm0 hm => (hhits m).2 (hwit m hm0 hm)⟩
@@ -61,6 +61,7 @@ theorem isMex_boundaryValue (k c : ℕ) (hk : 2 ≤ k) (hc : c ≤ 1)
     obtain ⟨hno, hwit⟩ :=
       boundaryValueInt_mex k c a b
         (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+    simp only [isMex_iff, isFiniteMove_iff, insideBoard_iff]
     constructor
     · intro p' hp'
       exact nat_no_hit_of_int (boundaryValueInt k c) a b p'
@@ -73,10 +74,11 @@ theorem isMex_boundaryValue (k c : ℕ) (hk : 2 ≤ k) (hc : c ≤ 1)
           (3 * (k : ℤ) + c) hwit m hm
       exact ⟨p', ⟨⟨by omega, hb⟩, hmove, Nat.max_lt.mp (by omega)⟩, hvalue⟩
   rcases p with ⟨a, b⟩
-  obtain ⟨ha, hb⟩ := hp
+  obtain ⟨ha, hb⟩ := insideBoard_iff.mp hp
   by_cases h : a ≤ b
   · exact hordered a b h hb
-  · obtain ⟨hno, hwit⟩ := hordered b a (by omega) ha
+  · obtain ⟨hno, hwit⟩ := isMex_iff.mp (hordered b a (by omega) ha)
+    rw [isMex_iff]
     constructor
     · intro p' hp' he
       exact hno (p'.2, p'.1) ((isFiniteMove_swap_iff k (3 * k + 1 + c) _ _).1 hp')

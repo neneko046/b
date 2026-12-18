@@ -8,7 +8,7 @@ public import CastleNim.Block.Mex
 Mex certificates for positions outside the adjacent strip.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Block.NonStrip
 
@@ -19,9 +19,9 @@ private theorem low_no_hit
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (hm : IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂') :
     blockValue k q₁' q₂' r₁' r₂' ≠ blockValue k q₁ q₂ r₁ r₂ := by
-  obtain ⟨hq₁', hq₂', hr₁', hr₂', hm⟩ := hm
+  obtain ⟨hq₁', hq₂', hr₁', hr₂', hm⟩ := isBlockMove_iff.mp hm
   have hn := Formula.stripOffset_nonneg k 2 r₁' r₂' hk
-  unfold IsBlockShift at hm
+  simp only [isBlockShift_iff_cases] at hm
   rcases hm with ⟨hqstep, hrkeep, hshift⟩ | ⟨hqstep, hrkeep, hshift⟩
   · have h : q₁ = 1 := by omega
     subst q₁ q₁' r₁'
@@ -87,7 +87,7 @@ private theorem low_quotient_witness
       dsimp [r₂', δ]
       omega
     refine ⟨0, q₂ - δ, r₁, r₂', ?_, ?_, ?_, ?_⟩
-    · unfold IsBlockMove IsBlockShift; dsimp [δ] at *; omega
+    · rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; dsimp [δ] at *; omega
     · apply (lexLE_iff _ _ _ _).2; dsimp [δ] at *; omega
     · apply (lexLE_iff _ _ _ _).2; dsimp [δ] at *; omega
     · rw [blockValue_zero_left k (q₂ - δ) r₁ r₂' (by dsimp [δ]; omega), ite_eq_right (by omega)]
@@ -107,7 +107,8 @@ private theorem low_quotient_witness
     have hr : 0 ≤ r₁' ∧ r₁' ≤ r₂ ∧ (q₁ = 0 → r₁' < r₁) := by
       dsimp [r₁']
       split <;> omega
-    refine ⟨1, 0, r₁', r₂, by unfold IsBlockMove IsBlockShift; omega,
+    refine ⟨1, 0, r₁', r₂,
+      by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega,
       by apply (lexLE_iff _ _ _ _).2; omega, by apply (lexLE_iff _ _ _ _).2; omega, ?_⟩
     rw [blockValue_comm k 1 0 r₁' r₂, blockValue_zero_left k 1 r₂ r₁' (by omega)]
     dsimp [r₁']
@@ -117,7 +118,8 @@ private theorem low_quotient_witness
   rw [blockValue_one_left k q₂ r₁ r₂ (by omega)] at hm
   obtain ⟨q₁', r₁', hrow, hrlo, hrhi, he⟩ :=
     quotientOne_prev_witness k q₂ r₁ r₂ m (by omega) hr₁ hr₂ ⟨by omega, hm⟩
-  exact ⟨q₁', q₂ - 1, r₁', r₂, by unfold IsBlockMove IsBlockShift; omega,
+  exact ⟨q₁', q₂ - 1, r₁', r₂,
+    by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega,
     by apply (lexLE_iff _ _ _ _).2; omega, by apply (lexLE_iff _ _ _ _).2; omega, he⟩
 
 /-- Ordinary moves flip at least one parity bit. Exceptional targets
@@ -153,17 +155,18 @@ private theorem parity_successor_ne
       · exact h hparity.2
       · omega
 
-theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
+private theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂) (horder : q₁ < q₂ ∨ r₁ ≤ r₂)
     (hd : ¬ (q₂ = q₁ + 1 ∧ r₂ < r₁))
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) :
     Block.MexAtSourceHeight k q₁ q₂ r₁ r₂ := by
   have hsrc := blockValue_eq_quotientParity k q₁ q₂ r₁ r₂ hq₁ hqle hd
+  rw [Block.mexAtSourceHeight_iff, Block.mexWithHeightBound_iff]
   constructor
   · intro q₁' q₂' r₁' r₂' hmove
     rw [hsrc]
-    obtain ⟨_, _, hr₁', hr₂', hm⟩ := hmove
-    unfold CastleNim.Block.IsBlockShift at hm
+    obtain ⟨_, _, hr₁', hr₂', hm⟩ := isBlockMove_iff.mp hmove
+    simp only [isBlockShift_iff_cases] at hm
     by_cases hqle' : q₁' ≤ q₂'
     · exact parity_successor_ne k q₁ q₂ q₁' q₂' r₁' r₂' hk hq₁ hqle' (by omega) hr₁' hr₂'
         (by simp only [Int.ModEq]; omega)
@@ -181,7 +184,8 @@ theorem mexAtSourceHeight (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hc : ¬ (2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁)) :
     Block.MexAtSourceHeight k q₁ q₂ r₁ r₂ := by
   by_cases hlow : q₁ ≤ 1
-  · refine ⟨fun q₁' q₂' r₁' r₂' hm =>
+  · rw [Block.mexAtSourceHeight_iff, Block.mexWithHeightBound_iff]
+    refine ⟨fun q₁' q₂' r₁' r₂' hm =>
       low_no_hit k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' hk ⟨hq₁, hlow⟩ hqle hr₁ hr₂ hm, ?_⟩
     exact fun m hm0 hm => low_quotient_witness k q₁ q₂ r₁ r₂ m ⟨hq₁, hlow⟩ hqle hr₁ hr₂ ho hm0 hm
   · exact mexAtSourceHeight_of_parity k q₁ q₂ r₁ r₂ hk (by omega) hqle ho (by omega) hr₁ hr₂

@@ -11,11 +11,11 @@ public import Mathlib.Data.Int.ModEq
 Evaluation of the formula in block coordinates and the quotient-one row image.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Block
 
-def blockValue (k q₁ q₂ r₁ r₂ : ℤ) : ℤ :=
+@[expose] def blockValue (k q₁ q₂ r₁ r₂ : ℤ) : ℤ :=
   if q₁ ≤ q₂ then orderedBlockValue k q₁ q₂ r₁ r₂ else orderedBlockValue k q₂ q₁ r₂ r₁
 
 theorem blockValue_comm (k q₁ q₂ r₁ r₂ : ℤ) :
@@ -39,6 +39,10 @@ def quotientOneRowValues (k r₁ r₂ : ℤ) : Finset ℤ :=
 
 def QuotientOneRowImage (k r₁ r₂ m : ℤ) : Prop :=
   m ∈ quotientOneRowValues k r₁ r₂
+
+theorem quotientOneRowImage_iff_mem_quotientOneRowValues (k r₁ r₂ m : ℤ) :
+    QuotientOneRowImage k r₁ r₂ m ↔ m ∈ quotientOneRowValues k r₁ r₂ :=
+  Iff.rfl
 
 theorem quotientOneRowImage_iff (k r₁ r₂ m : ℤ) :
     QuotientOneRowImage k r₁ r₂ m ↔
@@ -70,7 +74,7 @@ theorem quotientOneValue_two_image_iff
     (k r₁ r₂ m : ℤ) (hr₂ : 0 ≤ r₂) (hr₁ : r₂ ≤ r₁ ∧ r₁ < k) :
     (∃ r₂' : ℤ, r₂ ≤ r₂' ∧ r₂' < r₁ ∧ quotientOneValue k 2 r₁ r₂' = m) ↔
       QuotientOneRowImage k r₁ r₂ m := by
-  change _ ↔ m ∈ quotientOneRowValues k r₁ r₂
+  rw [quotientOneRowImage_iff_mem_quotientOneRowValues]
   rw [← image_quotientOneValue_two k r₁ r₂ hr₂ hr₁]
   simp only [Finset.mem_image, Finset.mem_Ico, and_assoc]
 

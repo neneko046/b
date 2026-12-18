@@ -9,7 +9,7 @@ public import CastleNim.Block.NonStrip
 Successor images and mex certificates on the exceptional finite boards.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Finite
 open Block
@@ -52,12 +52,19 @@ theorem isBoundaryBlockMove_iff (k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂'
     IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ↔
       IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ∧
       LexLE q₁' r₁' 3 c ∧ LexLE q₂' r₂' 3 c := by
-  unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockMove; simp only [lexLE_iff]
+  unfold IsBoundaryBlockMove InsideBoundaryCoord; simp only [isBlockMove_iff, lexLE_iff]
   constructor
   · rintro ⟨⟨hq₁', hr₁', hr₁k', hcap₁⟩, ⟨hq₂', hr₂', hr₂k', hcap₂⟩, hm⟩
     exact ⟨⟨hq₁', hq₂', ⟨hr₁', hr₁k'⟩, ⟨hr₂', hr₂k'⟩, hm⟩, hcap₁, hcap₂⟩
   · rintro ⟨⟨hq₁', hq₂', ⟨hr₁', hr₁k'⟩, ⟨hr₂', hr₂k'⟩, hm⟩, hcap₁, hcap₂⟩
     exact ⟨⟨hq₁', hr₁', hr₁k', hcap₁⟩, ⟨hq₂', hr₂', hr₂k', hcap₂⟩, hm⟩
+
+/-- A boundary label is hit exactly by a block successor satisfying both board caps. -/
+theorem hitsBlockValue_iff_exists_capped_blockMove (k c q₁ q₂ r₁ r₂ m : ℤ) :
+    HitsBlockValue k c q₁ q₂ r₁ r₂ m ↔
+      ∃ q₁' q₂' r₁' r₂', IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ∧
+        LexLE q₁' r₁' 3 c ∧ LexLE q₂' r₂' 3 c ∧ boundaryBlockValue k c q₁' q₂' r₁' r₂' = m := by
+  simp only [HitsBlockValue, isBoundaryBlockMove_iff, and_assoc]
 
 /-- The boundary-strip successor image is an initial interval and two conditional singletons. -/
 def boundaryStripValues (k c r₁ r₂ : ℤ) : Finset ℤ :=
@@ -67,6 +74,10 @@ def boundaryStripValues (k c r₁ r₂ : ℤ) : Finset ℤ :=
 
 def BoundaryStripValueImage (k c r₁ r₂ m : ℤ) : Prop :=
   m ∈ boundaryStripValues k c r₁ r₂
+
+theorem boundaryStripValueImage_iff_mem_boundaryStripValues (k c r₁ r₂ m : ℤ) :
+    BoundaryStripValueImage k c r₁ r₂ m ↔ m ∈ boundaryStripValues k c r₁ r₂ :=
+  Iff.rfl
 
 theorem boundaryStripValueImage_iff (k c r₁ r₂ m : ℤ) :
     BoundaryStripValueImage k c r₁ r₂ m ↔
@@ -84,7 +95,7 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : ℤ)
   constructor
   · rintro ⟨q₁', q₂', r₁', r₂', ⟨hin₁', hin₂', hm⟩, hv⟩
     unfold InsideBoundaryCoord at hin₁' hin₂'
-    unfold IsBlockShift at hm
+    simp only [isBlockShift_iff_cases] at hm
     have hg : (q₁' = 1 ∧ q₂' = 2 ∧ ((r₁' = r₁ ∧ r₂ ≤ r₂') ∨ (r₂' = r₂ ∧ r₁ ≤ r₁'))) ∨
         (q₁' = 1 ∧ q₂' = 3 ∧ r₁' = r₁) ∨ (q₁' = 2 ∧ q₂' = 2) ∨
         (q₁' = 3 ∧ q₂' = 2 ∧ r₂' = r₂ ∧ r₁' < r₁) := by omega
@@ -107,12 +118,15 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : ℤ)
     rw [quotientOneRowImage_iff] at hrow
     have hrev : m = 4 ∧ r₂ = 1 := by omega
     refine ⟨3, 2, 0, r₂,
-      by unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockShift; omega, ?_⟩
+      by
+        unfold IsBoundaryBlockMove InsideBoundaryCoord
+        rw [isBlockShift_iff_cases, isBlockShift_iff_cases]
+        omega, ?_⟩
     simp [boundaryBlockValue, boundaryStripValue, hrev.2, hrev.1,
       show c = 1 by omega]
 
 -- At any ordered nonstrip source, the corrected source value is unchanged.
-theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip
+private theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip
     (k c q₁ q₂ r₁ r₂ : ℤ) (ho : q₁ ≤ q₂)
     (hn : ¬ (q₁ = 2 ∧ q₂ = 3 ∧ r₂ < r₁)) :
     boundaryBlockValue k c q₁ q₂ r₁ r₂ = blockValue k q₁ q₂ r₁ r₂ := by
@@ -126,7 +140,7 @@ theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip
   · rw [ite_eq_right (by omega)]
 
 -- Any change accessible from a nonstrip source is above its mex.
-theorem blockValue_le_two_of_boundaryBlockValue_ne
+private theorem blockValue_le_two_of_boundaryBlockValue_ne
     (k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : ℤ)
     (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1) (hin₁ : InsideBoundaryCoord k c q₁ r₁)
     (hin₂ : InsideBoundaryCoord k c q₂ r₂)
@@ -145,7 +159,8 @@ theorem blockValue_le_two_of_boundaryBlockValue_ne
       · exact False.elim (hd rfl)
   -- Both target remainders are bounded by c, even on the quotient-two row.
   have hg : r₁' ≤ c ∧ r₂' ≤ c ∧ 2 ≤ q₁ ∧ q₂ = 3 := by
-    unfold IsBoundaryBlockMove InsideBoundaryCoord IsBlockShift at hm
+    unfold IsBoundaryBlockMove InsideBoundaryCoord at hm
+    simp only [isBlockShift_iff_cases] at hm
     unfold InsideBoundaryCoord at hin₁ hin₂
     omega
   obtain ⟨hr₁', hr₂', hq₁, hq₂⟩ := hg
@@ -192,10 +207,12 @@ theorem isMex_boundaryBlockValue
     have hn : ¬ (2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁) := by
       unfold InsideBoundaryCoord at hin₁ hin₂
       omega
-    obtain ⟨hno, hwit⟩ :=
+    have hmex :=
       Block.NonStrip.mexAtSourceHeight k q₁ q₂ r₁ r₂
         (by omega) hin₁.1 ho hsort
         ⟨hin₁.2.1, hin₁.2.2.1⟩ ⟨hin₂.2.1, hin₂.2.2.1⟩ hn
+    rw [Block.mexAtSourceHeight_iff, Block.mexWithHeightBound_iff] at hmex
+    obtain ⟨hno, hwit⟩ := hmex
     -- The boundary correction preserves every label at or below the source value.
     have hsameLabel (q₁' q₂' r₁' r₂' m : ℤ)
         (hm : IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂')

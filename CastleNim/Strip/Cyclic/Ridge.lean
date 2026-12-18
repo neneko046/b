@@ -8,19 +8,19 @@ public import CastleNim.Strip.Cyclic.Basic
 Distance and residual offset identities for the exceptional ridge.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim.Strip.Cyclic
 
 /-- Number of diagonal steps to the nearest boundary face. -/
-def ridgeDistance (q a n : ℤ) : ℤ := min (q - 4) (min (a - 2) (4 - n))
+private def ridgeDistance (q a n : ℤ) : ℤ := min (q - 4) (min (a - 2) (4 - n))
 
 /-- The invariant sum and parity of the distance determine the ridge label. -/
-def ridgeDistanceValue (s t : ℤ) : ℤ :=
+private def ridgeDistanceValue (s t : ℤ) : ℤ :=
   if 7 ≤ s then s + t % 2
   else if t = 0 then 6 else 7 + (t - 1) % 2
 
-theorem bandOffset_eq_ridgeDistance (q a n : ℤ) (hq : 4 ≤ q) (ha : 2 ≤ a)
+private theorem bandOffset_eq_ridgeDistance (q a n : ℤ) (hq : 4 ≤ q) (ha : 2 ≤ a)
     (hn : 1 ≤ n ∧ n ≤ 4) :
     bandOffset q a 6 n = ridgeDistanceValue (a + n) (ridgeDistance q a n) := by
   unfold bandOffset layerBandOffset transientRidgeOffset Stationary.bandOffset

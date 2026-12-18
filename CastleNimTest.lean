@@ -9,7 +9,7 @@ The official BOJ 25626 sample uses one-based coordinates and a board of side
 length `10^15`. The finite-board regressions below use zero-based coordinates.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNimTest
 

@@ -8,7 +8,7 @@ public import CastleNim.Basic
 Integer quotient and remainder identities used in coordinate proofs.
 -/
 
-@[expose] public section
+public section
 
 namespace CastleNim
 
