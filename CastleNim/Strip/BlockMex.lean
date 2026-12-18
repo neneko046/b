@@ -22,7 +22,10 @@ private theorem stripHits_and_caps_of_blockValue_eq
     (hv : blockValue k q₁' q₂' r₁' r₂' = 4 + m) :
     StripHits k q r₁ r₂ m ∧
     LexLE q₁' r₁' (q + 1) r₂ ∧ LexLE q₂' r₂' (q + 1) r₂ := by
-  rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases] at hm
+  have hfst := hm.fst_bounds
+  have hsnd := hm.snd_bounds
+  have hdir := hm.directions
+  simp only [isBlockShift_iff_cases] at hdir
   have hg := (blockValue_ge_four_iff_adjacent k q₁' q₂' r₁' r₂'
     (by omega) (by omega) (by omega)).1 (by omega)
   refine ⟨?_,
@@ -64,16 +67,16 @@ theorem stripHits_iff_exists_capped_blockMove (k q r₁ r₂ m : ℤ) (hq : 3 �
     rw [stripHits_iff] at hhit
     rcases hhit with
       ⟨r', hlo, hhi, hv⟩ | ⟨r', hlo, hhi, hv⟩ | ⟨r', hlo, hhi, hv⟩
-    · refine ⟨q - 1, q, r₁, r',
-      by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega, ?_⟩
-      rw [blockValue_adjacent_strip k (q - 1) q r₁ r' (by omega) (by omega) (by omega), hv]
-    · refine ⟨q - 1, q, r', r₂,
-      by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega, ?_⟩
-      rw [blockValue_adjacent_strip k (q - 1) q r' r₂ (by omega) (by omega) (by omega), hv]
-    · refine ⟨q + 1, q, r', r₂,
-      by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega, ?_⟩
-      rw [blockValue_comm k (q + 1) q r' r₂,
-        blockValue_adjacent_strip k q (q + 1) r₂ r' (by omega) rfl (by omega), hv]
+    · refine ⟨q - 1, q, r₁, r', ?_, ?_⟩
+      · apply IsBlockMove.of_fst (IsBlockShift.of_pred (by omega) hlo) <;> omega
+      · rw [blockValue_adjacent_strip k (q - 1) q r₁ r' (by omega) (by omega) (by omega), hv]
+    · refine ⟨q - 1, q, r', r₂, ?_, ?_⟩
+      · apply IsBlockMove.of_snd (IsBlockShift.of_pred rfl hlo) <;> omega
+      · rw [blockValue_adjacent_strip k (q - 1) q r' r₂ (by omega) (by omega) (by omega), hv]
+    · refine ⟨q + 1, q, r', r₂, ?_, ?_⟩
+      · apply IsBlockMove.of_snd (IsBlockShift.of_succ rfl (by omega)) <;> omega
+      · rw [blockValue_comm k (q + 1) q r' r₂,
+          blockValue_adjacent_strip k q (q + 1) r₂ r' (by omega) rfl (by omega), hv]
   · rintro ⟨q₁', q₂', r₁', r₂', hm, _, _, hv⟩
     exact (stripHits_and_caps_of_blockValue_eq k q r₁ r₂ q₁' q₂' r₁' r₂' m
       hq hr₂ hrlt hr₁k hm0 hm hv).1

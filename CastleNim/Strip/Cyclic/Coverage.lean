@@ -28,7 +28,7 @@ theorem hitsOffset_of_lt (k q a b m : ℤ) (hk : 5 ≤ k) (hq : 3 ≤ q)
   change m < v at hlt
   have ha : 1 ≤ a := by omega
   by_cases hz : m = 0
-  · refine ⟨0, b - 1, by rw [Cyclic.isMove_iff]; omega, ?_⟩
+  · refine ⟨0, b - 1, by apply IsMove.of_snd <;> omega, ?_⟩
     rw [orderedOffset_zero_left k (q - 1) (b - 1) (by omega)]
     omega
   have hline (a' b' : ℤ) (ha' : 1 ≤ a') (hd' : 2 ≤ b' - a') (hn' : 1 ≤ k + 2 - b')
@@ -40,31 +40,34 @@ theorem hitsOffset_of_lt (k q a b m : ℤ) (hk : 5 ≤ k) (hq : 3 ≤ q)
   by_cases hf : (2 ≤ a ∧ a + 1 ≤ b' ∧ b' < b) ∨ b < b'
   · let a' := if b' < b then a - 1 else b - 1
     refine ⟨a', b', ?_, ?_⟩
-    · rw [Cyclic.isMove_iff]; dsimp [a', b'] at *; split <;> omega
+    · dsimp [a', b'] at *
+      split
+      · apply IsMove.of_fst <;> omega
+      · apply IsMove.of_snd_swap <;> omega
     · apply hline <;> dsimp [a', b'] at * <;> omega
   by_cases ho : v ≤ 5 ∨ v ≤ k - 5
   · rcases hordinary (by omega) ho with h | h | ⟨ha_eq, hb_lower, hb_bound, hleft, _⟩
     · omega
-    · exact ⟨b - 1, k + 2 - m, by rw [Cyclic.isMove_iff]; omega, by apply hline <;> omega⟩
+    · exact ⟨b - 1, k + 2 - m, by apply IsMove.of_snd_swap <;> omega, by apply hline <;> omega⟩
     · have ha₂ := hleft hq
       omega
   rcases hexceptional hq (by omega) (by omega) with h | h
-  · exact ⟨1, k + 2 - m, by rw [Cyclic.isMove_iff]; omega, by apply hline <;> omega⟩
+  · exact ⟨1, k + 2 - m, by apply IsMove.of_fst <;> omega, by apply hline <;> omega⟩
   · obtain ⟨hq4, ha2, hd, hn, _, _, hvalue⟩ := h
     by_cases hnear : m = k + 3 - b
-    · exact ⟨1, b - 1, by rw [Cyclic.isMove_iff]; omega, by apply hline <;> omega⟩
+    · exact ⟨1, b - 1, by apply IsMove.of_snd <;> omega, by apply hline <;> omega⟩
     by_cases hlow : m ≤ 5
-    · exact ⟨a - 1, k + 2 - m, by rw [Cyclic.isMove_iff]; omega, by apply hline <;> omega⟩
+    · exact ⟨a - 1, k + 2 - m, by apply IsMove.of_fst <;> omega, by apply hline <;> omega⟩
     by_cases hbase : m ≤ k - 5
-    · exact ⟨k - 3 - m, b - 1, by rw [Cyclic.isMove_iff]; omega, by apply hline <;> omega⟩
+    · exact ⟨k - 3 - m, b - 1, by apply IsMove.of_snd <;> omega, by apply hline <;> omega⟩
     have hres :=
       (ridge_residual_iff q a (k + 2 - b) m hq4 ha2
         (by omega) (by omega) (by omega)).1 (by omega)
     rcases hres with ⟨hleft, he⟩ | ⟨hleft, he⟩
-    · refine ⟨2, b - 1, by rw [Cyclic.isMove_iff]; omega, ?_⟩
+    · refine ⟨2, b - 1, by apply IsMove.of_snd <;> omega, ?_⟩
       simpa only [orderedOffset_eq_bandOffset, show b - 1 - 2 = a + 3 by omega,
         show k + 2 - (b - 1) = k + 2 - b + 1 by omega] using he
-    · refine ⟨a - 1, b - 1, by rw [Cyclic.isMove_iff]; omega, ?_⟩
+    · refine ⟨a - 1, b - 1, by apply IsMove.of_snd <;> omega, ?_⟩
       simpa only [orderedOffset_eq_bandOffset, show b - 1 - (a - 1) = 6 by omega,
         show k + 2 - (b - 1) = k + 2 - b + 1 by omega] using he
 

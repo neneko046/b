@@ -19,10 +19,12 @@ private theorem low_no_hit
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (hm : IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂') :
     blockValue k q₁' q₂' r₁' r₂' ≠ blockValue k q₁ q₂ r₁ r₂ := by
-  obtain ⟨hq₁', hq₂', hr₁', hr₂', hm⟩ := isBlockMove_iff.mp hm
+  obtain ⟨hq₁', hr₁'⟩ := hm.fst_bounds
+  obtain ⟨hq₂', hr₂'⟩ := hm.snd_bounds
   have hn := Formula.stripOffset_nonneg k 2 r₁' r₂' hk
-  simp only [isBlockShift_iff_cases] at hm
-  rcases hm with ⟨hqstep, hrkeep, hshift⟩ | ⟨hqstep, hrkeep, hshift⟩
+  have hdir := hm.directions
+  simp only [isBlockShift_iff_cases] at hdir
+  rcases hdir with ⟨hqstep, hrkeep, hshift⟩ | ⟨hqstep, hrkeep, hshift⟩
   · have h : q₁ = 1 := by omega
     subst q₁ q₁' r₁'
     rw [show (1 : ℤ) - 1 = 0 by omega, blockValue_zero_left k q₂' r₁ r₂' hq₂',
@@ -87,7 +89,11 @@ private theorem low_quotient_witness
       dsimp [r₂', δ]
       omega
     refine ⟨0, q₂ - δ, r₁, r₂', ?_, ?_, ?_, ?_⟩
-    · rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; dsimp [δ] at *; omega
+    · by_cases hq : q₁ = 0
+      · apply IsBlockMove.of_snd (IsBlockShift.of_eq (by omega)) <;> dsimp [δ] at * <;> omega
+      · apply IsBlockMove.of_fst
+        · rw [isBlockShift_iff_cases]; dsimp [δ] at *; omega
+        all_goals dsimp [δ] at *; omega
     · apply (lexLE_iff _ _ _ _).2; dsimp [δ] at *; omega
     · apply (lexLE_iff _ _ _ _).2; dsimp [δ] at *; omega
     · rw [blockValue_zero_left k (q₂ - δ) r₁ r₂' (by dsimp [δ]; omega), ite_eq_right (by omega)]
@@ -108,7 +114,10 @@ private theorem low_quotient_witness
       dsimp [r₁']
       split <;> omega
     refine ⟨1, 0, r₁', r₂,
-      by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega,
+      by
+        apply IsBlockMove.of_snd
+        · rw [isBlockShift_iff_cases]; omega
+        all_goals omega,
       by apply (lexLE_iff _ _ _ _).2; omega, by apply (lexLE_iff _ _ _ _).2; omega, ?_⟩
     rw [blockValue_comm k 1 0 r₁' r₂, blockValue_zero_left k 1 r₂ r₁' (by omega)]
     dsimp [r₁']
@@ -119,7 +128,10 @@ private theorem low_quotient_witness
   obtain ⟨q₁', r₁', hrow, hrlo, hrhi, he⟩ :=
     quotientOne_prev_witness k q₂ r₁ r₂ m (by omega) hr₁ hr₂ ⟨by omega, hm⟩
   exact ⟨q₁', q₂ - 1, r₁', r₂,
-    by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega,
+    by
+      apply IsBlockMove.of_snd
+      · rw [isBlockShift_iff_cases]; omega
+      all_goals omega,
     by apply (lexLE_iff _ _ _ _).2; omega, by apply (lexLE_iff _ _ _ _).2; omega, he⟩
 
 /-- Ordinary moves flip at least one parity bit. Exceptional targets
@@ -165,7 +177,9 @@ private theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : ℤ) (hk : 
   constructor
   · intro q₁' q₂' r₁' r₂' hmove
     rw [hsrc]
-    obtain ⟨_, _, hr₁', hr₂', hm⟩ := isBlockMove_iff.mp hmove
+    obtain ⟨hq₁', hr₁'⟩ := hmove.fst_bounds
+    obtain ⟨hq₂', hr₂'⟩ := hmove.snd_bounds
+    have hm := hmove.directions
     simp only [isBlockShift_iff_cases] at hm
     by_cases hqle' : q₁' ≤ q₂'
     · exact parity_successor_ne k q₁ q₂ q₁' q₂' r₁' r₂' hk hq₁ hqle' (by omega) hr₁' hr₂'

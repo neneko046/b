@@ -42,17 +42,17 @@ theorem grundy_finiteCastleGame (k N : ℕ)
     (fun p₀' => finiteGrundyFormula k N p₀'.1.val p₀'.2.val)
   intro p₀
   let coords := (p₀.1.val, p₀.2.val)
-  have hp₀ : InsideBoard N coords := insideBoard_iff.mpr ⟨p₀.1.isLt, p₀.2.isLt⟩
+  have hp₀ : InsideBoard N coords := InsideBoard.of_lt p₀.1.isLt p₀.2.isLt
   obtain ⟨hno, hwit⟩ := isMex_iff.mp (isMex_finiteGrundyFormula k N coords hp₀)
-  simp only [isFiniteMove_iff, insideBoard_iff] at hno hwit
   rw [isMex_iff]
   constructor
   · intro p₀' hmove
     exact hno (p₀'.1.val, p₀'.2.val)
-      ⟨insideBoard_iff.mp hp₀, hmove, p₀'.1.isLt, p₀'.2.isLt⟩
+      (IsFiniteMove.of_move hmove hp₀ (InsideBoard.of_lt p₀'.1.isLt p₀'.2.isLt))
   · intro m hm
-    obtain ⟨p₀', ⟨_, hmove, ha', hb'⟩, hvalue⟩ := hwit m hm
-    exact ⟨(⟨p₀'.1, ha'⟩, ⟨p₀'.2, hb'⟩), hmove, hvalue⟩
+    obtain ⟨p₀', hmove, hvalue⟩ := hwit m hm
+    exact ⟨(⟨p₀'.1, hmove.target_inside.fst_lt⟩, ⟨p₀'.2, hmove.target_inside.snd_lt⟩),
+      hmove.toIsMove, hvalue⟩
 
 theorem grundy_finiteCastleGame_eq_infiniteGrundyFormula (k N : ℕ)
     (hN : ¬ ((2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)))

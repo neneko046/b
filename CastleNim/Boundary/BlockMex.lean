@@ -52,12 +52,14 @@ theorem isBoundaryBlockMove_iff (k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂'
     IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ↔
       IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ∧
       LexLE q₁' r₁' 3 c ∧ LexLE q₂' r₂' 3 c := by
-  unfold IsBoundaryBlockMove InsideBoundaryCoord; simp only [isBlockMove_iff, lexLE_iff]
+  unfold IsBoundaryBlockMove InsideBoundaryCoord; simp only [lexLE_iff]
   constructor
   · rintro ⟨⟨hq₁', hr₁', hr₁k', hcap₁⟩, ⟨hq₂', hr₂', hr₂k', hcap₂⟩, hm⟩
-    exact ⟨⟨hq₁', hq₂', ⟨hr₁', hr₁k'⟩, ⟨hr₂', hr₂k'⟩, hm⟩, hcap₁, hcap₂⟩
-  · rintro ⟨⟨hq₁', hq₂', ⟨hr₁', hr₁k'⟩, ⟨hr₂', hr₂k'⟩, hm⟩, hcap₁, hcap₂⟩
-    exact ⟨⟨hq₁', hr₁', hr₁k', hcap₁⟩, ⟨hq₂', hr₂', hr₂k', hcap₂⟩, hm⟩
+    exact ⟨IsBlockMove.of_directions hm ⟨hq₁', hr₁', hr₁k'⟩ ⟨hq₂', hr₂', hr₂k'⟩, hcap₁, hcap₂⟩
+  · rintro ⟨hm, hcap₁, hcap₂⟩
+    obtain ⟨hq₁', hr₁', hr₁k'⟩ := hm.fst_bounds
+    obtain ⟨hq₂', hr₂', hr₂k'⟩ := hm.snd_bounds
+    exact ⟨⟨hq₁', hr₁', hr₁k', hcap₁⟩, ⟨hq₂', hr₂', hr₂k', hcap₂⟩, hm.directions⟩
 
 /-- A boundary label is hit exactly by a block successor satisfying both board caps. -/
 theorem hitsBlockValue_iff_exists_capped_blockMove (k c q₁ q₂ r₁ r₂ m : ℤ) :
@@ -119,9 +121,10 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : ℤ)
     have hrev : m = 4 ∧ r₂ = 1 := by omega
     refine ⟨3, 2, 0, r₂,
       by
-        unfold IsBoundaryBlockMove InsideBoundaryCoord
-        rw [isBlockShift_iff_cases, isBlockShift_iff_cases]
-        omega, ?_⟩
+        apply (isBoundaryBlockMove_iff k c 2 3 r₁ r₂ 3 2 0 r₂).mpr
+        refine ⟨?_, ?_, ?_⟩
+        · apply IsBlockMove.of_snd (IsBlockShift.of_succ rfl (by omega)) <;> omega
+        all_goals rw [lexLE_iff]; omega, ?_⟩
     simp [boundaryBlockValue, boundaryStripValue, hrev.2, hrev.1,
       show c = 1 by omega]
 
