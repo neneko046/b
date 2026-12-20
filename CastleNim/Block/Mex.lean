@@ -134,8 +134,8 @@ theorem hitsValue_iff
   · rintro ⟨a', b', hm, hb, hv⟩
     have hr₁' := remainder_bounds k a' hk
     have hr₂' := remainder_bounds k b' hk
-    have ha' : a' / k * k + a' % k = a' := by simpa [Int.mul_comm] using quotient_remainder_eq k a'
-    have hb' : b' / k * k + b' % k = b' := by simpa [Int.mul_comm] using quotient_remainder_eq k b'
+    have ha' := Int.ediv_mul_add_emod a' k
+    have hb' := Int.ediv_mul_add_emod b' k
     rw [← ha', ← hb'] at hm hb hv
     exact ⟨a' / k, b' / k, a' % k, b' % k,
       (intMove_iff_isBlockMove k q₁ q₂ r₁ r₂ _ _ _ _ hk hr₁ hr₂ hr₁' hr₂').1 hm,

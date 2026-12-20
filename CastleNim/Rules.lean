@@ -44,8 +44,7 @@ theorem isMove_iff_intPositionIsMove (k : ℕ) (p p' : ℕ × ℕ) :
 
 theorem isMove_swap_iff (k : ℕ) (p p' : ℕ × ℕ) :
     IsMove k p p' ↔ IsMove k (p.2, p.1) (p'.2, p'.1) := by
-  simp only [isMove_iff]
-  exact or_comm
+  simp only [isMove_iff, or_comm]
 
 theorem IntPosition.IsMove.target_nonneg (k a b a' b' : ℤ) (hm : IntPosition.IsMove k a b a' b') :
     0 ≤ a' ∧ 0 ≤ b' :=
@@ -70,10 +69,6 @@ theorem isFiniteMove_iff {k N : ℕ} {p p' : ℕ × ℕ} :
 
 theorem isFiniteMove_swap_iff (k N : ℕ) (p p' : ℕ × ℕ) :
     IsFiniteMove k N p p' ↔ IsFiniteMove k N (p.2, p.1) (p'.2, p'.1) := by
-  constructor
-  · rintro ⟨⟨hp₁, hp₂⟩, hm, hp₁', hp₂'⟩
-    exact ⟨⟨hp₂, hp₁⟩, (isMove_swap_iff k p p').mp hm, hp₂', hp₁'⟩
-  · rintro ⟨⟨hp₂, hp₁⟩, hm, hp₂', hp₁'⟩
-    exact ⟨⟨hp₁, hp₂⟩, (isMove_swap_iff k p p').mpr hm, hp₁', hp₂'⟩
+  simp only [isFiniteMove_iff, insideBoard_iff, isMove_swap_iff k p p', and_comm]
 
 end CastleNim

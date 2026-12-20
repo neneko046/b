@@ -29,10 +29,8 @@ private theorem mexAtWitnessCap_of_le (k a b : ℕ) (hk : 0 < k) (hab : a ≤ b)
   have hqle : a / k ≤ b / k := Nat.div_le_div_right hab
   have hr₁k := Nat.mod_lt a hk
   have hr₂k := Nat.mod_lt b hk
-  have ha : a / k * k + a % k = a := by
-    simpa only [Nat.mul_comm] using Nat.div_add_mod a k
-  have hb : b / k * k + b % k = b := by
-    simpa only [Nat.mul_comm] using Nat.div_add_mod b k
+  have ha := Nat.div_add_mod' a k
+  have hb := Nat.div_add_mod' b k
   by_cases h : 2 ≤ a / k ∧ b / k = a / k + 1 ∧ b % k < a % k
   · obtain ⟨hq₁, hqadj, hrlt⟩ := h
     have hmex := CastleNim.Strip.mexAtWitnessCap k (a / k) (a % k) (b % k) hk hq₁ hrlt hr₁k
