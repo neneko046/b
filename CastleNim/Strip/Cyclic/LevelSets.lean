@@ -44,21 +44,12 @@ theorem bandOffset_level_cases (k q a b v : ℤ)
     have hridge := ridge_bounds q a (k + 2 - b) hq4 ha2 hn hn4
     rw [hd6] at hval
     rw [hval] at hridge
-    obtain ⟨hv6, hsum, hhigh⟩ := hridge
-    refine ⟨⟨by omega, by omega⟩, by omega, ?_⟩
-    intro _ _ _
-    exact Or.inr ⟨hq4, ha2, hd6, hn4, hsum, hhigh, hval.symm⟩
+    omega
   · have ht : ¬ (4 ≤ q ∧ q - 1 ≤ a ∧ b - a = 6 ∧ q + (k + 2 - b) ≤ 7) := by omega
     unfold Cyclic.bandOffset layerBandOffset at hval
     rw [ite_eq_right ht] at hval
     unfold stripBaseOffset Stationary.bandOffset at hval
-    repeat' split at hval
-    all_goals
-      refine ⟨⟨by omega, by omega⟩, ?_, ?_⟩
-      · intro _ _
-        omega
-      · intro _ _ _
-        omega
+    repeat' split at hval <;> omega
 
 /-- The ordinary positive labels are exactly the three geometric level lines. -/
 theorem orderedOffset_eq_ordinary_iff (k q a b v : ℤ)

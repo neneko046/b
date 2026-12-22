@@ -60,25 +60,20 @@ private theorem cyclicMexAt_of_ordered (k q a b : ℤ)
 private theorem cyclicMexAt_of_swap (k q t d : ℤ) :
     CyclicMexAt (offset k q) (offset k (q - 1)) k (t - d) (k + 2 - d) →
     CyclicMexAt (offset k q) (offset k (q - 1)) k t d := by
-  have hperiod (x : ℤ) : (x - (k + 2)) % (k + 2) = x % (k + 2) := by
-    exact (Int.sub_modulus_modEq_iff.mpr (Int.ModEq.refl x)).eq
   have he₁ : t - d - (k + 2 - d) = t - (k + 2) := by omega
   have he₂ : t - (k + 2) - 1 = t - 1 - (k + 2) := by omega
   have he₃ (j : ℤ) : t - 1 - (k + 2) + j = t - 1 - (k + 2 - j) := by omega
   have he₄ (j : ℤ) : t - d - 1 - j = (t - d - 1 + (k + 2 - j)) - (k + 2) := by omega
   simp only [cyclicMexAt_iff, offset, onRepresentatives,
-    he₁, he₂, he₃, he₄, hperiod, Int.min_comm, Int.max_comm]
+    he₁, he₂, he₃, he₄, Int.sub_emod_right, Int.min_comm, Int.max_comm]
   intro hm
   apply OffsetMex.congr _ hm
   intro m _
   exact (hitsOffset_reverse_iff k d m _ _).symm
 
-private theorem cyclicMexAt_of_noEqualOffset_of_witness
-    (k q t d : ℤ) (hk : 5 ≤ k) (hd : 2 ≤ d) (hdk : d ≤ k)
-    (hno : NoEqualOffset k q)
-    (hwit : ∀ a b m, IsValidPair k a b →
-      0 ≤ m → m < orderedOffset k q a b →
-      HitsOffset k q a b m) :
+-- One layer-to-layer mex theorem covers all transitions.
+theorem cyclicMexAt_offset (k q t d : ℤ) (hk : 5 ≤ k) (hq : 3 ≤ q)
+    (hd : 2 ≤ d) (hdk : d ≤ k) :
     CyclicMexAt (offset k q) (offset k (q - 1)) k t d := by
   apply (cyclicMexAt_emod_iff _ _ k t d).mpr
   let t' := t % (k + 2)
@@ -87,7 +82,8 @@ private theorem cyclicMexAt_of_noEqualOffset_of_witness
   change CyclicMexAt (offset k q) (offset k (q - 1)) k t' d
   have hordered (a b : ℤ) (hv : IsValidPair k a b) :
       CyclicMexAt (offset k q) (offset k (q - 1)) k b (b - a) :=
-    cyclicMexAt_of_ordered k q a b hv hno (fun m hm0 hmlt => hwit _ _ m hv hm0 hmlt)
+    cyclicMexAt_of_ordered k q a b hv (noEqualOffset k q hq)
+      (fun m => hitsOffset_of_lt k q a b m hk hq hv)
   by_cases hdle : d ≤ t'
   · simpa only [show t' - (t' - d) = d by omega] using
       hordered (t' - d) t' (by simp only [isValidPair_iff]; omega)
@@ -99,12 +95,5 @@ private theorem cyclicMexAt_of_noEqualOffset_of_witness
       (t' - d + (k + 2)) (k + 2 - d)
     simpa only [show t' - d + (k + 2) - t' = k + 2 - d by omega] using
       hordered t' (t' - d + (k + 2)) (by simp only [isValidPair_iff]; omega)
-
--- One layer-to-layer mex theorem covers all transitions.
-theorem cyclicMexAt_offset (k q t d : ℤ) (hk : 5 ≤ k) (hq : 3 ≤ q)
-    (hd : 2 ≤ d) (hdk : d ≤ k) :
-    CyclicMexAt (offset k q) (offset k (q - 1)) k t d := by
-  exact cyclicMexAt_of_noEqualOffset_of_witness k q t d hk hd hdk (noEqualOffset k q hq)
-    (fun a b m hv hm hlt => hitsOffset_of_lt k q a b m hk hq hv hm hlt)
 
 end CastleNim.Strip.Cyclic

@@ -77,14 +77,6 @@ private theorem orderedOffset_eq_margin_sub_five (k q a b : ℤ) (ha : 1 ≤ a) 
   simp (disch := omega) only [orderedOffset, layerBandOffset,
     stripBaseOffset, Stationary.bandOffset, ite_eq_left, ite_eq_right, ite_self]
 
-private theorem orderedOffset_eq_margin_of_gap_le_five
-    (k q a b : ℤ) (ha : 1 ≤ a) (hd : b - a ≤ 5)
-    (hn : k + 2 - b ≤ 5) :
-    orderedOffset k q a b = k + 2 - b := by
-  simp (disch := omega) only [orderedOffset, layerBandOffset,
-    stripBaseOffset, Stationary.bandOffset, ite_eq_left, ite_eq_right,
-    Int.max_eq_right]; omega
-
 open CastleNim
 open CastleNim.Strip.Stationary
 
@@ -105,21 +97,16 @@ theorem offset_eq_orderedOffset (k q x y : ℤ)
 private theorem bounds_of_orderedOffset_ne (k q a b : ℤ) (hq : 3 ≤ q)
     (hc : orderedOffset k q a b ≠ orderedOffset k (q - 1) a b) :
     q - 2 ≤ a ∧ 6 ≤ b - a ∧ k + 2 - b ≤ 5 := by
-  have ha : q - 2 ≤ a := by
-    apply Decidable.byContradiction
-    intro h
-    apply hc
-    unfold orderedOffset layerBandOffset
-    simp (disch := omega) only [ite_eq_right]
-  by_cases h : 6 ≤ b - a ∧ k + 2 - b ≤ 5
-  · exact ⟨ha, h⟩
-  · exfalso
-    apply hc
-    by_cases hn : 5 < k + 2 - b
-    · rw [orderedOffset_eq_margin_sub_five k q a b (by omega) hn,
-        orderedOffset_eq_margin_sub_five k (q - 1) a b (by omega) hn]
-    · rw [orderedOffset_eq_margin_of_gap_le_five k q a b (by omega) (by omega) (by omega),
-        orderedOffset_eq_margin_of_gap_le_five k (q - 1) a b (by omega) (by omega) (by omega)]
+  apply Decidable.byContradiction
+  intro h
+  apply hc
+  unfold orderedOffset layerBandOffset
+  by_cases ha : q - 2 ≤ a
+  · have hgap : b - a ≤ 5 ∨ 5 < k + 2 - b := by omega
+    rcases hgap with hd | hn <;>
+      simp (disch := omega) only [stripBaseOffset, Stationary.bandOffset,
+        ite_eq_left, ite_eq_right, Int.max_eq_right, ite_self]; omega
+  · simp (disch := omega) only [ite_eq_right]
 
 private theorem sub_le_orderedOffset_of_six_le_gap (k q a b : ℤ)
     (ha : 2 ≤ a) (hd : 6 ≤ b - a) (hn : k + 2 - b ≤ 5) :
