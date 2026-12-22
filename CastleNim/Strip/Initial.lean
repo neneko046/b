@@ -19,15 +19,9 @@ namespace CastleNim.Strip.Initial
 private theorem stripOffset_two (k r₁ r₂ : ℤ) (hk : 5 ≤ k)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
     stripOffset k 2 r₁ r₂ = if r₂ ≤ 4 then max (r₁ - 3) (r₂ + 1) else r₂ - 4 := by
-  unfold stripOffset layerOffset Stationary.onRepresentatives
-  dsimp only
-  rw [ite_eq_right (show ¬ k ≤ 4 by omega),
-    emod_negative (k + 2) (2 - r₂ - 3) (by omega) (by omega),
-    emod_negative (k + 2) (2 - r₁ - 4) (by omega) (by omega)]
-  rw [show min (2 - r₂ - 3 + (k + 2)) (2 - r₁ - 4 + (k + 2)) = 2 - r₁ - 4 + (k + 2) by omega,
-    show max (2 - r₂ - 3 + (k + 2)) (2 - r₁ - 4 + (k + 2)) = 2 - r₂ - 3 + (k + 2) by omega]
-  unfold Cyclic.orderedOffset Cyclic.layerBandOffset stripBaseOffset
-  simp (disch := omega) only [ite_eq_left]
+  simp (disch := omega) only [stripOffset, layerOffset, Stationary.onRepresentatives,
+    ite_eq_right, emod_negative, Int.min_eq_right, Int.max_eq_left, Cyclic.orderedOffset,
+    Cyclic.layerBandOffset, ite_eq_left, stripBaseOffset]
   omega
 
 /-- The descending initial strip has the general value with three small-width corrections. -/
@@ -96,7 +90,7 @@ private theorem initial_witness (k r₁ r₂ m : ℤ) (hk : 2 ≤ k)
       unfold value at hm
       omega
     refine ⟨3, 2, r₁', r₂, ?_, ?_, ?_, ?_⟩
-    · rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega
+    · simp [isBlockMove_iff, isBlockShift_iff_cases]; omega
     · apply (lexLE_iff _ _ _ _).2; omega
     · apply (lexLE_iff _ _ _ _).2; omega
     · change blockValue k 2 3 r₂ r₁' = m
@@ -104,13 +98,6 @@ private theorem initial_witness (k r₁ r₂ m : ℤ) (hk : 2 ≤ k)
       dsimp [r₁']
       unfold value at hm ⊢
       repeat' first | omega | split
-
-private theorem mexWithHeightBound (k r₁ r₂ : ℤ) (hk : 2 ≤ k)
-    (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
-    Block.MexWithHeightBound k 2 3 r₁ r₂ 3 (max r₂ (if k ≤ 3 then 1 else 2)) := by
-  rw [Block.mexWithHeightBound_iff]
-  exact ⟨fun q₁' q₂' r₁' r₂' hm => no_hit k r₁ r₂ q₁' q₂' r₁' r₂' hk hr₂ hrlt hr₁k hm,
-    fun m hm0 hm => initial_witness k r₁ r₂ m hk hr₂ hrlt hr₁k hm0 hm⟩
 
 theorem mexAtWitnessCap (k r₁ r₂ : ℕ) (hk : 0 < k)
     (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
@@ -125,6 +112,9 @@ theorem mexAtWitnessCap (k r₁ r₂ : ℕ) (hk : 0 < k)
     dsimp [capr]
     rw [Nat.max_eq_right (show 2 * k + r₁ ≤ 3 * k + r₂ by omega)]
     by_cases h : k ≤ 3 <;> simp [h] <;> omega
-  · exact mexWithHeightBound k r₁ r₂ (by omega) (by omega) (by omega) (by omega)
+  · rw [Block.mexWithHeightBound_iff]
+    exact ⟨fun q₁' q₂' r₁' r₂' hm => no_hit k r₁ r₂ q₁' q₂' r₁' r₂' (by omega)
+      (by omega) (by omega) (by omega) hm,
+      fun m hm0 hm => initial_witness k r₁ r₂ m (by omega) (by omega) (by omega) (by omega) hm0 hm⟩
 
 end CastleNim.Strip.Initial

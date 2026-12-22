@@ -14,19 +14,16 @@ public section
 namespace CastleNim.Strip
 open Block
 
-/-- Every high-valued strip move belongs to one of the three rays and is capped. -/
-private theorem stripHits_and_caps_of_blockValue_eq
+/-- Every high-valued strip move belongs to one of the three rays. -/
+private theorem stripHits_of_blockValue_eq
     (k q r₁ r₂ q₁' q₂' r₁' r₂' m : ℤ) (hq : 3 ≤ q)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hm0 : 0 ≤ m)
     (hm : IsBlockMove k q (q + 1) r₁ r₂ q₁' q₂' r₁' r₂')
     (hv : blockValue k q₁' q₂' r₁' r₂' = 4 + m) :
-    StripHits k q r₁ r₂ m ∧
-    LexLE q₁' r₁' (q + 1) r₂ ∧ LexLE q₂' r₂' (q + 1) r₂ := by
-  rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases] at hm
+    StripHits k q r₁ r₂ m := by
+  simp only [isBlockMove_iff, isBlockShift_iff_cases] at hm
   have hg := (blockValue_ge_four_iff_adjacent k q₁' q₂' r₁' r₂'
     (by omega) (by omega) (by omega)).1 (by omega)
-  refine ⟨?_,
-    by apply (lexLE_iff _ _ _ _).2; omega, by apply (lexLE_iff _ _ _ _).2; omega⟩
   rw [stripHits_iff]
   have hcases :
       (q₁' = q - 1 ∧ q₂' = q ∧ r₁' = r₁ ∧ r₂ ≤ r₂' ∧ r₂' < r₁) ∨
@@ -53,30 +50,26 @@ theorem stripHits_iff_exists_capped_blockMove (k q r₁ r₂ m : ℤ) (hq : 3 �
         LexLE q₁' r₁' (q + 1) r₂ ∧ LexLE q₂' r₂' (q + 1) r₂ ∧
         blockValue k q₁' q₂' r₁' r₂' = 4 + m := by
   constructor
-  · intro hhit
-    suffices hwit : ∃ q₁' q₂' r₁' r₂',
-        IsBlockMove k q (q + 1) r₁ r₂ q₁' q₂' r₁' r₂' ∧
-        blockValue k q₁' q₂' r₁' r₂' = 4 + m by
-      obtain ⟨q₁', q₂', r₁', r₂', hmove, hv⟩ := hwit
-      obtain ⟨_, hcap₁, hcap₂⟩ := stripHits_and_caps_of_blockValue_eq k q r₁ r₂
-        q₁' q₂' r₁' r₂' m hq hr₂ hrlt hr₁k hm0 hmove hv
-      exact ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hv⟩
-    rw [stripHits_iff] at hhit
-    rcases hhit with
-      ⟨r', hlo, hhi, hv⟩ | ⟨r', hlo, hhi, hv⟩ | ⟨r', hlo, hhi, hv⟩
-    · refine ⟨q - 1, q, r₁, r',
-      by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega, ?_⟩
-      rw [blockValue_adjacent_strip k (q - 1) q r₁ r' (by omega) (by omega) (by omega), hv]
-    · refine ⟨q - 1, q, r', r₂,
-      by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega, ?_⟩
-      rw [blockValue_adjacent_strip k (q - 1) q r' r₂ (by omega) (by omega) (by omega), hv]
-    · refine ⟨q + 1, q, r', r₂,
-      by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega, ?_⟩
-      rw [blockValue_comm k (q + 1) q r' r₂,
-        blockValue_adjacent_strip k q (q + 1) r₂ r' (by omega) rfl (by omega), hv]
+  · rw [stripHits_iff]
+    rintro (⟨r', hlo, hhi, hv⟩ | ⟨r', hlo, hhi, hv⟩ | ⟨r', hlo, hhi, hv⟩)
+    case' inl =>
+      refine ⟨q - 1, q, r₁, r', ?_, ?_, ?_, ?value⟩
+      case value =>
+        rw [blockValue_adjacent_strip k (q - 1) q r₁ r' (by omega) (by omega) (by omega), hv]
+    case' inr.inl =>
+      refine ⟨q - 1, q, r', r₂, ?_, ?_, ?_, ?value⟩
+      case value =>
+        rw [blockValue_adjacent_strip k (q - 1) q r' r₂ (by omega) (by omega) (by omega), hv]
+    case' inr.inr =>
+      refine ⟨q + 1, q, r', r₂, ?_, ?_, ?_, ?value⟩
+      case value =>
+        rw [blockValue_comm k (q + 1) q r' r₂,
+          blockValue_adjacent_strip k q (q + 1) r₂ r' (by omega) rfl (by omega), hv]
+    all_goals simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]
+    all_goals omega
   · rintro ⟨q₁', q₂', r₁', r₂', hm, _, _, hv⟩
-    exact (stripHits_and_caps_of_blockValue_eq k q r₁ r₂ q₁' q₂' r₁' r₂' m
-      hq hr₂ hrlt hr₁k hm0 hm hv).1
+    exact stripHits_of_blockValue_eq k q r₁ r₂ q₁' q₂' r₁' r₂' m
+      hq hr₂ hrlt hr₁k hm0 hm hv
 
 theorem mexAtSourceHeight (k q r₁ r₂ : ℤ) (hk : 0 < k) (hq : 3 ≤ q)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hmex : StripMexAt k q r₁ r₂) :
@@ -88,8 +81,8 @@ theorem mexAtSourceHeight (k q r₁ r₂ : ℤ) (hk : 0 < k) (hq : 3 ≤ q)
   constructor
   · intro q₁' q₂' r₁' r₂' hm hv
     rw [he] at hv
-    exact hmex.1 (stripHits_and_caps_of_blockValue_eq k q r₁ r₂ q₁' q₂' r₁' r₂' _
-      hq hr₂ hrlt hr₁k hc hm hv).1
+    exact hmex.1 (stripHits_of_blockValue_eq k q r₁ r₂ q₁' q₂' r₁' r₂' _
+      hq hr₂ hrlt hr₁k hc hm hv)
   · intro m hm0 hm
     by_cases hlow : m < 4
     · exact parity_witness k q (q + 1) r₁ r₂ m (by omega) (by omega) (by omega)
