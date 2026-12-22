@@ -67,9 +67,8 @@ theorem initialStrip_common_witness
       (quotientOneValue_two_image_iff k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
     refine ⟨1, 2, r₁, r₂', ?_, ?_, ?_, ?value, Or.inl rfl⟩
     case value => rwa [blockValue_one_left k 2 r₁ r₂' (by omega)]
-  all_goals first
-    | (rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega)
-    | (apply (lexLE_iff _ _ _ _).2; omega)
+  all_goals simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]
+  all_goals omega
 
 /-- Ordinary blocks and later strips share the same capped parity witnesses. -/
 theorem parity_witness

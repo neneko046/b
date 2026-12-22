@@ -50,8 +50,7 @@ theorem quotientOneRowImage_iff (k r₁ r₂ m : ℤ) :
       (r₂ ≤ 1 ∧ 2 ≤ r₁ ∧ m = k + 2) ∨
       (r₂ = 0 ∧ 1 ≤ r₁ ∧ m = k + 3) := by
   simp only [QuotientOneRowImage, quotientOneRowValues, Finset.mem_union,
-    Finset.mem_Icc, Finset.mem_filter, Finset.mem_singleton]
-  omega
+    Finset.mem_Icc, Finset.mem_filter, Finset.mem_singleton, and_assoc, and_left_comm, and_comm]
 
 theorem image_quotientOneValue_two
     (k r₁ r₂ : ℤ) (hr₂ : 0 ≤ r₂) (hr₁ : r₂ ≤ r₁ ∧ r₁ < k) :

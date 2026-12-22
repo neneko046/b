@@ -80,18 +80,17 @@ theorem boundaryStripValueImage_iff (k c r₁ r₂ m : ℤ) :
       (0 ≤ m ∧ m < max (3 + c + r₂) (r₁ + 1)) ∨
       (2 ≤ r₁ ∧ m = k + 2) ∨ (r₂ = 0 ∧ m = k + 3) := by
   simp only [BoundaryStripValueImage, boundaryStripValues, Finset.mem_union,
-    Finset.mem_Ico, Finset.mem_filter, Finset.mem_singleton]
-  omega
+    Finset.mem_Ico, Finset.mem_filter, Finset.mem_singleton, and_comm]
 
 theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : ℤ)
     (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1)
     (hr₂ : 0 ≤ r₂ ∧ r₂ ≤ c) (hr₁ : r₂ < r₁ ∧ r₁ < k) :
     HitsBlockValue k c 2 3 r₁ r₂ m ↔ BoundaryStripValueImage k c r₁ r₂ m := by
-  rw [boundaryStripValueImage_iff]
+  rw [boundaryStripValueImage_iff, hitsBlockValue_iff_exists_capped_blockMove]
   constructor
-  · rintro ⟨q₁', q₂', r₁', r₂', ⟨hin₁', hin₂', hm⟩, hv⟩
-    unfold InsideBoundaryCoord at hin₁' hin₂'
-    simp only [isBlockShift_iff_cases] at hm
+  · rintro ⟨q₁', q₂', r₁', r₂', hm, hcap₁, hcap₂, hv⟩
+    simp only [isBlockMove_iff, isBlockShift_iff_cases] at hm
+    simp only [lexLE_iff] at hcap₁ hcap₂
     have hg : (q₁' = 1 ∧ q₂' = 2 ∧ ((r₁' = r₁ ∧ r₂ ≤ r₂') ∨ (r₂' = r₂ ∧ r₁ ≤ r₁'))) ∨
         (q₁' = 1 ∧ q₂' = 3 ∧ r₁' = r₁) ∨ (q₁' = 2 ∧ q₂' = 2) ∨
         (q₁' = 3 ∧ q₂' = 2 ∧ r₂' = r₂ ∧ r₁' < r₁) := by omega
@@ -105,21 +104,17 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : ℤ)
     · obtain ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hval, hshape⟩ :=
         initialStrip_common_witness k r₁ r₂ c m hr₂.1 hr₁.1 hr₁.2 hr₂.2 (by omega) (by omega)
           (hcommon.elim (fun h => Or.inl ⟨by omega, h, by omega⟩) Or.inr)
-      refine ⟨q₁', q₂', r₁', r₂',
-        (isBoundaryBlockMove_iff k c 2 3 r₁ r₂ q₁' q₂' r₁' r₂').2 ⟨hmove, hcap₁, hcap₂⟩, ?_⟩
+      refine ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, ?_⟩
       rcases hshape with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
         simpa [boundaryBlockValue, boundaryStripValue, blockValue, orderedBlockValue,
           quotientParity] using hval
-    have hrow : ¬ QuotientOneRowImage k r₁ r₂ m := fun h => hcommon (Or.inr h)
-    rw [quotientOneRowImage_iff] at hrow
+    simp only [not_or, quotientOneRowImage_iff] at hcommon
     have hrev : m = 4 ∧ r₂ = 1 := by omega
-    refine ⟨3, 2, 0, r₂,
-      by
-        unfold IsBoundaryBlockMove InsideBoundaryCoord
-        rw [isBlockShift_iff_cases, isBlockShift_iff_cases]
-        omega, ?_⟩
-    simp [boundaryBlockValue, boundaryStripValue, hrev.2, hrev.1,
-      show c = 1 by omega]
+    refine ⟨3, 2, 0, r₂, ?_, ?_, ?_, ?value⟩
+    case value =>
+      simp [boundaryBlockValue, boundaryStripValue, hrev.2, hrev.1, show c = 1 by omega]
+    all_goals simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]
+    all_goals omega
 
 -- At any ordered nonstrip source, the corrected source value is unchanged.
 private theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip
@@ -130,9 +125,8 @@ private theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip
   split
   · rename_i h
     obtain ⟨rfl, rfl⟩ := h
-    simp [boundaryStripValue, blockValue, orderedBlockValue, quotientParity,
-      show ¬ r₂ < r₁ by omega,
-      show r₁ ≤ r₂ by omega]
+    rw [blockValue_eq_quotientParity k 2 3 r₁ r₂ (by omega) (by omega) (by omega)]
+    simp [boundaryStripValue, quotientParity, show r₁ ≤ r₂ by omega]
   · rw [ite_eq_right (by omega)]
 
 -- Any change accessible from a nonstrip source is above its mex.
@@ -147,12 +141,9 @@ private theorem blockValue_le_two_of_boundaryBlockValue_ne
     2 < blockValue k q₁' q₂' r₁' r₂' ∧
     2 < boundaryBlockValue k c q₁' q₂' r₁' r₂' := by
   have htarget : (q₁' = 2 ∧ q₂' = 3) ∨ (q₁' = 3 ∧ q₂' = 2) := by
-    unfold boundaryBlockValue at hd
-    split at hd
-    · exact Or.inl (by assumption)
-    · split at hd
-      · exact Or.inr (by assumption)
-      · exact False.elim (hd rfl)
+    by_contra h
+    apply hd
+    simp (disch := omega) only [boundaryBlockValue, ite_eq_right]
   -- Both target remainders are bounded by c, even on the quotient-two row.
   have hg : r₁' ≤ c ∧ r₂' ≤ c ∧ 2 ≤ q₁ ∧ q₂ = 3 := by
     unfold IsBoundaryBlockMove InsideBoundaryCoord at hm
@@ -190,15 +181,9 @@ theorem isMex_boundaryBlockValue
     have hr₁ : r₂ < r₁ ∧ r₁ < k := ⟨hrlt, hin₁.2.2.1⟩
     have he : boundaryBlockValue k c 2 3 r₁ r₂ = max (3 + c + r₂) (r₁ + 1) := by
       simp [boundaryBlockValue, boundaryStripValue, show ¬ r₁ ≤ r₂ by omega]
-    rw [he, hitsBlockValue_iff_boundaryStripValueImage k c r₁ r₂ _ hk hc hr₂ hr₁]
-    constructor
-    · rw [boundaryStripValueImage_iff]
-      simp only [Int.max_def]
-      split <;> omega
-    · intro m hm0 hm
-      apply (hitsBlockValue_iff_boundaryStripValueImage k c r₁ r₂ m hk hc hr₂ hr₁).2
-      unfold BoundaryStripValueImage boundaryStripValues
-      exact Finset.mem_union.mpr (Or.inl (Finset.mem_Ico.mpr ⟨hm0, hm⟩))
+    simp only [he, hitsBlockValue_iff_boundaryStripValueImage k c r₁ r₂ _ hk hc hr₂ hr₁,
+      boundaryStripValueImage_iff]
+    exact ⟨by omega, fun m hm0 hm => Or.inl ⟨hm0, hm⟩⟩
   · rw [boundaryBlockValue_eq_blockValue_of_not_mem_strip k c q₁ q₂ r₁ r₂ ho hstrip]
     have hn : ¬ (2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁) := by
       unfold InsideBoundaryCoord at hin₁ hin₂
