@@ -56,16 +56,6 @@ theorem hitsOffset_iff (k q a b m : ℤ) :
     HitsOffset k q a b m ↔ ∃ a' b', IsMove k a b a' b' ∧ orderedOffset k (q - 1) a' b' = m :=
   Iff.rfl
 
-def NoEqualOffset (k q : ℤ) : Prop :=
-  ∀ a b a' b', IsValidPair k a b → IsMove k a b a' b' →
-    orderedOffset k (q - 1) a' b' ≠ orderedOffset k q a b
-
-theorem noEqualOffset_iff (k q : ℤ) :
-    NoEqualOffset k q ↔
-      ∀ a b a' b', IsValidPair k a b → IsMove k a b a' b' →
-        orderedOffset k (q - 1) a' b' ≠ orderedOffset k q a b :=
-  Iff.rfl
-
 -- Uniform evaluation lemmas, independent of the transition number.
 theorem orderedOffset_zero_left (k q b : ℤ) (hq : 2 ≤ q) :
     orderedOffset k q 0 b = 0 := by
