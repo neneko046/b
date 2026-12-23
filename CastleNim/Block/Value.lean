@@ -50,8 +50,7 @@ theorem quotientOneRowImage_iff (k r₁ r₂ m : ℤ) :
       (r₂ ≤ 1 ∧ 2 ≤ r₁ ∧ m = k + 2) ∨
       (r₂ = 0 ∧ 1 ≤ r₁ ∧ m = k + 3) := by
   simp only [QuotientOneRowImage, quotientOneRowValues, Finset.mem_union,
-    Finset.mem_Icc, Finset.mem_filter, Finset.mem_singleton]
-  omega
+    Finset.mem_Icc, Finset.mem_filter, Finset.mem_singleton, and_assoc, and_left_comm, and_comm]
 
 theorem image_quotientOneValue_two
     (k r₁ r₂ : ℤ) (hr₂ : 0 ≤ r₂) (hr₁ : r₂ ≤ r₁ ∧ r₁ < k) :
@@ -105,19 +104,6 @@ theorem blockValue_adjacent_strip
   simp [blockValue, orderedBlockValue, adjacentStripValue, show q₁ ≤ q₁ + 1 by omega,
     show q₁ ≠ 1 by omega, show q₁ ≠ 0 by omega, hrlt]
 
-private theorem blockValue_ge_four_iff_adjacent_of_le
-    (k q₁ q₂ r₁ r₂ : ℤ)
-    (hk : 0 < k) (hq₁ : 2 ≤ q₁) (hle : q₁ ≤ q₂) :
-    4 ≤ blockValue k q₁ q₂ r₁ r₂ ↔
-      q₂ = q₁ + 1 ∧ r₂ < r₁ := by
-  by_cases hd : q₂ = q₁ + 1 ∧ r₂ < r₁
-  · rw [blockValue_adjacent_strip k q₁ q₂ r₁ r₂ hq₁ hd.1 hd.2]
-    have hn := Formula.stripOffset_nonneg k q₁ r₁ r₂ hk
-    omega
-  · rw [blockValue_eq_quotientParity k q₁ q₂ r₁ r₂ hq₁ hle hd]
-    have hb := Formula.quotientParity_bounded q₁ q₂
-    omega
-
 /-- Away from the bottom quotients, precisely the adjacent strips have labels at least four. -/
 theorem blockValue_ge_four_iff_adjacent
     (k q₁ q₂ r₁ r₂ : ℤ)
@@ -125,12 +111,11 @@ theorem blockValue_ge_four_iff_adjacent
     4 ≤ blockValue k q₁ q₂ r₁ r₂ ↔
       (q₂ = q₁ + 1 ∧ r₂ < r₁) ∨
       (q₁ = q₂ + 1 ∧ r₁ < r₂) := by
-  by_cases hle : q₁ ≤ q₂
-  · rw [blockValue_ge_four_iff_adjacent_of_le k q₁ q₂ r₁ r₂ hk hq₁ hle]
-    omega
-  · rw [blockValue_comm k q₁ q₂ r₁ r₂]
-    rw [blockValue_ge_four_iff_adjacent_of_le k q₂ q₁ r₂ r₁ hk hq₂ (by omega)]
-    omega
+  have h₁ := Formula.stripOffset_nonneg k q₁ r₁ r₂ hk
+  have h₂ := Formula.stripOffset_nonneg k q₂ r₂ r₁ hk
+  simp (disch := omega) only [blockValue, orderedBlockValue, adjacentStripValue, ite_eq_right]
+  unfold quotientParity
+  omega
 
 theorem infiniteGrundyFormulaInt_eq_blockValue (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) :

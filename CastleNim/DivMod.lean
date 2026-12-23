@@ -12,10 +12,6 @@ public section
 
 namespace CastleNim
 
-theorem quotient_remainder_eq (k a : ℤ) :
-    k * (a / k) + a % k = a := by
-  exact Int.mul_ediv_add_emod a k
-
 theorem remainder_bounds (k a : ℤ) (hk : 0 < k) :
     0 ≤ a % k ∧ a % k < k := by
   constructor

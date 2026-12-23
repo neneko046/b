@@ -109,10 +109,9 @@ theorem exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula (k N : ℕ)
       Nat.add_mul_mod_self_right, Nat.div_eq_of_lt hk1, Nat.mod_eq_of_lt hk1]
     simp [Nat.mul_div_left _ hk]
   refine ⟨p, ?_⟩
-  rw [grundy_finiteCastleGame k N p]
-  intro he
+  rw [grundy_finiteCastleGame k N p, Nimber.of.injective.ne_iff, Nat.cast_injective.ne_iff]
   exact (finiteGrundyFormula_ne_infiniteGrundyFormula_iff k N p.1.val p.2.val
-    p.1.isLt p.2.isLt).2 hd (Nat.cast_injective (Nimber.of.injective he))
+    p.1.isLt p.2.isLt).2 hd
 
 /-- Exact positions where the finite and infinite games have different Grundy nimbers. -/
 theorem grundy_finiteCastleGame_ne_grundy_infiniteCastleGame_iff
@@ -122,13 +121,8 @@ theorem grundy_finiteCastleGame_ne_grundy_infiniteCastleGame_iff
         IsBoundaryDiscrepancy k N p.1.val p.2.val := by
   rw [grundy_finiteCastleGame k N p,
     grundy_infiniteCastleGame k (p.1.val, p.2.val),
-    ← finiteGrundyFormula_ne_infiniteGrundyFormula_iff k N p.1.val p.2.val
+    Nimber.of.injective.ne_iff, Nat.cast_injective.ne_iff,
+    finiteGrundyFormula_ne_infiniteGrundyFormula_iff k N p.1.val p.2.val
       p.1.isLt p.2.isLt]
-  constructor
-  · intro h he
-    apply h
-    rw [he]
-  · intro h he
-    exact h (Nat.cast_injective (Nimber.of.injective he))
 
 end CastleNim

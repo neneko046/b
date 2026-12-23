@@ -130,12 +130,9 @@ theorem boundaryValueInt_comm (k c a b : ℤ) :
     boundaryValueInt k c a b = boundaryValueInt k c b a := by
   unfold boundaryValueInt
   by_cases h23 : a / k = 2 ∧ b / k = 3
-  · simp [h23]
-  · by_cases h32 : a / k = 3 ∧ b / k = 2
-    · simp [h32]
-    · have h23swap : ¬ (b / k = 2 ∧ a / k = 3) := by omega
-      have h32swap : ¬ (b / k = 3 ∧ a / k = 2) := by omega
-      simp [h23, h32, h23swap, h32swap, infiniteGrundyFormulaInt_comm]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+  · by_cases h32 : a / k = 3 ∧ b / k = 2 <;>
+      simp (disch := omega) only [ite_eq_left, ite_eq_right, infiniteGrundyFormulaInt_comm]
 
 @[expose] def boundaryValue (k c a b : ℕ) : ℕ := (boundaryValueInt k c a b).toNat
 
@@ -155,12 +152,7 @@ end Finite
 /-- The finite formula is invariant under swapping the two coordinates. -/
 theorem finiteGrundyFormula_comm (k N a b : ℕ) :
     finiteGrundyFormula k N a b = finiteGrundyFormula k N b a := by
-  unfold finiteGrundyFormula
-  split
-  · exact Finite.boundaryValue_comm k 0 a b
-  · split
-    · exact Finite.boundaryValue_comm k 1 a b
-    · exact infiniteGrundyFormula_comm k a b
+  simp only [finiteGrundyFormula, Finite.boundaryValue_comm, infiniteGrundyFormula_comm]
 
 end CastleNim
 

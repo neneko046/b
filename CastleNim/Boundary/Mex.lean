@@ -29,8 +29,8 @@ theorem boundaryValueInt_mex (k c a b : ℤ) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c 
   let r₂ := b % k
   have hr₁ := remainder_bounds k a (by omega)
   have hr₂ := remainder_bounds k b (by omega)
-  have hdecomp₁ : q₁ * k + r₁ = a := by simpa [q₁, r₁, Int.mul_comm] using quotient_remainder_eq k a
-  have hdecomp₂ : q₂ * k + r₂ = b := by simpa [q₂, r₂, Int.mul_comm] using quotient_remainder_eq k b
+  have hdecomp₁ : q₁ * k + r₁ = a := Int.ediv_mul_add_emod a k
+  have hdecomp₂ : q₂ * k + r₂ = b := Int.ediv_mul_add_emod b k
   have hsort := (blockCoord_le_iff_lexLE k q₁ q₂ r₁ r₂ (by omega) hr₁ hr₂).1 (by omega)
   simp only [lexLE_iff] at hsort
   have hkpos : 0 < k := by omega
@@ -77,17 +77,15 @@ theorem isMex_boundaryValue (k c : ℕ) (hk : 2 ≤ k) (hc : c ≤ 1)
   obtain ⟨ha, hb⟩ := insideBoard_iff.mp hp
   by_cases h : a ≤ b
   · exact hordered a b h hb
-  · obtain ⟨hno, hwit⟩ := isMex_iff.mp (hordered b a (by omega) ha)
-    rw [isMex_iff]
-    constructor
-    · intro p' hp' he
-      exact hno (p'.2, p'.1) ((isFiniteMove_swap_iff k (3 * k + 1 + c) _ _).1 hp')
-        (by simpa only [boundaryValue_comm] using he)
-    · intro m hm
-      rw [boundaryValue_comm k c a b] at hm
-      obtain ⟨p', hp', he⟩ := hwit m hm
-      exact ⟨(p'.2, p'.1), (isFiniteMove_swap_iff k (3 * k + 1 + c) _ _).1 hp',
-        (boundaryValue_comm k c p'.2 p'.1).trans he⟩
+  · have h := isMex_iff.mp (hordered b a (by omega) ha)
+    simp only [isMex_iff, Prod.forall, Prod.exists] at h ⊢
+    refine ⟨?_, fun m hm => ?_⟩
+    · simpa only [isFiniteMove_swap_iff k (3 * k + 1 + c) (b, a), boundaryValue_comm] using
+        forall_comm.mp h.1
+    · have hw := h.2 m (by simpa only [boundaryValue_comm] using hm)
+      simpa only [isFiniteMove_swap_iff k (3 * k + 1 + c) (b, a), boundaryValue_comm] using
+        exists_comm.mp hw
+
 end Finite
 
 end CastleNim

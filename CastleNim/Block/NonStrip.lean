@@ -57,11 +57,8 @@ private theorem quotientOne_prev_witness (k q₂ r₁ r₂ m : ℤ)
     refine ⟨1, r₁', Or.inl rfl, ?_⟩
     rw [blockValue_one_left k (q₂ - 1) r₁' r₂ (by omega)]
     dsimp [r₁']
-    rcases (show q₂ = 2 ∨ q₂ = 3 ∨ q₂ = 4 ∨ 5 ≤ q₂ by omega) with rfl | rfl | rfl | hq
-    all_goals
-      simp (disch := omega) only [quotientOneValue, ite_eq_left, ite_eq_right,
-        Int.max_eq_left] at hm ⊢
-      omega
+    simp only [quotientOneValue] at hm ⊢
+    omega
 
 /-- Low quotients use a parity witness for the lowest labels and a single
     decremented second quotient for all remaining labels. -/
@@ -82,45 +79,38 @@ private theorem low_quotient_witness
   by_cases hm01 : m ≤ 1 ∧ (q₂ ≠ 1 ∨ m = 0)
   · let δ := (q₂ - m) % 2
     let r₂' := if q₁ = 1 ∧ δ = 1 then k - 1 else r₂
-    have hr₂' : 0 ≤ r₂' ∧ r₂' < k ∧ (δ = 0 → r₂' ≤ r₂) ∧ (δ = 1 → r₂ ≤ r₂') ∧
-        (q₁ = 0 → δ = 1 ∧ r₂' = r₂) ∧ (q₂ - δ = 1 → r₁ ≤ r₂') := by
-      dsimp [r₂', δ]
-      omega
-    refine ⟨0, q₂ - δ, r₁, r₂', ?_, ?_, ?_, ?_⟩
-    · rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; dsimp [δ] at *; omega
-    · apply (lexLE_iff _ _ _ _).2; dsimp [δ] at *; omega
-    · apply (lexLE_iff _ _ _ _).2; dsimp [δ] at *; omega
-    · rw [blockValue_zero_left k (q₂ - δ) r₁ r₂' (by dsimp [δ]; omega), ite_eq_right (by omega)]
+    refine ⟨0, q₂ - δ, r₁, r₂', ?_, ?_, ?_, ?value⟩
+    case value =>
+      rw [blockValue_zero_left k (q₂ - δ) r₁ r₂' (by dsimp [δ]; omega),
+        ite_eq_right (by dsimp [r₂', δ]; omega)]
       dsimp [δ]
       omega
+    all_goals simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]
+    all_goals dsimp [r₂', δ] at *
+    all_goals omega
   -- The bottom row is the only remaining quotient-zero target.
   by_cases hb : q₂ = 1
   · subst q₂
     have hv : m < r₂ + 2 ∧ (q₁ = 0 → r₂ < r₁) := by
-      rcases (show q₁ = 0 ∨ q₁ = 1 by omega) with rfl | rfl
-      · rw [blockValue_zero_left k 1 r₁ r₂ (by omega)] at hm
-        split at hm <;> omega
-      · rw [blockValue_one_left k 1 r₁ r₂ (by omega)] at hm
-        simp [quotientOneValue, Int.max_eq_right (show r₁ ≤ r₂ by omega)] at hm
-        omega
+      rcases (show q₁ = 0 ∨ q₁ = 1 by omega) with rfl | rfl <;>
+        simp (disch := omega) only [blockValue_zero_left, blockValue_one_left, quotientOneValue,
+          ite_eq_left, ite_eq_right, Int.max_eq_right] at hm <;> omega
     let r₁' := if m = 1 then r₂ else m - 2
-    have hr : 0 ≤ r₁' ∧ r₁' ≤ r₂ ∧ (q₁ = 0 → r₁' < r₁) := by
+    refine ⟨1, 0, r₁', r₂, ?_, ?_, ?_, ?value⟩
+    case value =>
+      rw [blockValue_comm k 1 0 r₁' r₂, blockValue_zero_left k 1 r₂ r₁' (by omega)]
       dsimp [r₁']
-      split <;> omega
-    refine ⟨1, 0, r₁', r₂,
-      by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega,
-      by apply (lexLE_iff _ _ _ _).2; omega, by apply (lexLE_iff _ _ _ _).2; omega, ?_⟩
-    rw [blockValue_comm k 1 0 r₁' r₂, blockValue_zero_left k 1 r₂ r₁' (by omega)]
-    dsimp [r₁']
-    repeat' first | omega | split
+      omega
+    all_goals simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]
+    all_goals dsimp [r₁'] at *
+    all_goals omega
   have hq₁one : q₁ = 1 := by omega
   subst q₁
   rw [blockValue_one_left k q₂ r₁ r₂ (by omega)] at hm
   obtain ⟨q₁', r₁', hrow, hrlo, hrhi, he⟩ :=
     quotientOne_prev_witness k q₂ r₁ r₂ m (by omega) hr₁ hr₂ ⟨by omega, hm⟩
-  exact ⟨q₁', q₂ - 1, r₁', r₂,
-    by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega,
-    by apply (lexLE_iff _ _ _ _).2; omega, by apply (lexLE_iff _ _ _ _).2; omega, he⟩
+  refine ⟨q₁', q₂ - 1, r₁', r₂, ?_, ?_, ?_, he⟩ <;>
+    simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff] <;> omega
 
 /-- Ordinary moves flip at least one parity bit. Exceptional targets
     are excluded by their lower bounds, before looking at their exact value.
@@ -135,25 +125,20 @@ private theorem parity_successor_ne
       ¬ (q₂' ≡ q₂ [ZMOD 2]) ∨
       (q₂' = q₁' + 1 ∧ r₂' < r₁')) :
     blockValue k q₁' q₂' r₁' r₂' ≠ quotientParity q₁ q₂ := by
-  rw [blockValue, ite_eq_left hqle']
-  unfold orderedBlockValue
   by_cases hq₁one' : q₁' = 1
-  · rw [ite_eq_left hq₁one']
+  · subst q₁'
+    rw [blockValue_one_left k q₂' r₁' r₂' hqle']
     have hlow := Formula.quotientOneValue_ge_two k q₂' r₁' r₂' hk hr₁'.1 hr₂'.1
     unfold quotientParity
     omega
-  · rw [ite_eq_right hq₁one']
-    split
-    · have hnon := Formula.stripOffset_nonneg k q₁' r₁' r₂' hk
-      simp [adjacentStripValue, show q₁' ≠ 0 by omega]
-      have hc := Formula.quotientParity_bounded q₁ q₂
-      omega
-    · intro he
-      have hparity := (quotientParity_eq_iff_modEq q₁' q₂' q₁ q₂).mp he
-      rcases hstep with h | h | h
-      · exact h hparity.1
-      · exact h hparity.2
-      · omega
+  by_cases hstrip : q₂' = q₁' + 1 ∧ r₂' < r₁'
+  · rw [blockValue_adjacent_strip k q₁' q₂' r₁' r₂' (by omega) hstrip.1 hstrip.2]
+    have hnon := Formula.stripOffset_nonneg k q₁' r₁' r₂' hk
+    have hc := Formula.quotientParity_bounded q₁ q₂
+    omega
+  rw [blockValue_eq_quotientParity k q₁' q₂' r₁' r₂' (by omega) hqle' hstrip,
+    ne_eq, quotientParity_eq_iff_modEq, not_and_or]
+  simpa only [hstrip, or_false] using hstep
 
 private theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂) (horder : q₁ < q₂ ∨ r₁ ≤ r₂)

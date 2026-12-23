@@ -65,18 +65,14 @@ theorem MexWithHeightBound.toIsMex (k : ℕ) (p : ℕ × ℕ) (cap : ℕ)
 theorem mexAtWitnessCap_swap (k a b : ℕ)
     (h : MexAtWitnessCap k (a, b)) :
     MexAtWitnessCap k (b, a) := by
-  have hcap : witnessCap k (b, a) = witnessCap k (a, b) := by
-    simp [witnessCap, Nat.max_comm]
-  constructor
-  · intro p' hmove
-    have hm := (isMove_swap_iff k (b, a) p').mp hmove
-    simpa only [infiniteGrundyFormula_comm] using h.1 (p'.2, p'.1) hm
-  · intro m hm
-    rw [infiniteGrundyFormula_comm k b a] at hm
-    obtain ⟨p', hp', hv, hh⟩ := h.2 m hm
-    refine ⟨(p'.2, p'.1), (isMove_swap_iff k (a, b) p').mp hp', ?_, ?_⟩
-    · simpa only [infiniteGrundyFormula_comm] using hv
-    · simpa only [hcap, Nat.max_comm] using hh
+  simp only [mexAtWitnessCap_iff, mexWithHeightBound_iff, Prod.forall, Prod.exists] at h ⊢
+  have hcap : witnessCap k (b, a) = witnessCap k (a, b) := by simp [witnessCap, Nat.max_comm]
+  refine ⟨?_, fun m hm => ?_⟩
+  · simpa only [isMove_swap_iff k (a, b), infiniteGrundyFormula_comm] using
+      forall_comm.mp h.1
+  · have hw := h.2 m (by simpa only [infiniteGrundyFormula_comm] using hm)
+    simpa only [isMove_swap_iff k (a, b), infiniteGrundyFormula_comm, Nat.max_comm, hcap] using
+      exists_comm.mp hw
 
 def IntPosition.MexWithHeightBound (k a b cap : ℤ) : Prop :=
   (∀ a' b', IntPosition.IsMove k a b a' b' →

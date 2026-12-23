@@ -67,9 +67,8 @@ theorem initialStrip_common_witness
       (quotientOneValue_two_image_iff k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
     refine ⟨1, 2, r₁, r₂', ?_, ?_, ?_, ?value, Or.inl rfl⟩
     case value => rwa [blockValue_one_left k 2 r₁ r₂' (by omega)]
-  all_goals first
-    | (rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega)
-    | (apply (lexLE_iff _ _ _ _).2; omega)
+  all_goals simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]
+  all_goals omega
 
 /-- Ordinary blocks and later strips share the same capped parity witnesses. -/
 theorem parity_witness
@@ -84,7 +83,7 @@ theorem parity_witness
   by_cases hs : m / 2 = q₁ % 2 ∧ m % 2 = 1
   · have hstrip : q₂ = q₁ + 1 ∧ r₂ < r₁ := by omega
     refine ⟨q₂, q₁, r₂, r₂,
-      by rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; omega,
+      by simp [isBlockMove_iff, isBlockShift_iff_cases]; omega,
       by apply (lexLE_iff _ _ _ _).2; omega, by apply (lexLE_iff _ _ _ _).2; omega, ?_⟩
     rw [blockValue_comm k q₂ q₁ r₂ r₂,
       blockValue_eq_quotientParity k q₁ q₂ r₂ r₂ hq₁ hqle (by omega)]
@@ -103,7 +102,7 @@ theorem parity_witness
       ¬ (q₂ - δ₂ = q₁ - δ₁ + 1 ∧ r₂' < r₁') ∧
       IsBlockMove k q₁ q₂ r₁ r₂ (q₁ - δ₁) (q₂ - δ₂) r₁' r₂' ∧
       LexLE (q₁ - δ₁) r₁' q₂ r₂ ∧ LexLE (q₂ - δ₂) r₂' q₂ r₂ := by
-    rw [isBlockMove_iff, isBlockShift_iff_cases, isBlockShift_iff_cases]; simp only [lexLE_iff]
+    simp only [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]
     dsimp only [r₁', r₂']
     omega
   refine ⟨q₁ - δ₁, q₂ - δ₂, r₁', r₂', hmove, hcap₁, hcap₂, ?_⟩
@@ -125,28 +124,26 @@ theorem hitsValue_iff
       ∃ q₁' q₂' r₁' r₂', IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ∧
         (bounded → LexLE q₁' r₁' capq capr ∧ LexLE q₂' r₂' capq capr) ∧
         g q₁' q₂' r₁' r₂' = m := by
-  have hbounds (q₁' q₂' r₁' r₂' : ℤ) (hr₁' : 0 ≤ r₁' ∧ r₁' < k) (hr₂' : 0 ≤ r₂' ∧ r₂' < k) :
-      max (q₁' * k + r₁') (q₂' * k + r₂') ≤ capq * k + capr ↔
-        LexLE q₁' r₁' capq capr ∧ LexLE q₂' r₂' capq capr := by
-    rw [Int.max_le, blockCoord_le_iff_lexLE k q₁' capq r₁' capr hk hr₁' hcapr,
-      blockCoord_le_iff_lexLE k q₂' capq r₂' capr hk hr₂' hcapr]
+  have hcoord (q₁' q₂' r₁' r₂' : ℤ)
+      (hr₁' : 0 ≤ r₁' ∧ r₁' < k) (hr₂' : 0 ≤ r₂' ∧ r₂' < k) :
+      (IntPosition.IsMove k (q₁ * k + r₁) (q₂ * k + r₂)
+        (q₁' * k + r₁') (q₂' * k + r₂') ∧
+        (bounded → max (q₁' * k + r₁') (q₂' * k + r₂') ≤ capq * k + capr) ∧
+        f (q₁' * k + r₁') (q₂' * k + r₂') = m) ↔
+      IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ∧
+        (bounded → LexLE q₁' r₁' capq capr ∧ LexLE q₂' r₂' capq capr) ∧
+        g q₁' q₂' r₁' r₂' = m := by
+    rw [intMove_iff_isBlockMove k q₁ q₂ r₁ r₂ _ _ _ _ hk hr₁ hr₂ hr₁' hr₂',
+      Int.max_le, blockCoord_le_iff_lexLE k q₁' capq r₁' capr hk hr₁' hcapr,
+      blockCoord_le_iff_lexLE k q₂' capq r₂' capr hk hr₂' hcapr, he _ _ _ _ hr₁' hr₂']
   constructor
-  · rintro ⟨a', b', hm, hb, hv⟩
-    have hr₁' := remainder_bounds k a' hk
-    have hr₂' := remainder_bounds k b' hk
-    have ha' : a' / k * k + a' % k = a' := by simpa [Int.mul_comm] using quotient_remainder_eq k a'
-    have hb' : b' / k * k + b' % k = b' := by simpa [Int.mul_comm] using quotient_remainder_eq k b'
-    rw [← ha', ← hb'] at hm hb hv
-    exact ⟨a' / k, b' / k, a' % k, b' % k,
-      (intMove_iff_isBlockMove k q₁ q₂ r₁ r₂ _ _ _ _ hk hr₁ hr₂ hr₁' hr₂').1 hm,
-      fun hbnd => (hbounds _ _ _ _ hr₁' hr₂').1 (hb hbnd), (he _ _ _ _ hr₁' hr₂').symm.trans hv⟩
-  · rintro ⟨q₁', q₂', r₁', r₂', hm, hb, hv⟩
-    have hr₁' := (isBlockMove_iff.mp hm).2.2.1
-    have hr₂' := (isBlockMove_iff.mp hm).2.2.2.1
-    exact ⟨q₁' * k + r₁', q₂' * k + r₂',
-      (intMove_iff_isBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' hk hr₁ hr₂ hr₁' hr₂').2 hm,
-      fun h' => (hbounds q₁' q₂' r₁' r₂' hr₁' hr₂').2 (hb h'),
-      (he q₁' q₂' r₁' r₂' hr₁' hr₂').trans hv⟩
+  · rintro ⟨a', b', h⟩
+    refine ⟨a' / k, b' / k, a' % k, b' % k,
+      (hcoord _ _ _ _ (remainder_bounds k a' hk) (remainder_bounds k b' hk)).1 ?_⟩
+    simpa only [Int.ediv_mul_add_emod] using h
+  · rintro ⟨q₁', q₂', r₁', r₂', h⟩
+    obtain ⟨_, _, hr₁', hr₂', _⟩ := isBlockMove_iff.mp h.1
+    exact ⟨_, _, (hcoord _ _ _ _ hr₁' hr₂').2 h⟩
 
 theorem mexWithHeightBound_toInt (k q₁ q₂ r₁ r₂ capq capr : ℤ) (hk : 0 < k)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
