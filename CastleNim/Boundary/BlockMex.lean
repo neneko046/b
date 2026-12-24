@@ -86,35 +86,24 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : ℤ)
     (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1)
     (hr₂ : 0 ≤ r₂ ∧ r₂ ≤ c) (hr₁ : r₂ < r₁ ∧ r₁ < k) :
     HitsBlockValue k c 2 3 r₁ r₂ m ↔ BoundaryStripValueImage k c r₁ r₂ m := by
-  rw [boundaryStripValueImage_iff, hitsBlockValue_iff_exists_capped_blockMove]
+  have himage := initialStrip_hits_iff k r₁ r₂ c m hr₂.1 hr₁.1 hr₁.2 hr₂.2 (by omega)
+    True (boundaryBlockValue k c) (by
+      rintro q₁' q₂' r₁' r₂' (rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl, h⟩) <;>
+        simp [boundaryBlockValue, boundaryStripValue, blockValue, orderedBlockValue,
+          quotientParity, *])
+  simp only [true_implies, and_assoc] at himage
+  rw [boundaryStripValueImage_iff, hitsBlockValue_iff_exists_capped_blockMove, himage,
+    quotientOneRowImage_iff]
   constructor
-  · rintro ⟨q₁', q₂', r₁', r₂', hm, hcap₁, hcap₂, hv⟩
-    simp only [isBlockMove_iff, isBlockShift_iff_cases] at hm
-    simp only [lexLE_iff] at hcap₁ hcap₂
-    have hg : (q₁' = 1 ∧ q₂' = 2 ∧ ((r₁' = r₁ ∧ r₂ ≤ r₂') ∨ (r₂' = r₂ ∧ r₁ ≤ r₁'))) ∨
-        (q₁' = 1 ∧ q₂' = 3 ∧ r₁' = r₁) ∨ (q₁' = 2 ∧ q₂' = 2) ∨
-        (q₁' = 3 ∧ q₂' = 2 ∧ r₂' = r₂ ∧ r₁' < r₁) := by omega
-    rcases hg with ⟨rfl, rfl, hcase⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl, rfl, hcase⟩ <;>
-      simp only [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity,
-        quotientOneValue, boundaryStripValue, Int.reduceEq, Int.reduceLE, true_and, false_and,
-        ite_true, ite_false] at hv <;> omega
+  · rintro (hcommon | ⟨s, hs, hlt, hv⟩)
+    · omega
+    · simp [boundaryBlockValue, boundaryStripValue, show ¬ r₂ ≤ s by omega] at hv
+      omega
   · intro hm
-    simp only [Int.max_def] at hm
-    by_cases hcommon : m ≤ c + 2 ∨ QuotientOneRowImage k r₁ r₂ m
-    · obtain ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hval, hshape⟩ :=
-        initialStrip_common_witness k r₁ r₂ c m hr₂.1 hr₁.1 hr₁.2 hr₂.2 (by omega) (by omega)
-          (hcommon.elim (fun h => Or.inl ⟨by omega, h, by omega⟩) Or.inr)
-      refine ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, ?_⟩
-      rcases hshape with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
-        simpa [boundaryBlockValue, boundaryStripValue, blockValue, orderedBlockValue,
-          quotientParity] using hval
-    simp only [not_or, quotientOneRowImage_iff] at hcommon
-    have hrev : m = 4 ∧ r₂ = 1 := by omega
-    refine ⟨3, 2, 0, r₂, ?_, ?_, ?_, ?value⟩
-    case value =>
-      simp [boundaryBlockValue, boundaryStripValue, hrev.2, hrev.1, show c = 1 by omega]
-    all_goals simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]
-    all_goals omega
+    by_cases hrev : m = 4 ∧ r₂ = 1
+    · exact Or.inr ⟨0, by omega, by omega, by
+        simp [boundaryBlockValue, boundaryStripValue, hrev.2, hrev.1, show c = 1 by omega]⟩
+    · omega
 
 -- At any ordered nonstrip source, the corrected source value is unchanged.
 private theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip
