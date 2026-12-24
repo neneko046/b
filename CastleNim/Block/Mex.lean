@@ -39,36 +39,64 @@ theorem mexAtSourceHeight_iff (k q₁ q₂ r₁ r₂ : ℤ) :
     Block.MexAtSourceHeight k q₁ q₂ r₁ r₂ ↔ Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂ :=
   Iff.rfl
 
-/-- Low labels and the descending quotient-one row have capped witnesses
-    unchanged by the boundary correction. -/
-theorem initialStrip_common_witness
-    (k r₁ r₂ capr m : ℤ) (hr₂ : 0 ≤ r₂)
-    (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hr₂cap : r₂ ≤ capr)
-    (hcaprk : capr < k) (hm0 : 0 ≤ m)
-    (hm : (m ≤ 4 ∧ m ≤ capr + 2 ∧ (m = 4 → 4 ≤ k)) ∨ QuotientOneRowImage k r₁ r₂ m) :
-    ∃ q₁' q₂' r₁' r₂', IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂' ∧
-      LexLE q₁' r₁' 3 capr ∧ LexLE q₂' r₂' 3 capr ∧
-      blockValue k q₁' q₂' r₁' r₂' = m ∧
-      (q₁' = 1 ∨ (q₁' = 2 ∧ q₂' = 2) ∨ (q₁' = 3 ∧ q₂' = 2 ∧ r₁' = r₂')) := by
-  rcases hm with hlo | hrow
-  case' inl =>
-    rcases (show m = 0 ∨ m = 1 ∨ 2 ≤ m by omega) with rfl | rfl | hm
-    case' inl => refine ⟨2, 2, 0, r₂, ?_, ?_, ?_, rfl, by omega⟩
-    case' inr.inl =>
-      refine ⟨3, 2, r₂, r₂, ?_, ?_, ?_, ?value1, by omega⟩
-      case value1 => simp [blockValue, orderedBlockValue, quotientParity]
-    case' inr.inr =>
-      refine ⟨1, 3, r₁, m - 2, ?_, ?_, ?_, ?value2, by omega⟩
-      case value2 =>
-        rw [blockValue_one_left k 3 r₁ (m - 2) (by omega)]
-        simp [quotientOneValue]; omega
-  case' inr =>
-    obtain ⟨r₂', hrlo, hrhi, he⟩ :=
-      (quotientOneValue_two_image_iff k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
-    refine ⟨1, 2, r₁, r₂', ?_, ?_, ?_, ?value, Or.inl rfl⟩
-    case value => rwa [blockValue_one_left k 2 r₁ r₂' (by omega)]
-  all_goals simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]
-  all_goals omega
+/-- The initial-strip successors split into low labels, the quotient-one row and
+    the reversed descending row. Only the low labels depend on the cap. -/
+theorem initialStrip_hits_iff
+    (k r₁ r₂ capr m : ℤ) (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k)
+    (hr₂cap : r₂ ≤ capr) (hcaprk : capr < k) (bounded : Prop)
+    (g : ℤ → ℤ → ℤ → ℤ → ℤ)
+    (hcommon : ∀ q₁' q₂' r₁' r₂',
+      (q₁' = 1 ∨ (q₁' = 2 ∧ q₂' = 2) ∨ (q₁' = 3 ∧ q₂' = 2 ∧ r₂' ≤ r₁')) →
+      g q₁' q₂' r₁' r₂' = blockValue k q₁' q₂' r₁' r₂') :
+    (∃ q₁' q₂' r₁' r₂', IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂' ∧
+      (bounded → LexLE q₁' r₁' 3 capr ∧ LexLE q₂' r₂' 3 capr) ∧
+      g q₁' q₂' r₁' r₂' = m) ↔
+    (0 ≤ m ∧ ((m ≤ 4 ∧ (m = 4 → 4 ≤ k) ∧ (bounded → m ≤ capr + 2)) ∨
+      QuotientOneRowImage k r₁ r₂ m)) ∨
+      ∃ s, 0 ≤ s ∧ s < r₂ ∧ g 3 2 s r₂ = m := by
+  constructor
+  · rintro ⟨q₁', q₂', r₁', r₂', hm, hc, hv⟩
+    simp only [isBlockMove_iff, isBlockShift_iff_cases] at hm
+    simp only [lexLE_iff] at hc
+    by_cases hrev : q₁' = 3 ∧ q₂' = 2 ∧ r₁' < r₂'
+    · obtain ⟨rfl, rfl, hlt⟩ := hrev
+      have hkeep : r₂' = r₂ := by omega
+      subst r₂'
+      exact Or.inr ⟨r₁', by omega, hlt, hv⟩
+    · rw [hcommon _ _ _ _ (by omega)] at hv
+      rw [quotientOneRowImage_iff]
+      have hg : q₁' = 1 ∨ (q₁' = 2 ∧ q₂' = 2) ∨ (q₁' = 3 ∧ q₂' = 2) := by omega
+      rcases hg with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · rw [blockValue_one_left k _ _ _ (by omega)] at hv
+        unfold quotientOneValue at hv
+        by_cases hb : bounded <;> simp only [hb, true_implies, false_implies, and_true]
+        · have := hc hb
+          omega
+        · omega
+      · change 0 = m at hv; omega
+      · simp [blockValue, orderedBlockValue, quotientParity, show ¬ r₂' > r₁' by omega] at hv
+        omega
+  · rintro (⟨hm0, hlo | hrow⟩ | ⟨s, hs, hlt, hv⟩)
+    case' inl.inl =>
+      rcases (show m = 0 ∨ m = 1 ∨ 2 ≤ m by omega) with rfl | rfl | hm
+      case' inl => refine ⟨2, 2, 0, r₂, ?_, ?_, (hcommon _ _ _ _ (by omega)).trans rfl⟩
+      case' inr.inl =>
+        refine ⟨3, 2, r₂, r₂, ?_, ?_, (hcommon _ _ _ _ (by omega)).trans ?value⟩
+        case value => simp [blockValue, orderedBlockValue, quotientParity]
+      case' inr.inr =>
+        refine ⟨1, 3, r₁, m - 2, ?_, ?_, (hcommon _ _ _ _ (by omega)).trans ?value⟩
+        case value =>
+          rw [blockValue_one_left k 3 r₁ (m - 2) (by omega)]
+          simp [quotientOneValue]; omega
+    case' inl.inr =>
+      obtain ⟨r₂', hrlo, hrhi, he⟩ :=
+        (quotientOneValue_two_image_iff k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
+      refine ⟨1, 2, r₁, r₂', ?_, ?_, (hcommon _ _ _ _ (Or.inl rfl)).trans ?value⟩
+      case value => rwa [blockValue_one_left k 2 r₁ r₂' (by omega)]
+    case' inr => refine ⟨3, 2, s, r₂, ?_, ?_, hv⟩
+    all_goals try (intro hb; have := hlo.2.2 hb)
+    all_goals simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]
+    all_goals omega
 
 /-- Ordinary blocks and later strips share the same capped parity witnesses. -/
 theorem parity_witness

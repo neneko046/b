@@ -47,58 +47,6 @@ theorem blockValue_two_three (k r₁ r₂ : ℤ) (hk : 2 ≤ k)
   · rw [ite_eq_right h, blockValue_eq_quotientParity k 2 3 r₁ r₂ (by omega) (by omega) (by omega)]
     rfl
 
-private theorem no_hit (k r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) (hk : 2 ≤ k)
-    (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k)
-    (hm : IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂') :
-    blockValue k q₁' q₂' r₁' r₂' ≠ blockValue k 2 3 r₁ r₂ := by
-  rw [blockValue_two_three k r₁ r₂ hk (by omega) (by omega), ite_eq_left hrlt]
-  obtain ⟨_, _, hr₁', hr₂', hm⟩ := isBlockMove_iff.mp hm
-  simp only [isBlockShift_iff_cases] at hm
-  have hg : q₁' = 1 ∨ (q₁' = 2 ∧ q₂' = 2) ∨
-      (q₁' = 3 ∧ q₂' = 2 ∧ r₂' = r₂ ∧ r₁' < r₁) := by omega
-  rcases hg with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl, hkeep, _⟩
-  case' inl => rw [blockValue_one_left k q₂' r₁' r₂' (by omega)]; unfold quotientOneValue
-  case' inr.inl => change 0 ≠ value k r₁ r₂
-  case' inr.inr =>
-    subst r₂'
-    rw [blockValue_comm k 3 2 r₁' r₂, blockValue_two_three k r₂ r₁' hk hr₂' hr₁']
-  all_goals
-    unfold value
-    omega
-
-/-- One inverse witness rule for all initial-layer widths. -/
-private theorem initial_witness (k r₁ r₂ m : ℤ) (hk : 2 ≤ k)
-    (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hm0 : 0 ≤ m)
-    (hm : m < blockValue k 2 3 r₁ r₂) :
-    ∃ q₁' q₂' r₁' r₂', IsBlockMove k 2 3 r₁ r₂ q₁' q₂' r₁' r₂' ∧
-      LexLE q₁' r₁' 3 (max r₂ (if k ≤ 3 then 1 else 2)) ∧
-      LexLE q₂' r₂' 3 (max r₂ (if k ≤ 3 then 1 else 2)) ∧
-      blockValue k q₁' q₂' r₁' r₂' = m := by
-  have hr₂cap : r₂ ≤ max r₂ (if k ≤ 3 then 1 else 2) := Int.le_max_left _ _
-  have hcaprk : max r₂ (if k ≤ 3 then 1 else 2) < k := by split <;> omega
-  rw [blockValue_two_three k r₁ r₂ hk (by omega) (by omega), ite_eq_left hrlt] at hm
-  by_cases hcommon : (m ≤ 3 ∨ (m = 4 ∧ 4 ≤ k)) ∨ QuotientOneRowImage k r₁ r₂ m
-  · obtain ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hval, _⟩ :=
-      initialStrip_common_witness k r₁ r₂ _ m hr₂ hrlt hr₁k hr₂cap hcaprk hm0
-        (hcommon.elim (fun h => Or.inl ⟨by omega, by split <;> omega, by omega⟩) Or.inr)
-    exact ⟨q₁', q₂', r₁', r₂', hmove, hcap₁, hcap₂, hval⟩
-  · have hrow : ¬ QuotientOneRowImage k r₁ r₂ m := fun h => hcommon (Or.inr h)
-    rw [quotientOneRowImage_iff] at hrow
-    let r₁' := if r₂ ≤ 4 then max 0 (m - 5) else m
-    have hr₁' : 0 ≤ r₁' ∧ r₁' < r₂ := by
-      dsimp [r₁']
-      unfold value at hm
-      omega
-    refine ⟨3, 2, r₁', r₂, ?_, ?_, ?_, ?_⟩
-    · simp [isBlockMove_iff, isBlockShift_iff_cases]; omega
-    · apply (lexLE_iff _ _ _ _).2; omega
-    · apply (lexLE_iff _ _ _ _).2; omega
-    · change blockValue k 2 3 r₂ r₁' = m
-      rw [blockValue_two_three k r₂ r₁' hk (by omega) (by omega), ite_eq_left hr₁'.2]
-      dsimp [r₁']
-      unfold value at hm ⊢
-      repeat' first | omega | split
-
 theorem mexAtWitnessCap (k r₁ r₂ : ℕ) (hk : 0 < k)
     (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
     MexAtWitnessCap k (2 * k + r₁, 2 * k + k + r₂) := by
@@ -112,9 +60,39 @@ theorem mexAtWitnessCap (k r₁ r₂ : ℕ) (hk : 0 < k)
     dsimp [capr]
     rw [Nat.max_eq_right (show 2 * k + r₁ ≤ 3 * k + r₂ by omega)]
     by_cases h : k ≤ 3 <;> simp [h] <;> omega
-  · rw [Block.mexWithHeightBound_iff]
-    exact ⟨fun q₁' q₂' r₁' r₂' hm => no_hit k r₁ r₂ q₁' q₂' r₁' r₂' (by omega)
-      (by omega) (by omega) (by omega) hm,
-      fun m hm0 hm => initial_witness k r₁ r₂ m (by omega) (by omega) (by omega) (by omega) hm0 hm⟩
+  · simp only [Block.mexWithHeightBound_iff, Nat.cast_ofNat,
+      blockValue_two_three k r₁ r₂ (by omega) (by omega) (by omega),
+      ite_eq_left (by omega : (r₂ : ℤ) < r₁)]
+    -- The chosen cap preserves every label at or below the source value.
+    have himage (bounded : Prop) (m : ℤ) (hm : m ≤ value k r₁ r₂) :=
+      (initialStrip_hits_iff k r₁ r₂ capr m (by omega) (by omega) (by omega)
+        (Int.le_max_left _ _) hcapr.2 bounded (blockValue k) (by intros; rfl)).trans
+        (show _ ↔ 0 ≤ m ∧ m < value k r₁ r₂ from by
+          constructor
+          · rintro (hcommon | ⟨s, hs, hlt, hv⟩)
+            · simp only [quotientOneRowImage_iff] at hcommon
+              unfold value at *
+              omega
+            · rw [blockValue_comm k 3 2 s r₂,
+                blockValue_two_three k r₂ s (by omega) (by omega) (by omega), ite_eq_left hlt] at hv
+              unfold value at *
+              omega
+          · rintro ⟨hm0, hlt⟩
+            by_cases hcommon : (m ≤ 4 ∧ (m = 4 → 4 ≤ (k : ℤ))) ∨ QuotientOneRowImage k r₁ r₂ m
+            · exact Or.inl ⟨hm0, hcommon.elim (fun h => Or.inl (by dsimp [capr]; omega)) Or.inr⟩
+            · simp only [quotientOneRowImage_iff] at hcommon
+              let s := if (r₂ : ℤ) ≤ 4 then max 0 (m - 5) else m
+              have hs : 0 ≤ s ∧ s < r₂ := by dsimp [s]; unfold value at hlt; omega
+              refine Or.inr ⟨s, hs.1, hs.2, ?_⟩
+              rw [blockValue_comm k 3 2 s r₂,
+                blockValue_two_three k r₂ s (by omega) (by omega) (by omega), ite_eq_left hs.2]
+              dsimp [s]
+              unfold value at hlt ⊢
+              repeat' first | omega | split)
+    constructor
+    · intro q₁' q₂' r₁' r₂' hmove hv
+      exact (lt_irrefl _ ((himage False _ le_rfl).1 ⟨_, _, _, _, hmove, False.elim, hv⟩).2)
+    · intro m hm0 hm
+      simpa only [true_implies, and_assoc] using (himage True m hm.le).2 ⟨hm0, hm⟩
 
 end CastleNim.Strip.Initial
