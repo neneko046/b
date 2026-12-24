@@ -2,8 +2,7 @@ module
 
 public import CastleNim.Strip.Cyclic.Basic
 public import CastleNim.Strip.RayMex
-public import CastleNim.Strip.Cyclic.Exclusion
-public import CastleNim.Strip.Cyclic.Coverage
+public import CastleNim.Strip.Cyclic.Transition
 
 /-!
 # Cyclic mex
@@ -19,20 +18,16 @@ open CastleNim.Strip
 open CastleNim.Strip.Stationary
 
 private theorem cyclicMexAt_of_ordered (k q a b : ℤ)
-    (hv : IsValidPair k a b) (hno : NoEqualOffset k q)
-    (hwit : ∀ m, 0 ≤ m → m < orderedOffset k q a b → HitsOffset k q a b m) :
+    (hv : IsValidPair k a b) (hq : 3 ≤ q) :
     CyclicMexAt (offset k q) (offset k (q - 1)) k b (b - a) := by
   have hvalid := hv
   simp only [isValidPair_iff] at hvalid
   rw [cyclicMexAt_iff]
   rw [show b - (b - a) = a by omega, offset_comm k q b a,
     offset_eq_orderedOffset k q a b (by omega) (by omega) (by omega)]
-  have hmex : OffsetMex (orderedOffset k q a b) (HitsOffset k q a b) := by
-    apply offsetMex_iff.mpr
-    refine ⟨?_, hwit⟩
-    intro hhit
-    obtain ⟨a', b', hm, he⟩ := (Cyclic.hitsOffset_iff k q a b _).mp hhit
-    exact (noEqualOffset_iff k q).mp hno a b a' b' hv hm he
+  have hmex : OffsetMex (orderedOffset k q a b) (HitsOffset k q a b) :=
+    OffsetMex.congr (fun m hle => hitsOffset_iff_of_le k q a b m hq hv hle)
+      (offsetMex_iff.mpr ⟨by omega, fun m hlo hhi => ⟨hlo, hhi⟩⟩)
   apply OffsetMex.congr _ hmex
   intro m _
   simp only [CastleNim.Strip.hitsOffset_iff, Cyclic.hitsOffset_iff]
@@ -82,8 +77,7 @@ theorem cyclicMexAt_offset (k q t d : ℤ) (hk : 5 ≤ k) (hq : 3 ≤ q)
   change CyclicMexAt (offset k q) (offset k (q - 1)) k t' d
   have hordered (a b : ℤ) (hv : IsValidPair k a b) :
       CyclicMexAt (offset k q) (offset k (q - 1)) k b (b - a) :=
-    cyclicMexAt_of_ordered k q a b hv (noEqualOffset k q hq)
-      (fun m => hitsOffset_of_lt k q a b m hk hq hv)
+    cyclicMexAt_of_ordered k q a b hv hq
   by_cases hdle : d ≤ t'
   · simpa only [show t' - (t' - d) = d by omega] using
       hordered (t' - d) t' (by simp only [isValidPair_iff]; omega)
