@@ -19,10 +19,11 @@ open CastleNim.Strip.Stationary
 
 /-- The two circular rays and the ordered move relation have the same label image,
     for any chart on ordered representatives. -/
-theorem hitsOffset_iff_ordered (k a b m : ℤ) (g : ℤ → ℤ → ℤ) (hv : IsValidPair k a b) :
+theorem hitsOffset_eq_ordered (k a b : ℤ) (g : ℤ → ℤ → ℤ) (hv : IsValidPair k a b) :
     Strip.HitsOffset k (b - a) (fun j => onRepresentatives k g (a - 1) (a - 1 + j))
-      (fun j => onRepresentatives k g (b - 1) (b - 1 - j)) m ↔
-      HitsOffset k a b g m := by
+      (fun j => onRepresentatives k g (b - 1) (b - 1 - j)) =
+      HitsOffset k a b g := by
+  ext m
   simp only [isValidPair_iff] at hv
   rw [Strip.hitsOffset_iff, hitsOffset_iff]
   constructor
@@ -50,11 +51,9 @@ theorem cyclicMexAt_iff_ordered (f g : ℤ → ℤ → ℤ) (k a b : ℤ) (hv : 
     CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k b (b - a) ↔
       OffsetMex (f a b) (HitsOffset k a b g) := by
   have hvalid := (isValidPair_iff k a b).mp hv
-  have hval : onRepresentatives k f b a = f a b := by
-    simp (disch := omega) only [onRepresentatives, Int.emod_eq_of_lt,
-      Int.min_eq_right, Int.max_eq_left]
-  simp only [cyclicMexAt_iff, show b - (b - a) = a by omega, hval,
-    offsetMex_iff, hitsOffset_iff_ordered k a b _ g hv]
+  rw [cyclicMexAt_iff, show b - (b - a) = a by omega, hitsOffset_eq_ordered k a b g hv]
+  simp (disch := omega) only [onRepresentatives, Int.emod_eq_of_lt,
+    Int.min_eq_right, Int.max_eq_left]
 
 private theorem cyclicMexAt_swap_iff (f g : ℤ → ℤ → ℤ) (k t d : ℤ) :
     CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k (t - d) (k + 2 - d) ↔
@@ -65,9 +64,7 @@ private theorem cyclicMexAt_swap_iff (f g : ℤ → ℤ → ℤ) (k t d : ℤ) :
   have he₄ (j : ℤ) : t - d - 1 - j = (t - d - 1 + (k + 2 - j)) - (k + 2) := by omega
   simp only [cyclicMexAt_iff, onRepresentatives,
     he₁, he₂, he₃, he₄, Int.sub_emod_right, Int.min_comm, Int.max_comm]
-  symm
-  exact iff_of_eq (congrArg (OffsetMex _) (funext fun m =>
-    propext (hitsOffset_reverse_iff k d m _ _).symm))
+  rw [← hitsOffset_reverse k d]
 
 /-- It suffices to certify the ordered pairs, for every periodic symmetric chart. -/
 theorem cyclicMexAt_of_ordered (f g : ℤ → ℤ → ℤ) (k t d : ℤ) (hd : 2 ≤ d) (hdk : d ≤ k)
