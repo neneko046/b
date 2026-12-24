@@ -12,12 +12,20 @@ public section
 
 namespace CastleNim.Strip.Cyclic
 
-/-- Transparent abbreviation for the three geometric lines of ordinary positive labels. -/
-abbrev IsOrdinaryLevelLine (k q a b v : ℤ) : Prop :=
+/-- Three geometric lines supporting ordinary positive labels. -/
+def IsOrdinaryLevelLine (k q a b v : ℤ) : Prop :=
   b = k - 3 - v ∨
   (v ≤ 5 ∧ b = k + 2 - v ∧ (k - 3 - v ≤ a ∨ a = 1 ∧ 3 ≤ q)) ∨
   (a = k - 3 - v ∧ k + 3 - v ≤ b ∧ k - 3 ≤ b ∧
     (3 ≤ q → 2 ≤ a) ∧ (4 ≤ q ∧ v ≤ 5 → 3 ≤ a ∧ k + 4 - v ≤ b))
+
+theorem isOrdinaryLevelLine_iff (k q a b v : ℤ) :
+    IsOrdinaryLevelLine k q a b v ↔
+      b = k - 3 - v ∨
+      (v ≤ 5 ∧ b = k + 2 - v ∧ (k - 3 - v ≤ a ∨ a = 1 ∧ 3 ≤ q)) ∨
+      (a = k - 3 - v ∧ k + 3 - v ≤ b ∧ k - 3 ≤ b ∧
+        (3 ≤ q → 2 ≤ a) ∧ (4 ≤ q ∧ v ≤ 5 → 3 ≤ a ∧ k + 4 - v ≤ b)) :=
+  Iff.rfl
 
 /-- Every label is determined by a zero endpoint, an ordinary level line, or the
 exceptional floor or ridge. The geometric description is functional, so the
@@ -36,7 +44,7 @@ theorem orderedOffset_eq_level_iff (k q a b v : ℤ)
   have hactual : level (orderedOffset k q a b) := by
     generalize hval : orderedOffset k q a b = w
     dsimp only [level]
-    simp only [IsOrdinaryLevelLine]
+    simp only [isOrdinaryLevelLine_iff]
     rw [orderedOffset_eq_bandOffset] at hval
     by_cases hr : 4 ≤ q ∧ 2 ≤ a ∧ b - a = 6 ∧ k + 2 - b ≤ 4
     · obtain ⟨hq4, ha2, hd6, hn4⟩ := hr
@@ -61,7 +69,7 @@ theorem orderedOffset_eq_level_iff (k q a b v : ℤ)
     exact hactual
   · intro hv
     dsimp only [level] at hv hactual
-    simp only [IsOrdinaryLevelLine] at hv hactual
+    simp only [isOrdinaryLevelLine_iff] at hv hactual
     generalize hval : orderedOffset k q a b = w at hactual ⊢
     rcases hv with hv | hv | hv <;> rcases hactual with hw | hw | hw <;> omega
 
@@ -93,7 +101,7 @@ theorem hitsOffset_ordinary_iff_intersections (k q a b m : ℤ) (hv : IsValidPai
     exact ⟨fun h => by rcases h with h | h | h <;> first | exact h.2 | omega,
       fun h => Or.inr (Or.inl ⟨hm, h⟩)⟩
   simp only [hitsOffset_iff, hit_iff]
-  simp only [isMove_iff, IsOrdinaryLevelLine]
+  simp only [isMove_iff, isOrdinaryLevelLine_iff]
   constructor
   · rintro ⟨u, w, hmove, hu, h | h | h⟩
     · left; omega

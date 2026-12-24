@@ -20,7 +20,7 @@ theorem hitsOffset_iff_of_le (k q a b m : ℤ) (hq : 3 ≤ q)
   generalize hval : orderedOffset k q a b = v at hle ⊢
   have hsrc := (orderedOffset_eq_level_iff k q a b v
     (by omega) (by omega) (by omega) (by omega)).mp hval
-  simp only [IsOrdinaryLevelLine] at hsrc
+  simp only [isOrdinaryLevelLine_iff] at hsrc
   have targetEq (u w : ℤ) (hmove : IsMove k a b u w) :=
     let hg := (isMove_iff k a b u w).mp hmove
     orderedOffset_eq_level_iff k (q - 1) u w m (by omega) (by omega) (by omega) (by omega)
@@ -53,7 +53,7 @@ theorem hitsOffset_iff_of_le (k q a b m : ℤ) (hq : 3 ≤ q)
       constructor
       · rintro ⟨a', b', hmove, he⟩
         have htarget := (targetEq a' b' hmove).mp he
-        simp only [IsOrdinaryLevelLine] at htarget
+        simp only [isOrdinaryLevelLine_iff] at htarget
         rw [Cyclic.isMove_iff] at hmove
         have hcases : (a' = 2 ∧ b' = b - 1 ∧ 4 ≤ a) ∨
             (a' = a - 1 ∧ b' = b - 1 ∧ 3 ≤ a) := by omega
