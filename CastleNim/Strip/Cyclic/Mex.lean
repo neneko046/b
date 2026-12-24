@@ -17,20 +17,14 @@ open CastleNim
 open CastleNim.Strip
 open CastleNim.Strip.Stationary
 
-private theorem cyclicMexAt_of_ordered (k q a b : ℤ)
-    (hv : IsValidPair k a b) (hq : 3 ≤ q) :
-    CyclicMexAt (offset k q) (offset k (q - 1)) k b (b - a) := by
-  have hvalid := hv
-  simp only [isValidPair_iff] at hvalid
-  rw [cyclicMexAt_iff]
-  rw [show b - (b - a) = a by omega, offset_comm k q b a,
-    offset_eq_orderedOffset k q a b (by omega) (by omega) (by omega)]
-  have hmex : OffsetMex (orderedOffset k q a b) (HitsOffset k q a b) :=
-    OffsetMex.congr (fun m hle => hitsOffset_iff_of_le k q a b m hq hv hle)
-      (offsetMex_iff.mpr ⟨by omega, fun m hlo hhi => ⟨hlo, hhi⟩⟩)
-  apply OffsetMex.congr _ hmex
-  intro m _
-  simp only [CastleNim.Strip.hitsOffset_iff, Cyclic.hitsOffset_iff]
+/-- The two circular rays and the ordered move relation have the same label image,
+    for any chart on ordered representatives. -/
+theorem hitsOffset_iff_ordered (k a b m : ℤ) (g : ℤ → ℤ → ℤ) (hv : IsValidPair k a b) :
+    Strip.HitsOffset k (b - a) (fun j => onRepresentatives k g (a - 1) (a - 1 + j))
+      (fun j => onRepresentatives k g (b - 1) (b - 1 - j)) m ↔
+      HitsOffset k a b g m := by
+  simp only [isValidPair_iff] at hv
+  rw [Strip.hitsOffset_iff, hitsOffset_iff]
   constructor
   case' mp =>
     rintro (⟨j, hj, hjd, he⟩ | ⟨j, hj, hjk, he⟩)
@@ -46,48 +40,62 @@ private theorem cyclicMexAt_of_ordered (k q a b : ℤ)
     case' inr.inr.inl => refine Or.inr ⟨b - 1 - a', by omega, by omega, ?_⟩
     case' inr.inr.inr => refine Or.inr ⟨b - 1 - b' + (k + 2), by omega, by omega, ?_⟩
   all_goals
-    simp (disch := omega) only [offset, onRepresentatives, emod_centered, ite_eq_left,
+    simp (disch := omega) only [onRepresentatives, emod_centered, ite_eq_left,
       ite_eq_right, Int.min_eq_left, Int.min_eq_right, Int.max_eq_left, Int.max_eq_right] at *
     first
     | refine ⟨_, _, ?_, he⟩; rw [Cyclic.isMove_iff]; omega
     | rw [← heq]; congr 1 <;> omega
 
-private theorem cyclicMexAt_of_swap (k q t d : ℤ) :
-    CyclicMexAt (offset k q) (offset k (q - 1)) k (t - d) (k + 2 - d) →
-    CyclicMexAt (offset k q) (offset k (q - 1)) k t d := by
+theorem cyclicMexAt_iff_ordered (f g : ℤ → ℤ → ℤ) (k a b : ℤ) (hv : IsValidPair k a b) :
+    CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k b (b - a) ↔
+      OffsetMex (f a b) (HitsOffset k a b g) := by
+  have hvalid := (isValidPair_iff k a b).mp hv
+  have hval : onRepresentatives k f b a = f a b := by
+    simp (disch := omega) only [onRepresentatives, Int.emod_eq_of_lt,
+      Int.min_eq_right, Int.max_eq_left]
+  simp only [cyclicMexAt_iff, show b - (b - a) = a by omega, hval,
+    offsetMex_iff, hitsOffset_iff_ordered k a b _ g hv]
+
+private theorem cyclicMexAt_swap_iff (f g : ℤ → ℤ → ℤ) (k t d : ℤ) :
+    CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k (t - d) (k + 2 - d) ↔
+    CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k t d := by
   have he₁ : t - d - (k + 2 - d) = t - (k + 2) := by omega
   have he₂ : t - (k + 2) - 1 = t - 1 - (k + 2) := by omega
   have he₃ (j : ℤ) : t - 1 - (k + 2) + j = t - 1 - (k + 2 - j) := by omega
   have he₄ (j : ℤ) : t - d - 1 - j = (t - d - 1 + (k + 2 - j)) - (k + 2) := by omega
-  simp only [cyclicMexAt_iff, offset, onRepresentatives,
+  simp only [cyclicMexAt_iff, onRepresentatives,
     he₁, he₂, he₃, he₄, Int.sub_emod_right, Int.min_comm, Int.max_comm]
-  intro hm
-  apply OffsetMex.congr _ hm
-  intro m _
-  exact (hitsOffset_reverse_iff k d m _ _).symm
+  symm
+  exact iff_of_eq (congrArg (OffsetMex _) (funext fun m =>
+    propext (hitsOffset_reverse_iff k d m _ _).symm))
 
--- One layer-to-layer mex theorem covers all transitions.
-theorem cyclicMexAt_offset (k q t d : ℤ) (hk : 5 ≤ k) (hq : 3 ≤ q)
-    (hd : 2 ≤ d) (hdk : d ≤ k) :
-    CyclicMexAt (offset k q) (offset k (q - 1)) k t d := by
+/-- It suffices to certify the ordered pairs, for every periodic symmetric chart. -/
+theorem cyclicMexAt_of_ordered (f g : ℤ → ℤ → ℤ) (k t d : ℤ) (hd : 2 ≤ d) (hdk : d ≤ k)
+    (hordered : ∀ a b, IsValidPair k a b →
+      CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k b (b - a)) :
+    CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k t d := by
   apply (cyclicMexAt_emod_iff _ _ k t d).mpr
   let t' := t % (k + 2)
-  have ht'0 : 0 ≤ t' := Int.emod_nonneg _ (by omega)
-  have ht'1 : t' < k + 2 := Int.emod_lt_of_pos _ (by omega)
-  change CyclicMexAt (offset k q) (offset k (q - 1)) k t' d
-  have hordered (a b : ℤ) (hv : IsValidPair k a b) :
-      CyclicMexAt (offset k q) (offset k (q - 1)) k b (b - a) :=
-    cyclicMexAt_of_ordered k q a b hv hq
+  have ht : 0 ≤ t' ∧ t' < k + 2 := remainder_bounds (k + 2) t (by omega)
+  change CyclicMexAt (onRepresentatives k f) (onRepresentatives k g) k t' d
   by_cases hdle : d ≤ t'
   · simpa only [show t' - (t' - d) = d by omega] using
       hordered (t' - d) t' (by simp only [isValidPair_iff]; omega)
-  · apply cyclicMexAt_of_swap
+  · apply (cyclicMexAt_swap_iff _ _ k t' d).mp
     have hwrap : t' - d ≡ t' - d + (k + 2) [ZMOD k + 2] :=
       Int.add_modEq_right.symm
     apply (cyclicMexAt_modEq_iff _ _ k (k + 2 - d) hwrap).mpr
-    change CyclicMexAt (offset k q) (offset k (q - 1)) k
-      (t' - d + (k + 2)) (k + 2 - d)
     simpa only [show t' - d + (k + 2) - t' = k + 2 - d by omega] using
       hordered t' (t' - d + (k + 2)) (by simp only [isValidPair_iff]; omega)
+
+-- One layer-to-layer mex theorem covers all transitions.
+theorem cyclicMexAt_offset (k q t d : ℤ) (hq : 3 ≤ q)
+    (hd : 2 ≤ d) (hdk : d ≤ k) :
+    CyclicMexAt (offset k q) (offset k (q - 1)) k t d := by
+  apply cyclicMexAt_of_ordered _ _ k t d hd hdk
+  intro a b hv
+  rw [cyclicMexAt_iff_ordered _ _ k a b hv]
+  exact OffsetMex.congr (fun m hle => hitsOffset_iff_of_le k q a b m hq hv hle)
+    (offsetMex_iff.mpr ⟨by omega, fun m hlo hhi => ⟨hlo, hhi⟩⟩)
 
 end CastleNim.Strip.Cyclic

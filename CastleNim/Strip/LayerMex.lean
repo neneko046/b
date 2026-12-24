@@ -25,14 +25,15 @@ private theorem cyclicMexAt_layerOffset_of_le_four (k q t d : ℤ) (hk : k ≤ 4
   rw [layerOffset_eq_of_ne_two k q hk (by omega)]
   have hcheck (q₀ : ℤ) (hq₀ : q₀ = 2 ∨ q₀ = 4) :
       CyclicMexAt (layerOffset k 4) (layerOffset k q₀) k t d := by
-    apply (cyclicMexAt_emod_iff _ _ _ _ _).mpr
-    have hbounded : ∀ t₀ : ℤ, 0 ≤ t₀ → t₀ ≤ k + 1 → ∀ d₀ : ℤ, 2 ≤ d₀ → d₀ ≤ k →
-        CyclicMexAt (layerOffset k 4) (layerOffset k q₀) k t₀ d₀ := by
+    apply Cyclic.cyclicMexAt_of_ordered _ _ k t d hd hdk
+    intro a b hv
+    have hbounded : ∀ b₀ ∈ Finset.Icc (2 : ℤ) (k + 1), ∀ d₀ ∈ Finset.Icc 2 (min k b₀),
+        CyclicMexAt (layerOffset k 4) (layerOffset k q₀) k b₀ d₀ := by
       simp only [cyclicMexAt_iff, offsetMex_iff, hitsOffset_iff_mem_rayOffsets, rayOffsets_eq,
-        ← and_imp, ← Finset.mem_Icc, ← Finset.mem_Ico]
+        ← and_imp, ← Finset.mem_Ico]
       rcases hcases with rfl | rfl | rfl <;> rcases hq₀ with rfl | rfl <;> decide
-    have ht := Int.emod_lt_of_pos t (show 0 < k + 2 by omega)
-    exact hbounded _ (Int.emod_nonneg _ (by omega)) (by omega) d hd hdk
+    have hvalid := (Cyclic.isValidPair_iff k a b).1 hv
+    exact hbounded b (Finset.mem_Icc.mpr (by omega)) (b - a) (Finset.mem_Icc.mpr (by omega))
   by_cases h3 : q = 3
   · subst q
     exact hcheck 2 (Or.inl rfl)
@@ -66,7 +67,7 @@ private theorem cyclicMexAt_layerOffset (k q t d : ℤ) (hq : 3 ≤ q)
   · exact cyclicMexAt_layerOffset_of_le_four k q t d hk4 hq hd hdk
   · rw [layerOffset_eq_cyclicOffset k q (by omega),
       layerOffset_eq_cyclicOffset k (q - 1) (by omega)]
-    exact Cyclic.cyclicMexAt_offset k q t d (by omega) hq hd hdk
+    exact Cyclic.cyclicMexAt_offset k q t d hq hd hdk
 
 private theorem layerOffset_eq_or_lt_of_same_layer_move (k q r₁ r₂ r' : ℤ) (hq : 3 ≤ q)
     (hr' : 0 ≤ r') (hr'lt : r' < r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
