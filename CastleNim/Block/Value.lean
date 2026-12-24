@@ -117,21 +117,21 @@ theorem blockValue_ge_four_iff_adjacent
   unfold quotientParity
   omega
 
+/-- The formula in quotient-remainder coordinates, without assuming an orientation. -/
+theorem infiniteGrundyFormulaInt_eq_blockValue_ediv (k a b : ℤ) (hk : 0 < k) :
+    infiniteGrundyFormulaInt k a b = blockValue k (a / k) (b / k) (a % k) (b % k) := by
+  rcases le_total a b with hab | hba
+  · simp only [infiniteGrundyFormulaInt, Int.min_eq_left hab, Int.max_eq_right hab,
+      blockValue, ite_eq_left (Int.ediv_le_ediv hk hab)]
+  · rw [infiniteGrundyFormulaInt_comm k a b, blockValue_comm k (a / k) (b / k) (a % k) (b % k)]
+    simp only [infiniteGrundyFormulaInt, Int.min_eq_left hba, Int.max_eq_right hba,
+      blockValue, ite_eq_left (Int.ediv_le_ediv hk hba)]
+
 theorem infiniteGrundyFormulaInt_eq_blockValue (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) :
     infiniteGrundyFormulaInt k (q₁ * k + r₁) (q₂ * k + r₂) = blockValue k q₁ q₂ r₁ r₂ := by
   obtain ⟨hq₁, hrem₁⟩ := div_mul_add_mod k q₁ r₁ hk hr₁.1 hr₁.2
   obtain ⟨hq₂, hrem₂⟩ := div_mul_add_mod k q₂ r₂ hk hr₂.1 hr₂.2
-  by_cases hab : q₁ * k + r₁ ≤ q₂ * k + r₂
-  · have hq := Int.ediv_le_ediv hk hab
-    rw [hq₁, hq₂] at hq
-    simp only [infiniteGrundyFormulaInt, Int.min_eq_left hab, Int.max_eq_right hab,
-      hq₁, hq₂, hrem₁, hrem₂, blockValue, ite_eq_left hq]
-  · have hba : q₂ * k + r₂ ≤ q₁ * k + r₁ := by omega
-    have hq := Int.ediv_le_ediv hk hba
-    rw [hq₂, hq₁] at hq
-    rw [blockValue_comm k q₁ q₂ r₁ r₂]
-    simp only [infiniteGrundyFormulaInt, Int.min_eq_right hba, Int.max_eq_left hba,
-      hq₁, hq₂, hrem₁, hrem₂, blockValue, ite_eq_left hq]
+  rw [infiniteGrundyFormulaInt_eq_blockValue_ediv _ _ _ hk, hq₁, hq₂, hrem₁, hrem₂]
 
 end CastleNim.Block

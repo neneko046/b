@@ -2,6 +2,7 @@ module
 
 public import CastleNim.Formula
 public import CastleNim.Block.NonStrip
+import CastleNim.Strip.Initial
 
 /-!
 # Block Mex
@@ -19,13 +20,17 @@ def boundaryBlockValue (k c q₁ q₂ r₁ r₂ : ℤ) : ℤ :=
   else if q₁ = 3 ∧ q₂ = 2 then boundaryStripValue c r₂ r₁
   else blockValue k q₁ q₂ r₁ r₂
 
+theorem boundaryValueInt_eq_boundaryBlockValue_ediv (k c a b : ℤ) (hk : 0 < k) :
+    boundaryValueInt k c a b = boundaryBlockValue k c (a / k) (b / k) (a % k) (b % k) := by
+  simp only [boundaryValueInt, boundaryBlockValue,
+    infiniteGrundyFormulaInt_eq_blockValue_ediv _ _ _ hk]
+
 theorem boundaryValueInt_eq_boundaryBlockValue (k c q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) :
     boundaryValueInt k c (q₁ * k + r₁) (q₂ * k + r₂) = boundaryBlockValue k c q₁ q₂ r₁ r₂ := by
   obtain ⟨hq₁, hrem₁⟩ := div_mul_add_mod k q₁ r₁ hk hr₁.1 hr₁.2
   obtain ⟨hq₂, hrem₂⟩ := div_mul_add_mod k q₂ r₂ hk hr₂.1 hr₂.2
-  simp only [boundaryValueInt, hq₁, hrem₁, hq₂, hrem₂, boundaryBlockValue,
-    infiniteGrundyFormulaInt_eq_blockValue k q₁ q₂ r₁ r₂ hk hr₁ hr₂]
+  rw [boundaryValueInt_eq_boundaryBlockValue_ediv _ _ _ _ hk, hq₁, hq₂, hrem₁, hrem₂]
 
 /-- A single coordinate lies inside the entire truncated board (not only its edge). -/
 def InsideBoundaryCoord (k c q r : ℤ) : Prop :=
@@ -37,6 +42,33 @@ theorem insideBoundaryCoord_iff (k c q r : ℤ) (hk : 0 < k) (hc : 0 ≤ c ∧ c
   rw [blockCoord_nonneg_iff k q r hk hr, blockCoord_le_iff_lexLE k q 3 r c hk hr hc]
   unfold InsideBoundaryCoord; simp only [lexLE_iff]
   omega
+
+theorem insideBoundaryCoord_ediv_emod_iff (k c a : ℤ) (hk : 0 < k) (hc : 0 ≤ c ∧ c < k) :
+    InsideBoundaryCoord k c (a / k) (a % k) ↔ 0 ≤ a ∧ a ≤ 3 * k + c := by
+  rw [insideBoundaryCoord_iff _ _ _ _ hk hc (remainder_bounds k a hk), Int.ediv_mul_add_emod]
+
+/-- The boundary correction differs from the infinite label precisely on the first
+    three descending diagonals of the initial strip, in either orientation. -/
+theorem boundaryBlockValue_ne_blockValue_iff (k c q₁ q₂ r₁ r₂ : ℤ)
+    (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1) (hcase : c = 0 ∨ 4 ≤ k)
+    (hin₁ : InsideBoundaryCoord k c q₁ r₁) (hin₂ : InsideBoundaryCoord k c q₂ r₂) :
+    boundaryBlockValue k c q₁ q₂ r₁ r₂ ≠ blockValue k q₁ q₂ r₁ r₂ ↔
+      (q₁ = 2 ∧ q₂ = 3 ∧ r₂ < r₁ ∧ r₁ ≤ r₂ + 3) ∨
+      (q₁ = 3 ∧ q₂ = 2 ∧ r₁ < r₂ ∧ r₂ ≤ r₁ + 3) := by
+  have hstrip (a b : ℤ) (ha : InsideBoundaryCoord k c 2 a) (hb : InsideBoundaryCoord k c 3 b) :
+      boundaryStripValue c a b ≠ blockValue k 2 3 a b ↔ b < a ∧ a ≤ b + 3 := by
+    rw [Strip.Initial.blockValue_two_three k a b hk ⟨ha.2.1, ha.2.2.1⟩ ⟨hb.2.1, hb.2.2.1⟩]
+    unfold InsideBoundaryCoord at ha hb
+    unfold boundaryStripValue Strip.Initial.value
+    omega
+  by_cases h23 : q₁ = 2 ∧ q₂ = 3
+  · obtain ⟨rfl, rfl⟩ := h23
+    simpa [boundaryBlockValue] using hstrip r₁ r₂ hin₁ hin₂
+  · by_cases h32 : q₁ = 3 ∧ q₂ = 2
+    · obtain ⟨rfl, rfl⟩ := h32
+      rw [blockValue_comm k 3 2 r₁ r₂]
+      simpa [boundaryBlockValue] using hstrip r₂ r₁ hin₂ hin₁
+    · simp [boundaryBlockValue, ← and_assoc, h23, h32]
 
 def IsBoundaryBlockMove (k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) : Prop :=
   InsideBoundaryCoord k c q₁' r₁' ∧ InsideBoundaryCoord k c q₂' r₂' ∧
@@ -105,53 +137,32 @@ theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : ℤ)
         simp [boundaryBlockValue, boundaryStripValue, hrev.2, hrev.1, show c = 1 by omega]⟩
     · omega
 
--- At any ordered nonstrip source, the corrected source value is unchanged.
-private theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip
-    (k c q₁ q₂ r₁ r₂ : ℤ) (ho : q₁ ≤ q₂)
-    (hn : ¬ (q₁ = 2 ∧ q₂ = 3 ∧ r₂ < r₁)) :
-    boundaryBlockValue k c q₁ q₂ r₁ r₂ = blockValue k q₁ q₂ r₁ r₂ := by
-  unfold boundaryBlockValue
-  split
-  · rename_i h
-    obtain ⟨rfl, rfl⟩ := h
-    rw [blockValue_eq_quotientParity k 2 3 r₁ r₂ (by omega) (by omega) (by omega)]
-    simp [boundaryStripValue, quotientParity, show r₁ ≤ r₂ by omega]
-  · rw [ite_eq_right (by omega)]
-
--- Any change accessible from a nonstrip source is above its mex.
-private theorem blockValue_le_two_of_boundaryBlockValue_ne
-    (k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : ℤ)
-    (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1) (hin₁ : InsideBoundaryCoord k c q₁ r₁)
-    (hin₂ : InsideBoundaryCoord k c q₂ r₂)
+-- A boundary correction can only change labels above a nonstrip source's mex.
+private theorem boundaryBlockValue_eq_iff_of_le
+    (k c q₁ q₂ r₁ r₂ : ℤ) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1) (hcase : c = 0 ∨ 4 ≤ k)
+    (hin₁ : InsideBoundaryCoord k c q₁ r₁) (hin₂ : InsideBoundaryCoord k c q₂ r₂)
     (ho : q₁ ≤ q₂) (hn : ¬ (q₁ = 2 ∧ q₂ = 3 ∧ r₂ < r₁))
-    (hm : IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂')
-    (hd : blockValue k q₁' q₂' r₁' r₂' ≠ boundaryBlockValue k c q₁' q₂' r₁' r₂') :
-    blockValue k q₁ q₂ r₁ r₂ ≤ 2 ∧
-    2 < blockValue k q₁' q₂' r₁' r₂' ∧
-    2 < boundaryBlockValue k c q₁' q₂' r₁' r₂' := by
-  have htarget : (q₁' = 2 ∧ q₂' = 3) ∨ (q₁' = 3 ∧ q₂' = 2) := by
-    by_contra h
-    apply hd
-    simp (disch := omega) only [boundaryBlockValue, ite_eq_right]
-  -- Both target remainders are bounded by c, even on the quotient-two row.
-  have hg : r₁' ≤ c ∧ r₂' ≤ c ∧ 2 ≤ q₁ ∧ q₂ = 3 := by
+    (q₁' q₂' r₁' r₂' m : ℤ) (hm : IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂')
+    (hle : m ≤ blockValue k q₁ q₂ r₁ r₂) :
+    blockValue k q₁' q₂' r₁' r₂' = m ↔ boundaryBlockValue k c q₁' q₂' r₁' r₂' = m := by
+  by_cases hd : blockValue k q₁' q₂' r₁' r₂' = boundaryBlockValue k c q₁' q₂' r₁' r₂'
+  · rw [hd]
+  have htarget := (boundaryBlockValue_ne_blockValue_iff k c q₁' q₂' r₁' r₂'
+    hk hc hcase hm.1 hm.2.1).1 (fun he => hd he.symm)
+  have hg : 2 ≤ q₁ ∧ q₂ = 3 := by
     unfold IsBoundaryBlockMove InsideBoundaryCoord at hm
     simp only [isBlockShift_iff_cases] at hm
     unfold InsideBoundaryCoord at hin₁ hin₂
     omega
-  obtain ⟨hr₁', hr₂', hq₁, hq₂⟩ := hg
   have hr₁'0 : 0 ≤ r₁' := hm.1.2.1
   have hr₂'0 : 0 ≤ r₂' := hm.2.1.2.1
-  refine ⟨?_, ?_⟩
-  · rw [blockValue_eq_quotientParity k q₁ q₂ r₁ r₂ hq₁ ho (by omega)]
-    unfold quotientParity
-    omega
-  · have hv := Formula.stripOffset_nonneg k 2 r₁' r₂' (by omega)
-    have hv' := Formula.stripOffset_nonneg k 2 r₂' r₁' (by omega)
-    rcases htarget with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-      simp only [boundaryBlockValue, boundaryStripValue, blockValue, orderedBlockValue,
-        quotientParity, adjacentStripValue, Int.reduceEq, Int.reduceLE, true_and,
-        false_and, ite_true, ite_false] at hd ⊢ <;> omega
+  have hv := (blockValue_ge_four_iff_adjacent k q₁' q₂' r₁' r₂'
+    (by omega) (by omega) (by omega)).2 (by omega)
+  rw [blockValue_eq_quotientParity k q₁ q₂ r₁ r₂ hg.1 ho (by omega)] at hle
+  unfold quotientParity at hle
+  rcases htarget with ⟨rfl, rfl, hlt, _⟩ | ⟨rfl, rfl, hlt, _⟩ <;>
+    simp (disch := omega) only [boundaryBlockValue, boundaryStripValue,
+      ite_eq_left, ite_eq_right] <;> omega
 
 -- No separate nonstrip hypothesis: use the original source-height theorem.
 theorem isMex_boundaryBlockValue
@@ -173,7 +184,11 @@ theorem isMex_boundaryBlockValue
     simp only [he, hitsBlockValue_iff_boundaryStripValueImage k c r₁ r₂ _ hk hc hr₂ hr₁,
       boundaryStripValueImage_iff]
     exact ⟨by omega, fun m hm0 hm => Or.inl ⟨hm0, hm⟩⟩
-  · rw [boundaryBlockValue_eq_blockValue_of_not_mem_strip k c q₁ q₂ r₁ r₂ ho hstrip]
+  · have he : boundaryBlockValue k c q₁ q₂ r₁ r₂ = blockValue k q₁ q₂ r₁ r₂ := by
+      by_contra hne
+      have := (boundaryBlockValue_ne_blockValue_iff k c q₁ q₂ r₁ r₂ hk hc hcase hin₁ hin₂).1 hne
+      omega
+    rw [he]
     have hn : ¬ (2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁) := by
       unfold InsideBoundaryCoord at hin₁ hin₂
       omega
@@ -183,17 +198,8 @@ theorem isMex_boundaryBlockValue
         ⟨hin₁.2.1, hin₁.2.2.1⟩ ⟨hin₂.2.1, hin₂.2.2.1⟩ hn
     rw [Block.mexAtSourceHeight_iff, Block.mexWithHeightBound_iff] at hmex
     obtain ⟨hno, hwit⟩ := hmex
-    -- The boundary correction preserves every label at or below the source value.
-    have hsameLabel (q₁' q₂' r₁' r₂' m : ℤ)
-        (hm : IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂')
-        (hle : m ≤ blockValue k q₁ q₂ r₁ r₂) :
-        blockValue k q₁' q₂' r₁' r₂' = m ↔ boundaryBlockValue k c q₁' q₂' r₁' r₂' = m := by
-      by_cases hd : blockValue k q₁' q₂' r₁' r₂' = boundaryBlockValue k c q₁' q₂' r₁' r₂'
-      · rw [hd]
-      · have hb :=
-          blockValue_le_two_of_boundaryBlockValue_ne k c q₁ q₂ r₁ r₂
-            q₁' q₂' r₁' r₂' hk hc hin₁ hin₂ ho hstrip hm hd
-        omega
+    have hsameLabel :=
+      boundaryBlockValue_eq_iff_of_le k c q₁ q₂ r₁ r₂ hk hc hcase hin₁ hin₂ ho hstrip
     constructor
     · rintro ⟨q₁', q₂', r₁', r₂', hm, he⟩
       exact hno q₁' q₂' r₁' r₂' ((isBoundaryBlockMove_iff k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂').1 hm).1

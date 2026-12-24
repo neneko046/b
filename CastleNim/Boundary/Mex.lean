@@ -35,8 +35,8 @@ theorem boundaryValueInt_mex (k c a b : ℤ) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c 
   simp only [lexLE_iff] at hsort
   have hkpos : 0 < k := by omega
   have hck : 0 ≤ c ∧ c < k := by omega
-  have hin₁ := (insideBoundaryCoord_iff k c q₁ r₁ hkpos hck hr₁).2 (by omega)
-  have hin₂ := (insideBoundaryCoord_iff k c q₂ r₂ hkpos hck hr₂).2 (by omega)
+  have hin₁ := (insideBoundaryCoord_ediv_emod_iff k c a hkpos hck).2 (by omega)
+  have hin₂ := (insideBoundaryCoord_ediv_emod_iff k c b hkpos hck).2 (by omega)
   obtain ⟨hno, hwit⟩ :=
     isMex_boundaryBlockValue k c q₁ q₂ r₁ r₂ hk hc hcase hin₁ hin₂
       (by omega) (by omega)
@@ -45,9 +45,9 @@ theorem boundaryValueInt_mex (k c a b : ℤ) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c 
       (boundaryValueInt k c) (boundaryBlockValue k c)
       (fun q₁' q₂' r₁' r₂' hr₁' hr₂' =>
         boundaryValueInt_eq_boundaryBlockValue k c q₁' q₂' r₁' r₂' hkpos hr₁' hr₂') True
-  simp only [true_implies, and_assoc] at hhits
+  simp only [hdecomp₁, hdecomp₂, true_implies, and_assoc] at hhits
   simp only [hitsBlockValue_iff_exists_capped_blockMove] at hno hwit
-  rw [← hdecomp₁, ← hdecomp₂, boundaryValueInt_eq_boundaryBlockValue k c q₁ q₂ r₁ r₂ hkpos hr₁ hr₂]
+  rw [boundaryValueInt_eq_boundaryBlockValue_ediv _ _ _ _ hkpos]
   exact ⟨fun a' b' hm hheight he => hno ((hhits _).1 ⟨a', b', hm, hheight, he⟩),
     fun m hm0 hm => (hhits m).2 (hwit m hm0 hm)⟩
 
