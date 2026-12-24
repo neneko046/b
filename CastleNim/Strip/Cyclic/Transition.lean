@@ -41,41 +41,15 @@ theorem hitsOffset_iff_of_le (k q a b m : ℤ) (hq : 3 ≤ q)
   rw [and_iff_right (show 0 ≤ m by omega)]
   have ha : 1 ≤ a := by omega
   by_cases hord : m ≤ 5 ∨ m ≤ k - 5
-  · -- The same source geometry controls exclusion and all three ordinary witness lines.
-    have hsrc : ((v ≤ 5 ∨ v ≤ k - 5) ∧ IsOrdinaryLevelLine k q a b v) ∨
-        (6 ≤ v ∧ k - 5 < v ∧ 4 ≤ q ∧ 2 ≤ a ∧ 6 ≤ b - a ∧
-          k + 2 - b ≤ 4 ∧ (5 < m → b - a = 6)) := by
-      by_cases ho : v ≤ 5 ∨ v ≤ k - 5
-      · exact Or.inl ⟨ho, hordinary (by omega) ho⟩
-      · have := hexceptional hq (by omega) (by omega)
-        omega
-    simp only [isOrdinaryLevelLine_iff] at hsrc
-    constructor
-    · intro hhit
-      obtain ⟨a', b', hmove, he⟩ := (hitsOffset_iff k a b (orderedOffset k (q - 1)) m).mp hhit
-      obtain ⟨⟨_, hzero'⟩, hline, _⟩ := targetCases a' b' hmove he
-      have hline' := hline (by omega) hord
-      simp only [Cyclic.isMove_iff] at hmove
-      simp only [isOrdinaryLevelLine_iff] at hline'
-      clear hordinary hexceptional hval he hline targetCases
+  · have hc := hitsOffset_ordinary_iff_intersections k (q - 1) a b m
+      ((isValidPair_iff ..).mpr hv) ha (by omega) (by omega) hord
+    dsimp only at hc
+    rw [hc]
+    by_cases ho : v ≤ 5 ∨ v ≤ k - 5
+    · have hs := (isOrdinaryLevelLine_iff ..).mp (hordinary (by omega) ho)
       omega
-    · intro hlt
-      have hitLine (a' b' : ℤ) (hmove : IsMove k a b a' b') (ha' : 1 ≤ a')
-          (h : IsOrdinaryLevelLine k (q - 1) a' b' m) :
-          HitsOffset k a b (orderedOffset k (q - 1)) m := by
-        have := (Cyclic.isMove_iff k a b a' b').mp hmove
-        exact (hitsOffset_iff k a b (orderedOffset k (q - 1)) m).mpr ⟨a', b', hmove,
-          (orderedOffset_eq_ordinary_iff k (q - 1) a' b' m (by omega)
-            ha' (by omega) (by omega) (by omega) hord).2 h⟩
-      simp only [Cyclic.isMove_iff, isOrdinaryLevelLine_iff] at hitLine
-      let x := k - 3 - m
-      by_cases hf : (2 ≤ a ∧ a + 1 ≤ x ∧ x < b) ∨ b < x
-      · apply hitLine (if x < b then a - 1 else b - 1) x <;> dsimp [x] at * <;> omega
-      by_cases hlow : m ≤ 5
-      · let y := k + 2 - m
-        apply hitLine (if b < y then b - 1 else if y = b - 1 then 1 else a - 1) y <;>
-          dsimp [x, y] at * <;> omega
-      · apply hitLine x (b - 1) <;> dsimp [x] at * <;> omega
+    · have hs := hexceptional hq (by omega) (by omega)
+      omega
   · -- High labels can only come from the two exceptional candidates.
     have hsrc := hexceptional hq (by omega) (by omega)
     have hhit : HitsOffset k a b (orderedOffset k (q - 1)) m ↔
