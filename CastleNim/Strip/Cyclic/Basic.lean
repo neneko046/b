@@ -48,12 +48,12 @@ theorem orderedOffset_eq_bandOffset (k q a b : ℤ) :
   unfold orderedOffset bandOffset
   rw [show a + (b - a) + (k + 2 - b) - 2 = k by omega]
 
-def HitsOffset (k q a b m : ℤ) : Prop :=
-  ∃ a' b', IsMove k a b a' b' ∧
-    orderedOffset k (q - 1) a' b' = m
+/-- The label image of the ordered move relation for an arbitrary chart. -/
+def HitsOffset (k a b : ℤ) (g : ℤ → ℤ → ℤ) (m : ℤ) : Prop :=
+  ∃ a' b', IsMove k a b a' b' ∧ g a' b' = m
 
-theorem hitsOffset_iff (k q a b m : ℤ) :
-    HitsOffset k q a b m ↔ ∃ a' b', IsMove k a b a' b' ∧ orderedOffset k (q - 1) a' b' = m :=
+theorem hitsOffset_iff (k a b : ℤ) (g : ℤ → ℤ → ℤ) (m : ℤ) :
+    HitsOffset k a b g m ↔ ∃ a' b', IsMove k a b a' b' ∧ g a' b' = m :=
   Iff.rfl
 
 -- Uniform evaluation lemmas, independent of the transition number.
@@ -72,16 +72,6 @@ open CastleNim.Strip.Stationary
 
 @[expose] def offset (k q x y : ℤ) : ℤ :=
   onRepresentatives k (orderedOffset k q) x y
-
-theorem offset_comm (k q x y : ℤ) : offset k q x y = offset k q y x := by
-  exact onRepresentatives_comm k _ x y
-
-theorem offset_eq_orderedOffset (k q x y : ℤ)
-    (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y < k + 2) :
-    offset k q x y = orderedOffset k q x y := by
-  unfold offset onRepresentatives
-  rw [Int.emod_eq_of_lt hx (by omega), Int.emod_eq_of_lt (by omega : 0 ≤ y) hy,
-    Int.min_eq_left hxy, Int.max_eq_right hxy]
 
 -- A changing label is necessarily on a pair with a large gap with small right margin.
 private theorem bounds_of_orderedOffset_ne (k q a b : ℤ) (hq : 3 ≤ q)

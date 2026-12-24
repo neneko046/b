@@ -15,7 +15,7 @@ namespace CastleNim.Strip.Cyclic
 /-- Below or at the source, the reachable labels are precisely its nonnegative predecessors. -/
 theorem hitsOffset_iff_of_le (k q a b m : ℤ) (hq : 3 ≤ q)
     (hv : IsValidPair k a b) (hle : m ≤ orderedOffset k q a b) :
-    HitsOffset k q a b m ↔ 0 ≤ m ∧ m < orderedOffset k q a b := by
+    HitsOffset k a b (orderedOffset k (q - 1)) m ↔ 0 ≤ m ∧ m < orderedOffset k q a b := by
   simp only [isValidPair_iff] at hv
   generalize hval : orderedOffset k q a b = v at hle ⊢
   rw [orderedOffset_eq_bandOffset] at hval
@@ -30,12 +30,12 @@ theorem hitsOffset_iff_of_le (k q a b m : ℤ) (hq : 3 ≤ q)
   by_cases hz : m ≤ 0
   · constructor
     · rintro hhit
-      obtain ⟨a', b', hmove, he⟩ := (hitsOffset_iff k q a b m).mp hhit
+      obtain ⟨a', b', hmove, he⟩ := (hitsOffset_iff k a b (orderedOffset k (q - 1)) m).mp hhit
       have ⟨hnonneg', hzero'⟩ := (targetCases a' b' hmove he).1
       rw [Cyclic.isMove_iff] at hmove
       omega
     · rintro ⟨hm, hlt⟩
-      exact (hitsOffset_iff k q a b m).mpr
+      exact (hitsOffset_iff k a b (orderedOffset k (q - 1)) m).mpr
         ⟨0, b - 1, by rw [Cyclic.isMove_iff]; omega,
           (orderedOffset_zero_left k (q - 1) (b - 1) (by omega)).trans (by omega)⟩
   rw [and_iff_right (show 0 ≤ m by omega)]
@@ -52,7 +52,7 @@ theorem hitsOffset_iff_of_le (k q a b m : ℤ) (hq : 3 ≤ q)
     simp only [isOrdinaryLevelLine_iff] at hsrc
     constructor
     · intro hhit
-      obtain ⟨a', b', hmove, he⟩ := (hitsOffset_iff k q a b m).mp hhit
+      obtain ⟨a', b', hmove, he⟩ := (hitsOffset_iff k a b (orderedOffset k (q - 1)) m).mp hhit
       obtain ⟨⟨_, hzero'⟩, hline, _⟩ := targetCases a' b' hmove he
       have hline' := hline (by omega) hord
       simp only [Cyclic.isMove_iff] at hmove
@@ -61,9 +61,10 @@ theorem hitsOffset_iff_of_le (k q a b m : ℤ) (hq : 3 ≤ q)
       omega
     · intro hlt
       have hitLine (a' b' : ℤ) (hmove : IsMove k a b a' b') (ha' : 1 ≤ a')
-          (h : IsOrdinaryLevelLine k (q - 1) a' b' m) : HitsOffset k q a b m := by
+          (h : IsOrdinaryLevelLine k (q - 1) a' b' m) :
+          HitsOffset k a b (orderedOffset k (q - 1)) m := by
         have := (Cyclic.isMove_iff k a b a' b').mp hmove
-        exact (hitsOffset_iff k q a b m).mpr ⟨a', b', hmove,
+        exact (hitsOffset_iff k a b (orderedOffset k (q - 1)) m).mpr ⟨a', b', hmove,
           (orderedOffset_eq_ordinary_iff k (q - 1) a' b' m (by omega)
             ha' (by omega) (by omega) (by omega) hord).2 h⟩
       simp only [Cyclic.isMove_iff, isOrdinaryLevelLine_iff] at hitLine
@@ -77,7 +78,7 @@ theorem hitsOffset_iff_of_le (k q a b m : ℤ) (hq : 3 ≤ q)
       · apply hitLine x (b - 1) <;> dsimp [x] at * <;> omega
   · -- High labels can only come from the two exceptional candidates.
     have hsrc := hexceptional hq (by omega) (by omega)
-    have hhit : HitsOffset k q a b m ↔
+    have hhit : HitsOffset k a b (orderedOffset k (q - 1)) m ↔
         (4 ≤ a ∧ orderedOffset k (q - 1) 2 (b - 1) = m) ∨
         (3 ≤ a ∧ orderedOffset k (q - 1) (a - 1) (b - 1) = m) := by
       rw [hitsOffset_iff]

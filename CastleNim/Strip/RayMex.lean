@@ -66,10 +66,11 @@ theorem rayOffsets_reverse (k d : ℤ) (first second : ℤ → ℤ) :
     show k + 2 - (k + 2 - d) = d by omega, show k + 2 - 2 = k by omega,
     show k + 2 - k = 2 by omega, Set.union_comm]
 
-theorem hitsOffset_reverse_iff (k d m : ℤ) (first second : ℤ → ℤ) :
-    HitsOffset k (k + 2 - d) (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j)) m ↔
-      HitsOffset k d first second m := by
-  simp only [hitsOffset_iff_mem_rayOffsets, rayOffsets_reverse]
+theorem hitsOffset_reverse (k d : ℤ) (first second : ℤ → ℤ) :
+    HitsOffset k (k + 2 - d) (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j)) =
+      HitsOffset k d first second := by
+  unfold HitsOffset
+  rw [rayOffsets_reverse]
 
 /-- The label image of the two lower-layer intervals and the wrapped same-layer interval. -/
 def stripOffsets (k q r₁ r₂ : ℤ) : Finset ℤ :=
