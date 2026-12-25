@@ -32,115 +32,101 @@ theorem height_le_witnessCap (k : ℕ) (p : ℕ × ℕ) :
   dsimp only [witnessCap]
   split <;> omega
 
-def MexWithHeightBound (k : ℕ) (p : ℕ × ℕ) (cap : ℕ) : Prop :=
-  (∀ p', IsMove k p p' → infiniteGrundyFormula k p'.1 p'.2 ≠ infiniteGrundyFormula k p.1 p.2) ∧
-  (∀ m, m < infiniteGrundyFormula k p.1 p.2 →
-    ∃ p', IsMove k p p' ∧ infiniteGrundyFormula k p'.1 p'.2 = m ∧ max p'.1 p'.2 ≤ cap)
-
-theorem mexWithHeightBound_iff (k : ℕ) (p : ℕ × ℕ) (cap : ℕ) :
-    MexWithHeightBound k p cap ↔
-      (∀ p', IsMove k p p' → infiniteGrundyFormula k p'.1 p'.2 ≠ infiniteGrundyFormula k p.1 p.2) ∧
-      (∀ m, m < infiniteGrundyFormula k p.1 p.2 →
-        ∃ p', IsMove k p p' ∧ infiniteGrundyFormula k p'.1 p'.2 = m ∧ max p'.1 p'.2 ≤ cap) :=
-  Iff.rfl
+/-- A mex certificate with capped witnesses. When `bounded` holds,
+    exclusion is required only for moves within the same cap. -/
+structure MexWithHeightBound (k : ℕ) (p : ℕ × ℕ) (cap : ℕ)
+    (f : ℕ → ℕ → ℕ) (bounded : Prop) : Prop where
+  no_hit : ∀ p', IsMove k p p' → (bounded → max p'.1 p'.2 ≤ cap) → f p'.1 p'.2 ≠ f p.1 p.2
+  witness : ∀ m, m < f p.1 p.2 →
+    ∃ p', IsMove k p p' ∧ f p'.1 p'.2 = m ∧ max p'.1 p'.2 ≤ cap
 
 def MexAtWitnessCap (k : ℕ) (p : ℕ × ℕ) : Prop :=
-  CastleNim.MexWithHeightBound k p (witnessCap k p)
+  CastleNim.MexWithHeightBound k p (witnessCap k p) (infiniteGrundyFormula k) False
 
 theorem mexAtWitnessCap_iff (k : ℕ) (p : ℕ × ℕ) :
-    MexAtWitnessCap k p ↔ MexWithHeightBound k p (witnessCap k p) :=
+    MexAtWitnessCap k p ↔ MexWithHeightBound k p (witnessCap k p) (infiniteGrundyFormula k) False :=
   Iff.rfl
 
-theorem MexWithHeightBound.toIsMex (k : ℕ) (p : ℕ × ℕ) (cap : ℕ)
-    (h : MexWithHeightBound k p cap) :
-    IsMex (IsMove k p) (fun p' => infiniteGrundyFormula k p'.1 p'.2)
-      (infiniteGrundyFormula k p.1 p.2) := by
+theorem MexWithHeightBound.toIsMex (k : ℕ) (p : ℕ × ℕ) (cap : ℕ) {f : ℕ → ℕ → ℕ}
+    (h : MexWithHeightBound k p cap f False) : IsMex (IsMove k p) (fun p' => f p'.1 p'.2)
+      (f p.1 p.2) := by
   rw [isMex_iff]
   constructor
-  · exact h.1
+  · exact fun p' hp' => h.no_hit p' hp' False.elim
   · intro m hm
-    obtain ⟨p', hmove, hvalue, _⟩ := h.2 m hm
+    obtain ⟨p', hmove, hvalue, _⟩ := h.witness m hm
     exact ⟨p', hmove, hvalue⟩
 
-theorem mexAtWitnessCap_swap (k a b : ℕ)
-    (h : MexAtWitnessCap k (a, b)) :
-    MexAtWitnessCap k (b, a) := by
-  simp only [mexAtWitnessCap_iff, mexWithHeightBound_iff, Prod.forall, Prod.exists] at h ⊢
-  have hcap : witnessCap k (b, a) = witnessCap k (a, b) := by simp [witnessCap, Nat.max_comm]
-  refine ⟨?_, fun m hm => ?_⟩
-  · simpa only [isMove_swap_iff k (a, b), infiniteGrundyFormula_comm] using
-      forall_comm.mp h.1
-  · have hw := h.2 m (by simpa only [infiniteGrundyFormula_comm] using hm)
-    simpa only [isMove_swap_iff k (a, b), infiniteGrundyFormula_comm, Nat.max_comm, hcap] using
-      exists_comm.mp hw
-
-def IntPosition.MexWithHeightBound (k a b cap : ℤ) : Prop :=
-  (∀ a' b', IntPosition.IsMove k a b a' b' →
-    infiniteGrundyFormulaInt k a' b' ≠ infiniteGrundyFormulaInt k a b) ∧
-  (∀ m, 0 ≤ m → m < infiniteGrundyFormulaInt k a b →
-    ∃ a' b', IntPosition.IsMove k a b a' b' ∧ max a' b' ≤ cap ∧
-      infiniteGrundyFormulaInt k a' b' = m)
-
-theorem IntPosition.mexWithHeightBound_iff (k a b cap : ℤ) :
-    IntPosition.MexWithHeightBound k a b cap ↔
-      (∀ a' b', IntPosition.IsMove k a b a' b' →
-        infiniteGrundyFormulaInt k a' b' ≠ infiniteGrundyFormulaInt k a b) ∧
-      (∀ m, 0 ≤ m → m < infiniteGrundyFormulaInt k a b →
-        ∃ a' b', IntPosition.IsMove k a b a' b' ∧ max a' b' ≤ cap ∧
-          infiniteGrundyFormulaInt k a' b' = m) :=
-  Iff.rfl
-
--- Transfer exclusion through the nonnegative integer labels.
-theorem nat_no_hit_of_int (f : ℤ → ℤ → ℤ) (a b : ℕ) (p' : ℕ × ℕ)
-    (hf : ∀ x y, 0 ≤ f x y) (hne : f p'.1 p'.2 ≠ f a b) :
-    (f p'.1 p'.2).toNat ≠ (f a b).toNat := by
-  have hsrc := hf a b
-  have htgt := hf p'.1 p'.2
-  omega
-
-theorem nat_witness_of_int (f : ℤ → ℤ → ℤ) (k a b : ℕ) (cap : ℤ)
-    (hwit : ∀ m : ℤ, 0 ≤ m → m < f a b →
-      ∃ a' b', IntPosition.IsMove k a b a' b' ∧
-        max a' b' ≤ cap ∧ f a' b' = m)
-    (m : ℕ) (hm : m < (f a b).toNat) :
-    ∃ p' : ℕ × ℕ, IsMove k (a, b) p' ∧ (f p'.1 p'.2).toNat = m ∧
-      (max p'.1 p'.2 : ℤ) ≤ cap := by
-  obtain ⟨a', b', hmove, hheight, hval⟩ := hwit m (by omega) (by omega)
-  obtain ⟨ha', hb'⟩ := IntPosition.IsMove.target_nonneg _ _ _ _ _ hmove
-  refine ⟨(a'.toNat, b'.toNat), (isMove_iff_intPositionIsMove k (a, b) _).2 ?_, ?_, ?_⟩
-  · simpa only [Int.toNat_of_nonneg ha', Int.toNat_of_nonneg hb'] using hmove
-  · simp [Int.toNat_of_nonneg ha', Int.toNat_of_nonneg hb', hval]
-  · dsimp only
-    omega
-
-theorem IntPosition.MexWithHeightBound.toNat (k a b : ℕ) (cap : ℤ) (C : ℕ)
-    (hk : 0 < k) (hc : cap ≤ C) (hm : IntPosition.MexWithHeightBound k a b cap) :
-    CastleNim.MexWithHeightBound k (a, b) C := by
+theorem MexWithHeightBound.swap {k a b cap : ℕ} {f : ℕ → ℕ → ℕ} {bounded : Prop}
+    (h : MexWithHeightBound k (a, b) cap f bounded) (hf : ∀ x y, f x y = f y x) :
+    MexWithHeightBound k (b, a) cap f bounded := by
+  obtain ⟨hno, hwit⟩ := h
   constructor
-  · intro p' hp'
-    exact nat_no_hit_of_int (infiniteGrundyFormulaInt k) a b p'
-      (fun x y => Formula.infiniteGrundyFormulaInt_nonneg k x y (by omega))
-      (hm.1 p'.1 p'.2 ((isMove_iff_intPositionIsMove k (a, b) p').1 hp'))
+  · simp only [Prod.forall] at hno ⊢
+    simpa only [isMove_swap_iff k (a, b), hf, Nat.max_comm] using forall_comm.mp hno
+  · intro m hm
+    have hw := hwit m (by simpa only [hf] using hm)
+    simp only [Prod.exists] at hw ⊢
+    simpa only [isMove_swap_iff k (a, b), hf, Nat.max_comm] using exists_comm.mp hw
+
+theorem mexAtWitnessCap_swap (k a b : ℕ) (h : MexAtWitnessCap k (a, b)) :
+    MexAtWitnessCap k (b, a) := by
+  rw [mexAtWitnessCap_iff] at h ⊢
+  rw [show witnessCap k (b, a) = witnessCap k (a, b) by simp [witnessCap, Nat.max_comm]]
+  exact h.swap (infiniteGrundyFormula_comm k)
+
+structure IntPosition.MexWithHeightBound (k a b cap : ℤ) (f : ℤ → ℤ → ℤ)
+    (bounded : Prop) : Prop where
+  no_hit : ∀ a' b', IntPosition.IsMove k a b a' b' → (bounded → max a' b' ≤ cap) → f a' b' ≠ f a b
+  witness : ∀ m, 0 ≤ m → m < f a b →
+    ∃ a' b', IntPosition.IsMove k a b a' b' ∧ max a' b' ≤ cap ∧ f a' b' = m
+
+/-- Transfer both mex obligations through the nonnegative integer labels.
+    A larger natural cap is allowed when exclusion is unrestricted. -/
+theorem IntPosition.MexWithHeightBound.toNat (k a b : ℕ) (cap : ℤ) (C : ℕ)
+    {f : ℤ → ℤ → ℤ} {bounded : Prop} (hf : ∀ x y, 0 ≤ f x y)
+    (hc : cap ≤ C) (hbound : bounded → (C : ℤ) ≤ cap)
+    (hm : IntPosition.MexWithHeightBound k a b cap f bounded) :
+    CastleNim.MexWithHeightBound k (a, b) C (fun x y => (f x y).toNat) bounded := by
+  constructor
+  · intro p' hp' hcap he
+    change (f p'.1 p'.2).toNat = (f a b).toNat at he
+    have hn := hm.no_hit p'.1 p'.2 ((isMove_iff_intPositionIsMove k (a, b) p').1 hp') (fun hb => by
+      have := hcap hb
+      have := hbound hb
+      omega)
+    have hsrc := hf a b
+    have htgt := hf p'.1 p'.2
+    omega
   · intro m hlt
-    obtain ⟨p', hmove, hval, hcap⟩ :=
-      nat_witness_of_int (infiniteGrundyFormulaInt k) k a b cap hm.2 m hlt
-    exact ⟨p', hmove, hval, by omega⟩
+    change m < (f a b).toNat at hlt
+    obtain ⟨a', b', hmove, hheight, hval⟩ := hm.witness m (by omega) (by omega)
+    obtain ⟨ha', hb'⟩ := IntPosition.IsMove.target_nonneg _ _ _ _ _ hmove
+    refine ⟨(a'.toNat, b'.toNat), (isMove_iff_intPositionIsMove k (a, b) _).2 ?_, ?_, ?_⟩
+    · simpa only [Int.toNat_of_nonneg ha', Int.toNat_of_nonneg hb'] using hmove
+    · simp [Int.toNat_of_nonneg ha', Int.toNat_of_nonneg hb', hval]
+    · dsimp only
+      omega
 
 theorem IntPosition.MexWithHeightBound.toWitnessCap (k a b : ℕ) (cap : ℤ) (hk : 0 < k)
-    (hc : cap ≤ witnessCap k (a, b)) (hm : IntPosition.MexWithHeightBound k a b cap) :
+    (hc : cap ≤ witnessCap k (a, b))
+    (hm : IntPosition.MexWithHeightBound k a b cap (infiniteGrundyFormulaInt k) False) :
     MexAtWitnessCap k (a, b) :=
-  IntPosition.MexWithHeightBound.toNat k a b cap (witnessCap k (a, b)) hk hc hm
+  hm.toNat k a b cap (witnessCap k (a, b))
+    (fun x y => Formula.infiniteGrundyFormulaInt_nonneg k x y (by omega)) hc False.elim
 
-theorem finite_mex_of_height_bound (k N : ℕ) (p : ℕ × ℕ) (cap : ℕ)
-    (hp : InsideBoard N p) (h : CastleNim.MexWithHeightBound k p cap)
-    (hc : cap < N) :
-    IsMex (IsFiniteMove k N p) (fun p' => infiniteGrundyFormula k p'.1 p'.2)
-      (infiniteGrundyFormula k p.1 p.2) := by
+theorem finite_mex_of_height_bound (k N : ℕ) (p : ℕ × ℕ) (cap : ℕ) {f : ℕ → ℕ → ℕ}
+    {bounded : Prop} (hp : InsideBoard N p) (h : CastleNim.MexWithHeightBound k p cap f bounded)
+    (hc : cap < N) (hbound : bounded → N ≤ cap + 1) :
+    IsMex (IsFiniteMove k N p) (fun p' => f p'.1 p'.2) (f p.1 p.2) := by
   simp only [isMex_iff, isFiniteMove_iff]
-  refine ⟨fun p' hmove => h.1 p' hmove.2.1, ?_⟩
+  refine ⟨fun p' hmove => h.no_hit p' hmove.2.1 (fun hb => by
+    have := Nat.max_lt.mpr (insideBoard_iff.mp hmove.2.2)
+    have := hbound hb
+    omega), ?_⟩
   intro m hm
-  obtain ⟨p', hmove, hvalue, hheight⟩ := h.2 m hm
-  exact ⟨p', ⟨hp, hmove, by rw [insideBoard_iff]; constructor <;> omega⟩, hvalue⟩
+  obtain ⟨p', hmove, hvalue, hheight⟩ := h.witness m hm
+  exact ⟨p', ⟨hp, hmove, insideBoard_iff.mpr (Nat.max_lt.mp (by omega))⟩, hvalue⟩
 
 theorem witnessCap_lt_of_regular_board (k N : ℕ) (p : ℕ × ℕ)
     (hp : InsideBoard N p)

@@ -30,7 +30,7 @@ theorem isMex_finiteGrundyFormula (k N : ℕ) (p : ℕ × ℕ) (hp : InsideBoard
     · simp only [finiteGrundyFormula, ite_eq_right hN₁, ite_eq_right hN₂]
       exact finite_mex_of_height_bound k N p (witnessCap k p) hp
         ((mexAtWitnessCap_iff k p).mp (mexAtWitnessCap k p))
-        (witnessCap_lt_of_regular_board k N p hp (by omega))
+        (witnessCap_lt_of_regular_board k N p hp (by omega)) False.elim
 
 /-- Closed Grundy formula for every finite board, including the two exceptional sizes. -/
 theorem grundy_finiteCastleGame (k N : ℕ)

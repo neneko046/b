@@ -123,7 +123,7 @@ private theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : ℤ) (hk : 
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) :
     Block.MexAtSourceHeight k q₁ q₂ r₁ r₂ := by
   have hsrc := blockValue_eq_quotientParity k q₁ q₂ r₁ r₂ hq₁ hqle hd
-  rw [Block.mexAtSourceHeight_iff, Block.mexWithHeightBound_iff]
+  rw [Block.mexAtSourceHeight_iff]
   constructor
   · simp only [hitsValue_iff_exists, false_implies, true_and, hsrc]
     rintro ⟨q₁', q₂', r₁', r₂', hmove, he⟩

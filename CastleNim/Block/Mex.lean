@@ -27,17 +27,10 @@ theorem hitsValue_iff_exists {k q₁ q₂ r₁ r₂ capq capr : ℤ} {g : ℤ �
         (bounded → LexLE u x capq capr ∧ LexLE v y capq capr) ∧ g u v x y = m :=
   Iff.rfl
 
-def MexWithHeightBound (k q₁ q₂ r₁ r₂ capq capr : ℤ) : Prop :=
-  ¬ HitsValue k q₁ q₂ r₁ r₂ capq capr (blockValue k) False (blockValue k q₁ q₂ r₁ r₂) ∧
-  (∀ m, 0 ≤ m → m < blockValue k q₁ q₂ r₁ r₂ →
-    HitsValue k q₁ q₂ r₁ r₂ capq capr (blockValue k) True m)
-
-theorem mexWithHeightBound_iff (k q₁ q₂ r₁ r₂ capq capr : ℤ) :
-    Block.MexWithHeightBound k q₁ q₂ r₁ r₂ capq capr ↔
-      ¬ HitsValue k q₁ q₂ r₁ r₂ capq capr (blockValue k) False (blockValue k q₁ q₂ r₁ r₂) ∧
-      (∀ m, 0 ≤ m → m < blockValue k q₁ q₂ r₁ r₂ →
-        HitsValue k q₁ q₂ r₁ r₂ capq capr (blockValue k) True m) :=
-  Iff.rfl
+structure MexWithHeightBound (k q₁ q₂ r₁ r₂ capq capr : ℤ) : Prop where
+  no_hit : ¬ HitsValue k q₁ q₂ r₁ r₂ capq capr (blockValue k) False (blockValue k q₁ q₂ r₁ r₂)
+  witness : ∀ m, 0 ≤ m → m < blockValue k q₁ q₂ r₁ r₂ →
+    HitsValue k q₁ q₂ r₁ r₂ capq capr (blockValue k) True m
 
 /-- A bounded mex certificate is exactly the preservation of the truncated
     successor image, for both unrestricted and capped moves. -/
@@ -46,7 +39,6 @@ theorem mexWithHeightBound_iff_image (k q₁ q₂ r₁ r₂ capq capr : ℤ) (hk
       ∀ (bounded : Prop) m, m ≤ blockValue k q₁ q₂ r₁ r₂ →
         (HitsValue k q₁ q₂ r₁ r₂ capq capr (blockValue k) bounded m ↔
           0 ≤ m ∧ m < blockValue k q₁ q₂ r₁ r₂) := by
-  rw [mexWithHeightBound_iff]
   constructor
   · rintro ⟨hno, hwit⟩ bounded m hle
     constructor
@@ -202,19 +194,19 @@ theorem mexWithHeightBound_toInt (k q₁ q₂ r₁ r₂ capq capr : ℤ) (hk : 0
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (hcapr : 0 ≤ capr ∧ capr < k)
     (hmex : Block.MexWithHeightBound k q₁ q₂ r₁ r₂ capq capr) :
-    IntPosition.MexWithHeightBound k (q₁ * k + r₁) (q₂ * k + r₂) (capq * k + capr) := by
-  rw [IntPosition.mexWithHeightBound_iff]
-  rw [infiniteGrundyFormulaInt_eq_blockValue k q₁ q₂ r₁ r₂ hk hr₁ hr₂]
+    IntPosition.MexWithHeightBound k (q₁ * k + r₁) (q₂ * k + r₂) (capq * k + capr)
+      (infiniteGrundyFormulaInt k) False := by
+  have hsrc := infiniteGrundyFormulaInt_eq_blockValue k q₁ q₂ r₁ r₂ hk hr₁ hr₂
   have hhits :=
     hitsValue_iff k q₁ q₂ r₁ r₂ capq capr hk hr₁ hr₂ hcapr
       (infiniteGrundyFormulaInt k) (blockValue k)
       (fun q₁' q₂' r₁' r₂' hr₁' hr₂' =>
         infiniteGrundyFormulaInt_eq_blockValue k q₁' q₂' r₁' r₂' hk hr₁' hr₂')
-  constructor
-  · intro a' b' hm hv
-    exact hmex.1 ((hhits False _).1 ⟨a', b', hm, False.elim, hv⟩)
+  constructor <;> rw [hsrc]
+  · intro a' b' hm _ hv
+    exact hmex.no_hit ((hhits False _).1 ⟨a', b', hm, False.elim, hv⟩)
   · intro m hm0 hm
-    simpa only [true_implies, and_assoc] using (hhits True m).2 (hmex.2 m hm0 hm)
+    simpa only [true_implies, and_assoc] using (hhits True m).2 (hmex.witness m hm0 hm)
 
 theorem mexAtWitnessCap_of_heightBound (k q₁ q₂ r₁ r₂ : ℕ) (capq capr : ℤ) (hk : 0 < k)
     (hr₁ : r₁ < k) (hr₂ : r₂ < k) (hcapr : 0 ≤ capr ∧ capr < k)

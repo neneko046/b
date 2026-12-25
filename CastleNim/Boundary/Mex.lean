@@ -18,11 +18,7 @@ open Block
 -- Transport the complete block-coordinate result to the actual move relation.
 theorem boundaryValueInt_mex (k c a b : ℤ) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1)
     (hcase : c = 0 ∨ 4 ≤ k) (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 3 * k + c) :
-    (∀ a' b', IntPosition.IsMove k a b a' b' → max a' b' ≤ 3 * k + c →
-      boundaryValueInt k c a' b' ≠ boundaryValueInt k c a b) ∧
-    (∀ m, 0 ≤ m → m < boundaryValueInt k c a b →
-      ∃ a' b', IntPosition.IsMove k a b a' b' ∧ max a' b' ≤ 3 * k + c ∧
-        boundaryValueInt k c a' b' = m) := by
+    IntPosition.MexWithHeightBound k a b (3 * k + c) (boundaryValueInt k c) True := by
   let q₁ := a / k
   let q₂ := b / k
   let r₁ := a % k
@@ -45,46 +41,33 @@ theorem boundaryValueInt_mex (k c a b : ℤ) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c 
       (fun q₁' q₂' r₁' r₂' hr₁' hr₂' =>
         boundaryValueInt_eq_boundaryBlockValue k c q₁' q₂' r₁' r₂' hkpos hr₁' hr₂') True
   simp only [hdecomp₁, hdecomp₂, true_implies] at hhits
-  rw [boundaryValueInt_eq_boundaryBlockValue_ediv _ _ _ _ hkpos]
+  have hsrc := boundaryValueInt_eq_boundaryBlockValue_ediv k c a b hkpos
   have h (m : ℤ) (hle : m ≤ boundaryBlockValue k c q₁ q₂ r₁ r₂) :=
     (hhits m).trans (himage m hle)
-  exact ⟨fun a' b' hm hheight he => lt_irrefl _ ((h _ le_rfl).1 ⟨a', b', hm, hheight, he⟩).2,
-    fun m hm0 hm => (h m hm.le).2 ⟨hm0, hm⟩⟩
+  constructor <;> rw [hsrc]
+  · intro a' b' hm hheight he
+    exact lt_irrefl _ ((h _ le_rfl).1 ⟨a', b', hm, hheight trivial, he⟩).2
+  · exact fun m hm0 hm => (h m hm.le).2 ⟨hm0, hm⟩
 
 theorem isMex_boundaryValue (k c : ℕ) (hk : 2 ≤ k) (hc : c ≤ 1)
     (hcase : c = 0 ∨ 4 ≤ k) (p : ℕ × ℕ) (hp : InsideBoard (3 * k + 1 + c) p) :
     IsMex (IsFiniteMove k (3 * k + 1 + c) p) (fun p' => boundaryValue k c p'.1 p'.2)
       (boundaryValue k c p.1 p.2) := by
   have hordered (a b : ℕ) (hab : a ≤ b) (hb : b < 3 * k + 1 + c) :
-      IsMex (IsFiniteMove k (3 * k + 1 + c) (a, b)) (fun p' => boundaryValue k c p'.1 p'.2)
-        (boundaryValue k c a b) := by
-    obtain ⟨hno, hwit⟩ :=
-      boundaryValueInt_mex k c a b
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-    simp only [isMex_iff, isFiniteMove_iff, insideBoard_iff]
-    constructor
-    · intro p' hp'
-      exact nat_no_hit_of_int (boundaryValueInt k c) a b p'
-        (fun x y => boundaryValueInt_nonneg k c x y (by omega) (by omega))
-        (hno p'.1 p'.2 ((isMove_iff_intPositionIsMove k (a, b) p').1 hp'.2.1)
-          (by have := Nat.max_lt.mpr hp'.2.2; omega))
-    · intro m hm
-      obtain ⟨p', hmove, hvalue, hheight⟩ :=
-        nat_witness_of_int (boundaryValueInt k c) k a b
-          (3 * (k : ℤ) + c) hwit m hm
-      exact ⟨p', ⟨⟨by omega, hb⟩, hmove, Nat.max_lt.mp (by omega)⟩, hvalue⟩
-  rcases p with ⟨a, b⟩
-  obtain ⟨ha, hb⟩ := insideBoard_iff.mp hp
-  by_cases h : a ≤ b
-  · exact hordered a b h hb
-  · have h := isMex_iff.mp (hordered b a (by omega) ha)
-    simp only [isMex_iff, Prod.forall, Prod.exists] at h ⊢
-    refine ⟨?_, fun m hm => ?_⟩
-    · simpa only [isFiniteMove_swap_iff k (3 * k + 1 + c) (b, a), boundaryValue_comm] using
-        forall_comm.mp h.1
-    · have hw := h.2 m (by simpa only [boundaryValue_comm] using hm)
-      simpa only [isFiniteMove_swap_iff k (3 * k + 1 + c) (b, a), boundaryValue_comm] using
-        exists_comm.mp hw
+      MexWithHeightBound k (a, b) (3 * k + c) (boundaryValue k c) True := by
+    exact (boundaryValueInt_mex k c a b
+      (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)).toNat
+      k a b (3 * (k : ℤ) + c) (3 * k + c)
+      (fun x y => boundaryValueInt_nonneg k c x y (by omega) (by omega))
+      (by omega) (fun _ => by omega)
+  have hm : MexWithHeightBound k p (3 * k + c) (boundaryValue k c) True := by
+    rcases p with ⟨a, b⟩
+    obtain ⟨ha, hb⟩ := insideBoard_iff.mp hp
+    by_cases h : a ≤ b
+    · exact hordered a b h hb
+    · exact (hordered b a (by omega) ha).swap (boundaryValue_comm k c)
+  exact finite_mex_of_height_bound k (3 * k + 1 + c) p (3 * k + c) hp hm
+    (by omega) (fun _ => by omega)
 
 end Finite
 
