@@ -77,6 +77,17 @@ theorem quotientOneValue_two_image_iff
   rw [← image_quotientOneValue_two k r₁ r₂ hr₂ hr₁]
   simp only [Finset.mem_image, Finset.mem_Ico, and_assoc]
 
+/-- Closing the descending quotient-one row adds just its diagonal label. -/
+theorem quotientOneValue_two_closed_image_iff
+    (k r₁ r₂ m : ℤ) (hr₂ : 0 ≤ r₂) (hr₁ : r₂ ≤ r₁ ∧ r₁ < k) :
+    (∃ r₂' : ℤ, r₂ ≤ r₂' ∧ r₂' ≤ r₁ ∧ quotientOneValue k 2 r₁ r₂' = m) ↔
+      QuotientOneRowImage k r₁ r₂ m ∨ quotientOneValue k 2 r₁ r₁ = m := by
+  rw [← quotientOneValue_two_image_iff k r₁ r₂ m hr₂ hr₁]
+  simp only [show ∀ x : ℤ, x ≤ r₁ ↔ x < r₁ ∨ x = r₁ from fun _ => le_iff_lt_or_eq,
+    or_and_right, and_or_left, exists_or]
+  simp [hr₁.1]
+
+
 theorem blockValue_zero_left (k q₂ r₁ r₂ : ℤ) (hq₂ : 0 ≤ q₂) :
     blockValue k 0 q₂ r₁ r₂ = if q₂ = 1 ∧ r₂ < r₁ then r₂ + 2 else q₂ % 2 := by
   simp [blockValue, orderedBlockValue, hq₂, adjacentStripValue, quotientParity]
