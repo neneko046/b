@@ -67,10 +67,7 @@ theorem ridge_bounds (q a n : ℤ)
     6 ≤ bandOffset q a 6 n ∧ a + n ≤ bandOffset q a 6 n ∧
       (5 ≤ q ∧ 4 ≤ a → 7 ≤ bandOffset q a 6 n) := by
   rw [bandOffset_eq_ridgeDistance q a n hq ha ⟨hn, hn4⟩]
-  have ht : 0 ≤ ridgeDistance q a n := by unfold ridgeDistance; omega
-  have hp : 5 ≤ q → 4 ≤ a → n < 4 → 1 ≤ ridgeDistance q a n := by
-    unfold ridgeDistance; omega
-  unfold ridgeDistanceValue
+  unfold ridgeDistance ridgeDistanceValue
   omega
 
 end CastleNim.Strip.Cyclic

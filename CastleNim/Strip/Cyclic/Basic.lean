@@ -56,12 +56,6 @@ theorem hitsOffset_iff (k a b : ℤ) (g : ℤ → ℤ → ℤ) (m : ℤ) :
     HitsOffset k a b g m ↔ ∃ a' b', IsMove k a b a' b' ∧ g a' b' = m :=
   Iff.rfl
 
--- Uniform evaluation lemmas, independent of the transition number.
-theorem orderedOffset_zero_left (k q b : ℤ) (hq : 2 ≤ q) :
-    orderedOffset k q 0 b = 0 := by
-  unfold orderedOffset layerBandOffset Stationary.bandOffset
-  simp (disch := omega) only [ite_eq_right, ite_true]
-
 private theorem orderedOffset_eq_margin_sub_five (k q a b : ℤ) (ha : 1 ≤ a) (hn : 5 < k + 2 - b) :
     orderedOffset k q a b = k + 2 - b - 5 := by
   simp (disch := omega) only [orderedOffset, layerBandOffset,
@@ -73,27 +67,26 @@ open CastleNim.Strip.Stationary
 @[expose] def offset (k q x y : ℤ) : ℤ :=
   onRepresentatives k (orderedOffset k q) x y
 
--- A changing label is necessarily on a pair with a large gap with small right margin.
-private theorem bounds_of_orderedOffset_ne (k q a b : ℤ) (hq : 3 ≤ q)
+-- A changed label has a large gap, and both values have the same lower bound.
+private theorem orderedOffset_change_bounds (k q a b : ℤ) (hq : 3 ≤ q)
     (hc : orderedOffset k q a b ≠ orderedOffset k (q - 1) a b) :
-    q - 2 ≤ a ∧ 6 ≤ b - a ∧ k + 2 - b ≤ 5 := by
-  apply Decidable.byContradiction
-  intro h
-  apply hc
-  unfold orderedOffset layerBandOffset
-  by_cases ha : q - 2 ≤ a
-  · have hgap : b - a ≤ 5 ∨ 5 < k + 2 - b := by omega
-    rcases hgap with hd | hn <;>
-      simp (disch := omega) only [stripBaseOffset, Stationary.bandOffset,
-        ite_eq_left, ite_eq_right, Int.max_eq_right, ite_self]; omega
-  · simp (disch := omega) only [ite_eq_right]
-
-private theorem sub_le_orderedOffset_of_six_le_gap (k q a b : ℤ)
-    (ha : 2 ≤ a) (hd : 6 ≤ b - a) (hn : k + 2 - b ≤ 5) :
-    k - 3 - a ≤ orderedOffset k q a b := by
-  unfold orderedOffset layerBandOffset stripBaseOffset Stationary.bandOffset transientRidgeOffset
-  simp (disch := omega) only [ite_eq_left, ite_eq_right]
-  omega
+    q - 2 ≤ a ∧ 6 ≤ b - a ∧
+      (2 ≤ a → k - 3 - a ≤ min (orderedOffset k q a b) (orderedOffset k (q - 1) a b)) := by
+  by_cases h : q - 2 ≤ a ∧ 6 ≤ b - a ∧ k + 2 - b ≤ 5
+  · refine ⟨h.1, h.2.1, ?_⟩
+    intro ha
+    unfold orderedOffset layerBandOffset stripBaseOffset Stationary.bandOffset transientRidgeOffset
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    omega
+  · exfalso
+    apply hc
+    unfold orderedOffset layerBandOffset
+    by_cases ha : q - 2 ≤ a
+    · have hgap : b - a ≤ 5 ∨ 5 < k + 2 - b := by omega
+      rcases hgap with hd | hn <;>
+        simp (disch := omega) only [stripBaseOffset, Stationary.bandOffset,
+          ite_eq_left, ite_eq_right, Int.max_eq_right, ite_self]; omega
+    · simp (disch := omega) only [ite_eq_right]
 
 -- Only changed labels above the source's mex can occur on a same-layer ray.
 theorem offset_eq_or_lt_of_same_layer_move (k q r₁ r₂ r' : ℤ) (hq : 3 ≤ q)
@@ -108,21 +101,15 @@ theorem offset_eq_or_lt_of_same_layer_move (k q r₁ r₂ r' : ℤ) (hq : 3 ≤ 
   · exact Or.inl hc
   right
   unfold offset onRepresentatives at hc ⊢
-  obtain ⟨ha, hd, hn⟩ := bounds_of_orderedOffset_ne k q _ _ hq hc
+  obtain ⟨ha, hd, hlower⟩ := orderedOffset_change_bounds k q _ _ hq hc
   have hrem := remainder_bounds (k + 2) (q - r' - 3) (by omega)
   have hneg : q - r' - 3 < 0 := by
     by_cases h : 0 ≤ q - r' - 3
     · rw [Int.emod_eq_of_lt h (by omega)] at ha
       omega
     · omega
-  simp (disch := omega) only [emod_negative, Int.min_eq_right, Int.max_eq_left] at ha hd hn ⊢
+  simp (disch := omega) only [emod_negative, Int.min_eq_right, Int.max_eq_left] at ha hd hlower ⊢
   rw [orderedOffset_eq_margin_sub_five k q _ _ (by omega) (by omega)]
-  have hlower (q₀ : ℤ) :=
-    sub_le_orderedOffset_of_six_le_gap k q₀
-      (q - r₂ - 4 + (k + 2)) (q - r' - 3 + (k + 2))
-      (by omega) (by omega) (by omega)
-  have := hlower q
-  have := hlower (q - 1)
   omega
 
 end CastleNim.Strip.Cyclic
