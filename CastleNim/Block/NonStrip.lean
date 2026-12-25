@@ -20,9 +20,9 @@ theorem lowQuotient_hits_iff_of_le
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (ho : q₁ < q₂ ∨ r₁ ≤ r₂) (hle : m ≤ blockValue k q₁ q₂ r₁ r₂)
     (bounded : Prop) :
-    (∃ u v x y, IsBlockMove k q₁ q₂ r₁ r₂ u v x y ∧
-      (bounded → LexLE u x q₂ r₂ ∧ LexLE v y q₂ r₂) ∧ blockValue k u v x y = m) ↔
+    HitsValue k q₁ q₂ r₁ r₂ q₂ r₂ (blockValue k) bounded m ↔
       0 ≤ m ∧ m < blockValue k q₁ q₂ r₁ r₂ := by
+  rw [hitsValue_iff_exists]
   generalize hsrc : blockValue k q₁ q₂ r₁ r₂ = s at hle ⊢
   simp only [blockValue, ite_eq_left hqle, orderedBlockValue, quotientOneValue,
     adjacentStripValue, quotientParity] at hsrc
@@ -125,20 +125,20 @@ private theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : ℤ) (hk : 
   have hsrc := blockValue_eq_quotientParity k q₁ q₂ r₁ r₂ hq₁ hqle hd
   rw [Block.mexAtSourceHeight_iff, Block.mexWithHeightBound_iff]
   constructor
-  · intro q₁' q₂' r₁' r₂' hmove
-    rw [hsrc]
+  · simp only [hitsValue_iff_exists, false_implies, true_and, hsrc]
+    rintro ⟨q₁', q₂', r₁', r₂', hmove, he⟩
     obtain ⟨_, _, hr₁', hr₂', hm⟩ := isBlockMove_iff.mp hmove
     simp only [isBlockShift_iff_cases] at hm
     by_cases hqle' : q₁' ≤ q₂'
     · exact parity_successor_ne k q₁ q₂ q₁' q₂' r₁' r₂' hk hq₁ hqle' (by omega) hr₁' hr₂'
-        (by simp only [Int.ModEq]; omega)
-    · rw [blockValue_comm k q₁' q₂' r₁' r₂']
+        (by simp only [Int.ModEq]; omega) he
+    · rw [blockValue_comm k q₁' q₂' r₁' r₂'] at he
       exact parity_successor_ne k q₁ q₂ q₂' q₁' r₂' r₁' hk hq₁
-        (by omega) (by omega) hr₂' hr₁' (by simp only [Int.ModEq]; omega)
+        (by omega) (by omega) hr₂' hr₁' (by simp only [Int.ModEq]; omega) he
   · intro m hm0 hm
     rw [hsrc] at hm
     exact parity_witness k q₁ q₂ r₁ r₂ m hq₁ hqle horder hr₁ hr₂
-      ⟨hm0, by unfold quotientParity at hm; omega⟩ (Or.inl hm)
+      ⟨hm0, by unfold quotientParity at hm; omega⟩ (Or.inl hm) True
 
 theorem mexAtSourceHeight (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hq₁ : 0 ≤ q₁) (hqle : q₁ ≤ q₂) (ho : q₁ < q₂ ∨ r₁ ≤ r₂)
@@ -146,15 +146,9 @@ theorem mexAtSourceHeight (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hc : ¬ (2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁)) :
     Block.MexAtSourceHeight k q₁ q₂ r₁ r₂ := by
   by_cases hlow : q₁ ≤ 1
-  · rw [Block.mexAtSourceHeight_iff, Block.mexWithHeightBound_iff]
-    have hhits (m : ℤ) (hle : m ≤ blockValue k q₁ q₂ r₁ r₂) :=
-      lowQuotient_hits_iff_of_le k q₁ q₂ r₁ r₂ m hk ⟨hq₁, hlow⟩ hqle hr₁ hr₂ ho hle
-    constructor
-    · intro u v x y hmove he
-      have h := (hhits _ le_rfl False).1 ⟨u, v, x, y, hmove, False.elim, he⟩
-      omega
-    · intro m hm0 hm
-      simpa only [true_implies, and_assoc] using (hhits m (by omega) True).2 ⟨hm0, hm⟩
+  · rw [Block.mexAtSourceHeight_iff, Block.mexWithHeightBound_iff_image k q₁ q₂ r₁ r₂ q₂ r₂ hk]
+    intro bounded m hle
+    exact lowQuotient_hits_iff_of_le k q₁ q₂ r₁ r₂ m hk ⟨hq₁, hlow⟩ hqle hr₁ hr₂ ho hle bounded
   · exact mexAtSourceHeight_of_parity k q₁ q₂ r₁ r₂ hk (by omega) hqle ho (by omega) hr₁ hr₂
 
 end CastleNim.Block.NonStrip

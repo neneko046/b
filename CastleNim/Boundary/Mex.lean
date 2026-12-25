@@ -37,19 +37,19 @@ theorem boundaryValueInt_mex (k c a b : ℤ) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c 
   have hck : 0 ≤ c ∧ c < k := by omega
   have hin₁ := (insideBoundaryCoord_ediv_emod_iff k c a hkpos hck).2 (by omega)
   have hin₂ := (insideBoundaryCoord_ediv_emod_iff k c b hkpos hck).2 (by omega)
-  obtain ⟨hno, hwit⟩ :=
-    isMex_boundaryBlockValue k c q₁ q₂ r₁ r₂ hk hc hcase hin₁ hin₂
-      (by omega) (by omega)
+  have himage := boundary_hits_iff_of_le k c q₁ q₂ r₁ r₂ hk hc hcase hin₁ hin₂
+    (by omega) (by omega)
   have hhits :=
     hitsValue_iff k q₁ q₂ r₁ r₂ 3 c hkpos hr₁ hr₂ hck
       (boundaryValueInt k c) (boundaryBlockValue k c)
       (fun q₁' q₂' r₁' r₂' hr₁' hr₂' =>
         boundaryValueInt_eq_boundaryBlockValue k c q₁' q₂' r₁' r₂' hkpos hr₁' hr₂') True
-  simp only [hdecomp₁, hdecomp₂, true_implies, and_assoc] at hhits
-  simp only [hitsBlockValue_iff_exists_capped_blockMove] at hno hwit
+  simp only [hdecomp₁, hdecomp₂, true_implies] at hhits
   rw [boundaryValueInt_eq_boundaryBlockValue_ediv _ _ _ _ hkpos]
-  exact ⟨fun a' b' hm hheight he => hno ((hhits _).1 ⟨a', b', hm, hheight, he⟩),
-    fun m hm0 hm => (hhits m).2 (hwit m hm0 hm)⟩
+  have h (m : ℤ) (hle : m ≤ boundaryBlockValue k c q₁ q₂ r₁ r₂) :=
+    (hhits m).trans (himage m hle)
+  exact ⟨fun a' b' hm hheight he => lt_irrefl _ ((h _ le_rfl).1 ⟨a', b', hm, hheight, he⟩).2,
+    fun m hm0 hm => (h m hm.le).2 ⟨hm0, hm⟩⟩
 
 theorem isMex_boundaryValue (k c : ℕ) (hk : 2 ≤ k) (hc : c ≤ 1)
     (hcase : c = 0 ∨ 4 ≤ k) (p : ℕ × ℕ) (hp : InsideBoard (3 * k + 1 + c) p) :

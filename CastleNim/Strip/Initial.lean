@@ -60,14 +60,15 @@ theorem mexAtWitnessCap (k r₁ r₂ : ℕ) (hk : 0 < k)
     dsimp [capr]
     rw [Nat.max_eq_right (show 2 * k + r₁ ≤ 3 * k + r₂ by omega)]
     by_cases h : k ≤ 3 <;> simp [h] <;> omega
-  · simp only [Block.mexWithHeightBound_iff, Nat.cast_ofNat,
+  · simp only [Nat.cast_ofNat]
+    rw [Block.mexWithHeightBound_iff_image k 2 3 r₁ r₂ 3 capr (by omega),
       blockValue_two_three k r₁ r₂ (by omega) (by omega) (by omega),
       ite_eq_left (by omega : (r₂ : ℤ) < r₁)]
     -- The chosen cap preserves every label at or below the source value.
-    have himage (bounded : Prop) (m : ℤ) (hm : m ≤ value k r₁ r₂) :=
-      (initialStrip_hits_iff k r₁ r₂ capr m (by omega) (by omega) (by omega)
-        (Int.le_max_left _ _) hcapr.2 bounded (blockValue k) (by intros; rfl)).trans
-        (show _ ↔ 0 ≤ m ∧ m < value k r₁ r₂ from by
+    intro bounded m hm
+    exact (initialStrip_hits_iff k r₁ r₂ capr m (by omega) (by omega) (by omega)
+      (Int.le_max_left _ _) hcapr.2 bounded (blockValue k) (by intros; rfl)).trans
+      (show _ ↔ 0 ≤ m ∧ m < value k r₁ r₂ from by
           constructor
           · rintro (hcommon | ⟨s, hs, hlt, hv⟩)
             · simp only [quotientOneRowImage_iff] at hcommon
@@ -89,10 +90,5 @@ theorem mexAtWitnessCap (k r₁ r₂ : ℕ) (hk : 0 < k)
               dsimp [s]
               unfold value at hlt ⊢
               repeat' first | omega | split)
-    constructor
-    · intro q₁' q₂' r₁' r₂' hmove hv
-      exact (lt_irrefl _ ((himage False _ le_rfl).1 ⟨_, _, _, _, hmove, False.elim, hv⟩).2)
-    · intro m hm0 hm
-      simpa only [true_implies, and_assoc] using (himage True m hm.le).2 ⟨hm0, hm⟩
 
 end CastleNim.Strip.Initial
