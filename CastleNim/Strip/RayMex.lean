@@ -4,7 +4,8 @@ public import CastleNim.Formula
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.Int.ModEq
 import Mathlib.Algebra.Order.Group.Pointwise.Interval
-import Mathlib.Order.Interval.Set.SuccPred
+import Mathlib.Algebra.Order.Interval.Finset.Basic
+import Mathlib.Algebra.Order.Interval.Finset.SuccPred
 import Mathlib.Order.SuccPred.Int
 
 /-!
@@ -43,15 +44,34 @@ theorem OffsetMex.congr {n : ℤ} {hits hits' : ℤ → Prop}
   ⟨fun he => hm.1 ((h n (by omega)).1 he),
     fun m hlo hhi => (h m (by omega)).2 (hm.2 m hlo hhi)⟩
 
+-- Affine reflection of a finite integer interval.
+private theorem image_const_sub_Icc (a b c : ℤ) :
+    (Finset.Icc b c).image (a - ·) = Finset.Icc (a - c) (a - b) := by
+  apply Finset.coe_injective
+  simp only [Finset.coe_image, Finset.coe_Icc, Set.image_const_sub_Icc]
+
 -- Endpoint reversal exchanges the rays by the involution j ↦ k + 2 - j.
 theorem rayOffsets_reverse (k d : ℤ) (first second : ℤ → ℤ) :
     rayOffsets k (k + 2 - d) (fun j => second (k + 2 - j)) (fun j => first (k + 2 - j)) =
       rayOffsets k d first second := by
-  apply Finset.coe_injective
-  simp only [rayOffsets, Finset.coe_union, Finset.coe_image, Finset.coe_Icc,
-    ← Set.image_image, Set.image_const_sub_Icc,
+  change rayOffsets k (k + 2 - d) (second ∘ (k + 2 - ·)) (first ∘ (k + 2 - ·)) = _
+  simp only [rayOffsets, ← Finset.image_image, image_const_sub_Icc,
     show k + 2 - (k + 2 - d) = d by omega, show k + 2 - 2 = k by omega,
-    show k + 2 - k = 2 by omega, Set.union_comm]
+    show k + 2 - k = 2 by omega, Finset.union_comm]
+
+/-- Reflect the first ray and translate the second one, splitting the latter
+    at the wrap. This is an exact finite image identity for arbitrary labels. -/
+theorem rayOffsets_reindex (k r₁ r₂ : ℤ) (hr₂ : 0 ≤ r₂) (hr₁k : r₁ ≤ k)
+    (first second : ℤ → ℤ) :
+    rayOffsets k (r₁ - r₂ + 1) (first ∘ (r₁ + 1 - ·)) (second ∘ (· + (r₂ - 1))) =
+      (Finset.Ico r₂ r₁).image first ∪
+        ((Finset.Ico r₁ k).image second ∪ (Finset.Ico 0 r₂).image (second ∘ (k + ·))) := by
+  simp only [rayOffsets, ← Finset.image_image, image_const_sub_Icc, Finset.image_add_right_Icc,
+    Finset.image_add_left_Ico, add_zero, show r₁ + 1 - (r₁ - r₂ + 1) = r₂ by omega,
+    show r₁ + 1 - 2 = r₁ - 1 by omega,
+    show r₁ - r₂ + 1 + (r₂ - 1) = r₁ by omega, show k + (r₂ - 1) = k + r₂ - 1 by omega,
+    Finset.Icc_sub_one_right_eq_Ico]
+  rw [← Finset.Ico_union_Ico_eq_Ico hr₁k (by omega : k ≤ k + r₂), Finset.image_union]
 
 /-- The label image of the two lower-layer intervals and the wrapped same-layer interval. -/
 def stripOffsets (k q r₁ r₂ : ℤ) : Finset ℤ :=
@@ -103,41 +123,26 @@ theorem stripMexAt_of_cyclic_successors (k q r₁ r₂ : ℤ) (hr₂ : 0 ≤ r�
     (hm : CyclicMexAt (layerOffset k q) (layerOffset k (q - 1))
       k (q - r₂ - 3) (r₁ - r₂ + 1)) :
     StripMexAt k q r₁ r₂ := by
-  have ha (j : ℤ) : stripOffset k (q - 1) r₁ (r₁ + 1 - j) =
-      layerOffset k (q - 1) (q - r₁ - 5) (q - r₁ - 5 + j) := by
-    unfold stripOffset
-    rw [show q - 1 - (r₁ + 1 - j) - 3 = q - r₁ - 5 + j by omega,
-      show q - 1 - r₁ - 4 = q - r₁ - 5 by omega]
-    exact Stationary.onRepresentatives_comm k _ _ _
-  have hb (j : ℤ) : stripOffset k (q - 1) (j + (r₂ - 1)) r₂ =
-      layerOffset k (q - 1) (q - r₂ - 4) (q - r₂ - 4 - j) := by
-    unfold stripOffset
+  have ha : (fun j => layerOffset k (q - 1) (q - r₁ - 5) (q - r₁ - 5 + j)) =
+      stripOffset k (q - 1) r₁ ∘ (r₁ + 1 - ·) := by
+    funext j
+    simp only [Function.comp_apply, stripOffset, layerOffset]
+    rw [Stationary.onRepresentatives_comm k _ (q - r₁ - 5)]
+    congr 1 <;> omega
+  have hb : (fun j => layerOffset k (q - 1) (q - r₂ - 4) (q - r₂ - 4 - j)) =
+      (fun r => stripOffset k (q - 1) r r₂) ∘ (· + (r₂ - 1)) := by
+    funext j
+    simp only [Function.comp_apply, stripOffset]
     congr 1 <;> omega
   unfold CyclicMexAt at hm
   rw [show q - r₂ - 3 - (r₁ - r₂ + 1) = q - r₁ - 4 by omega,
-    show q - r₂ - 3 - 1 = q - r₂ - 4 by omega, show q - r₁ - 4 - 1 = q - r₁ - 5 by omega] at hm
+    show q - r₂ - 3 - 1 = q - r₂ - 4 by omega, show q - r₁ - 4 - 1 = q - r₁ - 5 by omega,
+    ha, hb, rayOffsets_reindex k r₁ r₂ hr₂ (le_of_lt hr₁k)] at hm
   unfold StripMexAt
   apply OffsetMex.congr _ hm
   intro m hle
-  simp only [stripOffsets, rayOffsets, ← ha, ← hb,
-    ← Finset.mem_coe, Finset.coe_union, Finset.coe_image, Finset.coe_Ico, Finset.coe_Icc,
-    ← Set.image_image, Set.image_const_sub_Icc,
-    show r₁ + 1 - (r₁ - r₂ + 1) = r₂ by omega,
-    show r₁ + 1 - 2 = Order.pred r₁ by change _ = r₁ - 1; omega, Set.Icc_pred_right_eq_Ico]
-  rw [← Set.image_image (fun r => stripOffset k (q - 1) r r₂) (· + (r₂ - 1)),
-    Set.image_add_const_Icc, show r₁ - r₂ + 1 + (r₂ - 1) = r₁ by omega,
-    show k + (r₂ - 1) = Order.pred (k + r₂) by change _ = k + r₂ - 1; omega,
-    Set.Icc_pred_right_eq_Ico]
-  -- Split the translated second ray at k and shift its wrapped part back to [0, r₂).
-  rw [← Set.Ico_union_Ico_eq_Ico (le_of_lt hr₁k) (by omega : k ≤ k + r₂), Set.image_union,
-    ← show (k + ·) '' Set.Ico 0 r₂ = Set.Ico k (k + r₂) by
-      rw [Set.image_const_add_Ico, add_zero], Set.image_image]
-  simp only [Set.mem_union, Set.mem_image, Set.mem_Ico]
-  apply or_congr Iff.rfl (or_congr Iff.rfl ?_)
-  apply exists_congr
-  intro r
-  apply and_congr_right
-  intro hr
+  simp only [stripOffsets, Finset.mem_union, Finset.mem_image, Finset.mem_Ico, Function.comp_apply]
+  refine or_congr Iff.rfl (or_congr Iff.rfl (exists_congr fun r => and_congr_right fun hr => ?_))
   have h := hcmp r hr.1 hr.2
   dsimp only at h
   unfold stripOffset
