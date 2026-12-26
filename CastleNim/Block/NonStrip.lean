@@ -41,7 +41,7 @@ theorem lowQuotient_hits_iff_of_le
       all_goals
         simp only [blockValue, orderedBlockValue, quotientOneValue, quotientParity,
           adjacentStripValue, Int.reduceEq, ite_true, ite_false] at he
-        rcases (show q₁ = 0 ∨ q₁ = 1 by omega) with rfl | rfl <;> omega
+        omega
   · rintro ⟨hm0, hm⟩
     clear hle
     by_cases hm01 : m ≤ 1 ∧ (q₂ ≠ 1 ∨ m = 0)
@@ -89,34 +89,6 @@ theorem lowQuotient_hits_iff_of_le
         omega
       all_goals (simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff, x]; omega)
 
-/-- Ordinary moves flip at least one parity bit. Exceptional targets
-    are excluded by their lower bounds, before looking at their exact value.
-    The primed pairs describe the successor ordered by quotient, so their indices need not
-    match the original coordinate identities. -/
-private theorem parity_successor_ne
-    (k q₁ q₂ q₁' q₂' r₁' r₂' : ℤ) (hk : 0 < k)
-    (hq₁ : 2 ≤ q₁) (hqle' : q₁' ≤ q₂') (hmin : q₁ - 1 ≤ q₁')
-    (hr₁' : 0 ≤ r₁' ∧ r₁' < k) (hr₂' : 0 ≤ r₂' ∧ r₂' < k)
-    (hstep :
-      ¬ (q₁' ≡ q₁ [ZMOD 2]) ∨
-      ¬ (q₂' ≡ q₂ [ZMOD 2]) ∨
-      (q₂' = q₁' + 1 ∧ r₂' < r₁')) :
-    blockValue k q₁' q₂' r₁' r₂' ≠ quotientParity q₁ q₂ := by
-  by_cases hq₁one' : q₁' = 1
-  · subst q₁'
-    rw [blockValue_one_left k q₂' r₁' r₂' hqle']
-    have hlow := Formula.quotientOneValue_ge_two k q₂' r₁' r₂' hk hr₁'.1 hr₂'.1
-    unfold quotientParity
-    omega
-  by_cases hstrip : q₂' = q₁' + 1 ∧ r₂' < r₁'
-  · rw [blockValue_adjacent_strip k q₁' q₂' r₁' r₂' (by omega) hstrip.1 hstrip.2]
-    have hnon := Formula.stripOffset_nonneg k q₁' r₁' r₂' hk
-    have hc := Formula.quotientParity_bounded q₁ q₂
-    omega
-  rw [blockValue_eq_quotientParity k q₁' q₂' r₁' r₂' (by omega) hqle' hstrip,
-    ne_eq, quotientParity_eq_iff_modEq, not_and_or]
-  simpa only [hstrip, or_false] using hstep
-
 private theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂) (horder : q₁ < q₂ ∨ r₁ ≤ r₂)
     (hd : ¬ (q₂ = q₁ + 1 ∧ r₂ < r₁))
@@ -128,12 +100,25 @@ private theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : ℤ) (hk : 
     rintro ⟨q₁', q₂', r₁', r₂', hmove, he⟩
     obtain ⟨_, _, hr₁', hr₂', hm⟩ := isBlockMove_iff.mp hmove
     simp only [isBlockShift_iff_cases] at hm
-    by_cases hqle' : q₁' ≤ q₂'
-    · exact parity_successor_ne k q₁ q₂ q₁' q₂' r₁' r₂' hk hq₁ hqle' (by omega) hr₁' hr₂'
-        (by simp only [Int.ModEq]; omega) he
-    · rw [blockValue_comm k q₁' q₂' r₁' r₂'] at he
-      exact parity_successor_ne k q₁ q₂ q₂' q₁' r₂' r₁' hk hq₁
-        (by omega) (by omega) hr₂' hr₁' (by simp only [Int.ModEq]; omega) he
+    have hlo₁ := Formula.quotientOneValue_ge_two k q₂' r₁' r₂' hk hr₁'.1 hr₂'.1
+    have hlo₂ := Formula.quotientOneValue_ge_two k q₁' r₂' r₁' hk hr₂'.1 hr₁'.1
+    have hs₁ := Formula.stripOffset_nonneg k q₁' r₁' r₂' hk
+    have hs₂ := Formula.stripOffset_nonneg k q₂' r₂' r₁' hk
+    have hpos : q₁' ≠ 0 ∧ q₂' ≠ 0 := by omega
+    -- Sort the target once, then rule out the exceptional labels before comparing parities.
+    by_cases hle : q₁' ≤ q₂' <;>
+      simp only [blockValue, hle, orderedBlockValue, adjacentStripValue,
+        hpos.1, hpos.2, ite_true, ite_false] at he
+    all_goals
+      split at he
+      · unfold quotientParity at he
+        omega
+      · split at he
+        · unfold quotientParity at he
+          omega
+        · rw [quotientParity_eq_iff_modEq] at he
+          simp only [Int.ModEq] at he
+          omega
   · intro m hm0 hm
     rw [hsrc] at hm
     exact parity_witness k q₁ q₂ r₁ r₂ m hq₁ hqle horder hr₁ hr₂
