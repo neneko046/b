@@ -78,7 +78,7 @@ theorem hits_iff_of_le (k a t c m : ℤ) (ht : 0 ≤ t) (hta : t < a) (hak : a <
       0 ≤ m ∧ m < value k a t ∧
         (bounded → m ≤ max (c + 2) a ∨ (if k ≤ 3 then (3 : ℤ) else 4) < m) := by
   rw [initialStrip_hits_iff k a t c m ht hta hak htc hck bounded (blockValue k) (by intros; rfl),
-    reversedRow_hits_iff k a t m ht hta hak hm, quotientOneRowImage_iff]
+    reversedRow_hits_iff k a t m ht hta hak hm, mem_quotientOneRowValues_iff]
   unfold value at hm ⊢
   by_cases hb : bounded <;> simp only [hb, true_implies, false_implies, and_true] <;> omega
 

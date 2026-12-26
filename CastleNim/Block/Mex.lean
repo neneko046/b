@@ -72,9 +72,8 @@ theorem initialStrip_hits_iff
       (q₁' = 1 ∨ (q₁' = 2 ∧ q₂' = 2) ∨ (q₁' = 3 ∧ q₂' = 2 ∧ r₂' ≤ r₁')) →
       g q₁' q₂' r₁' r₂' = blockValue k q₁' q₂' r₁' r₂') :
     HitsValue k 2 3 r₁ r₂ 3 capr g bounded m ↔
-    (0 ≤ m ∧ ((m ≤ 4 ∧ (m = 4 → 4 ≤ k) ∧ (bounded → m ≤ capr + 2)) ∨
-      QuotientOneRowImage k r₁ r₂ m)) ∨
-      ∃ s, 0 ≤ s ∧ s < r₂ ∧ g 3 2 s r₂ = m := by
+    (0 ≤ m ∧ m ≤ 4 ∧ (m = 4 → 4 ≤ k) ∧ (bounded → m ≤ capr + 2)) ∨
+      m ∈ quotientOneRowValues k r₁ r₂ ∨ ∃ s, 0 ≤ s ∧ s < r₂ ∧ g 3 2 s r₂ = m := by
   constructor
   · rintro ⟨q₁', q₂', r₁', r₂', hm, hc, hv⟩
     simp only [isBlockMove_iff, isBlockShift_iff_cases] at hm
@@ -83,9 +82,9 @@ theorem initialStrip_hits_iff
     · obtain ⟨rfl, rfl, hlt⟩ := hrev
       have hkeep : r₂' = r₂ := by omega
       subst r₂'
-      exact Or.inr ⟨r₁', by omega, hlt, hv⟩
+      exact Or.inr (Or.inr ⟨r₁', by omega, hlt, hv⟩)
     · rw [hcommon _ _ _ _ (by omega)] at hv
-      rw [quotientOneRowImage_iff]
+      rw [mem_quotientOneRowValues_iff]
       have hg : q₁' = 1 ∨ (q₁' = 2 ∧ q₂' = 2) ∨ (q₁' = 3 ∧ q₂' = 2) := by omega
       rcases hg with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · rw [blockValue_one_left k _ _ _ (by omega)] at hv
@@ -97,8 +96,8 @@ theorem initialStrip_hits_iff
       · change 0 = m at hv; omega
       · simp [blockValue, orderedBlockValue, quotientParity, show ¬ r₂' > r₁' by omega] at hv
         omega
-  · rintro (⟨hm0, hlo | hrow⟩ | ⟨s, hs, hlt, hv⟩)
-    case' inl.inl =>
+  · rintro (hlo | hrow | ⟨s, hs, hlt, hv⟩)
+    case' inl =>
       rcases (show m = 0 ∨ m = 1 ∨ 2 ≤ m by omega) with rfl | rfl | hm
       case' inl => refine ⟨2, 2, 0, r₂, ?_, ?_, (hcommon _ _ _ _ (by omega)).trans rfl⟩
       case' inr.inl =>
@@ -109,13 +108,13 @@ theorem initialStrip_hits_iff
         case value =>
           rw [blockValue_one_left k 3 r₁ (m - 2) (by omega)]
           simp [quotientOneValue]; omega
-    case' inl.inr =>
+    case' inr.inl =>
       obtain ⟨r₂', hrlo, hrhi, he⟩ :=
         (quotientOneValue_two_image_iff k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
       refine ⟨1, 2, r₁, r₂', ?_, ?_, (hcommon _ _ _ _ (Or.inl rfl)).trans ?value⟩
       case value => rwa [blockValue_one_left k 2 r₁ r₂' (by omega)]
-    case' inr => refine ⟨3, 2, s, r₂, ?_, ?_, hv⟩
-    all_goals try (intro hb; have := hlo.2.2 hb)
+    case' inr.inr => refine ⟨3, 2, s, r₂, ?_, ?_, hv⟩
+    all_goals try (intro hb; have := hlo.2.2.2 hb)
     all_goals simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]
     all_goals omega
 

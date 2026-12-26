@@ -69,49 +69,36 @@ theorem boundaryBlockValue_ne_blockValue_iff (k c q₁ q₂ r₁ r₂ : ℤ)
       simpa [boundaryBlockValue] using hstrip r₂ r₁ hin₂ hin₁
     · simp [boundaryBlockValue, ← and_assoc, h23, h32]
 
-/-- The boundary-strip successor image is an initial interval and two conditional singletons. -/
+/-- The boundary successor image is the union of its low labels and the
+    unchanged quotient-one row. -/
 def boundaryStripValues (k c r₁ r₂ : ℤ) : Finset ℤ :=
-  Finset.Ico 0 (max (3 + c + r₂) (r₁ + 1)) ∪
-    (({k + 2} : Finset ℤ).filter (fun _ => 2 ≤ r₁) ∪
-      ({k + 3} : Finset ℤ).filter (fun _ => r₂ = 0))
+  Finset.Ico 0 (3 + c + r₂) ∪ quotientOneRowValues k r₁ r₂
 
-def BoundaryStripValueImage (k c r₁ r₂ m : ℤ) : Prop :=
-  m ∈ boundaryStripValues k c r₁ r₂
-
-theorem boundaryStripValueImage_iff_mem_boundaryStripValues (k c r₁ r₂ m : ℤ) :
-    BoundaryStripValueImage k c r₁ r₂ m ↔ m ∈ boundaryStripValues k c r₁ r₂ :=
-  Iff.rfl
-
-theorem boundaryStripValueImage_iff (k c r₁ r₂ m : ℤ) :
-    BoundaryStripValueImage k c r₁ r₂ m ↔
-      (0 ≤ m ∧ m < max (3 + c + r₂) (r₁ + 1)) ∨
-      (2 ≤ r₁ ∧ m = k + 2) ∨ (r₂ = 0 ∧ m = k + 3) := by
-  simp only [BoundaryStripValueImage, boundaryStripValues, Finset.mem_union,
-    Finset.mem_Ico, Finset.mem_filter, Finset.mem_singleton, and_comm]
-
-theorem hitsValue_iff_boundaryStripValueImage (k c r₁ r₂ m : ℤ)
+theorem hitsValue_iff_mem_boundaryStripValues (k c r₁ r₂ m : ℤ)
     (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1)
     (hr₂ : 0 ≤ r₂ ∧ r₂ ≤ c) (hr₁ : r₂ < r₁ ∧ r₁ < k) :
     HitsValue k 2 3 r₁ r₂ 3 c (boundaryBlockValue k c) True m ↔
-      BoundaryStripValueImage k c r₁ r₂ m := by
+      m ∈ boundaryStripValues k c r₁ r₂ := by
   have himage := initialStrip_hits_iff k r₁ r₂ c m hr₂.1 hr₁.1 hr₁.2 hr₂.2 (by omega)
     True (boundaryBlockValue k c) (by
       rintro q₁' q₂' r₁' r₂' (rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl, h⟩) <;>
         simp [boundaryBlockValue, boundaryStripValue, blockValue, orderedBlockValue,
           quotientParity, *])
-  simp only [true_implies] at himage
-  rw [boundaryStripValueImage_iff, himage,
-    quotientOneRowImage_iff]
-  constructor
-  · rintro (hcommon | ⟨s, hs, hlt, hv⟩)
-    · omega
-    · simp [boundaryBlockValue, boundaryStripValue, show ¬ r₂ ≤ s by omega] at hv
+  have hrev : (∃ s, 0 ≤ s ∧ s < r₂ ∧ boundaryBlockValue k c 3 2 s r₂ = m) ↔
+      r₂ = 1 ∧ m = 4 := by
+    constructor
+    · rintro ⟨s, hs, hlt, hv⟩
+      simp [boundaryBlockValue, boundaryStripValue, show ¬ r₂ ≤ s by omega] at hv
       omega
-  · intro hm
-    by_cases hrev : m = 4 ∧ r₂ = 1
-    · exact Or.inr ⟨0, by omega, by omega, by
-        simp [boundaryBlockValue, boundaryStripValue, hrev.2, hrev.1, show c = 1 by omega]⟩
-    · omega
+    · rintro ⟨ht, rfl⟩
+      exact ⟨0, by omega, by omega, by simp [boundaryBlockValue, boundaryStripValue, ht,
+        show c = 1 by omega]⟩
+  rw [himage, hrev]
+  simp only [boundaryStripValues, Finset.mem_union, Finset.mem_Ico, true_implies]
+  by_cases hrow : m ∈ quotientOneRowValues k r₁ r₂
+  · simp [hrow]
+  · simp only [hrow, false_or, or_false]
+    omega
 
 -- A boundary correction can only change labels above a nonstrip source's mex.
 private theorem boundaryBlockValue_eq_iff_of_le
@@ -158,8 +145,8 @@ theorem boundary_hits_iff_of_le
     have he : boundaryBlockValue k c 2 3 r₁ r₂ = max (3 + c + r₂) (r₁ + 1) := by
       simp [boundaryBlockValue, boundaryStripValue, show ¬ r₁ ≤ r₂ by omega]
     rw [he] at hle ⊢
-    rw [hitsValue_iff_boundaryStripValueImage k c r₁ r₂ m hk hc hr₂ hr₁,
-      boundaryStripValueImage_iff]
+    rw [hitsValue_iff_mem_boundaryStripValues k c r₁ r₂ m hk hc hr₂ hr₁,
+      boundaryStripValues, Finset.mem_union, Finset.mem_Ico, mem_quotientOneRowValues_iff]
     omega
   · have he : boundaryBlockValue k c q₁ q₂ r₁ r₂ = blockValue k q₁ q₂ r₁ r₂ := by
       by_contra hne
