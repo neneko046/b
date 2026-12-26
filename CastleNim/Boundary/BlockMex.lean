@@ -34,14 +34,13 @@ theorem boundaryValueInt_eq_boundaryBlockValue (k c q₁ q₂ r₁ r₂ : ℤ) (
 
 /-- A single coordinate lies inside the entire truncated board (not only its edge). -/
 def InsideBoundaryCoord (k c q r : ℤ) : Prop :=
-  0 ≤ q ∧ 0 ≤ r ∧ r < k ∧ (q < 3 ∨ q = 3 ∧ r ≤ c)
+  0 ≤ q ∧ 0 ≤ r ∧ r < k ∧ LexLE q r 3 c
 
 theorem insideBoundaryCoord_iff (k c q r : ℤ) (hk : 0 < k) (hc : 0 ≤ c ∧ c < k)
     (hr : 0 ≤ r ∧ r < k) :
     InsideBoundaryCoord k c q r ↔ 0 ≤ q * k + r ∧ q * k + r ≤ 3 * k + c := by
   rw [blockCoord_nonneg_iff k q r hk hr, blockCoord_le_iff_lexLE k q 3 r c hk hr hc]
-  unfold InsideBoundaryCoord; simp only [lexLE_iff]
-  omega
+  simp only [InsideBoundaryCoord, hr.1, hr.2, true_and]
 
 theorem insideBoundaryCoord_ediv_emod_iff (k c a : ℤ) (hk : 0 < k) (hc : 0 ≤ c ∧ c < k) :
     InsideBoundaryCoord k c (a / k) (a % k) ↔ 0 ≤ a ∧ a ≤ 3 * k + c := by
@@ -58,7 +57,7 @@ theorem boundaryBlockValue_ne_blockValue_iff (k c q₁ q₂ r₁ r₂ : ℤ)
   have hstrip (a b : ℤ) (ha : InsideBoundaryCoord k c 2 a) (hb : InsideBoundaryCoord k c 3 b) :
       boundaryStripValue c a b ≠ blockValue k 2 3 a b ↔ b < a ∧ a ≤ b + 3 := by
     rw [Strip.Initial.blockValue_two_three k a b hk ⟨ha.2.1, ha.2.2.1⟩ ⟨hb.2.1, hb.2.2.1⟩]
-    unfold InsideBoundaryCoord at ha hb
+    simp only [InsideBoundaryCoord, lexLE_iff] at ha hb
     unfold boundaryStripValue Strip.Initial.value
     omega
   by_cases h23 : q₁ = 2 ∧ q₂ = 3
@@ -69,30 +68,6 @@ theorem boundaryBlockValue_ne_blockValue_iff (k c q₁ q₂ r₁ r₂ : ℤ)
       rw [blockValue_comm k 3 2 r₁ r₂]
       simpa [boundaryBlockValue] using hstrip r₂ r₁ hin₂ hin₁
     · simp [boundaryBlockValue, ← and_assoc, h23, h32]
-
-def IsBoundaryBlockMove (k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) : Prop :=
-  InsideBoundaryCoord k c q₁' r₁' ∧ InsideBoundaryCoord k c q₂' r₂' ∧
-  ((q₁' = q₁ - 1 ∧ r₁' = r₁ ∧ IsBlockShift q₂ r₂ q₂' r₂') ∨
-   (q₂' = q₂ - 1 ∧ r₂' = r₂ ∧ IsBlockShift q₁ r₁ q₁' r₁'))
-
-def HitsBlockValue (k c q₁ q₂ r₁ r₂ m : ℤ) : Prop :=
-  ∃ q₁' q₂' r₁' r₂' : ℤ,
-    IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ∧ boundaryBlockValue k c q₁' q₂' r₁' r₂' = m
-
--- The finite target restriction is exactly the original block move with a cap.
-theorem isBoundaryBlockMove_iff (k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' : ℤ) :
-    IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ↔
-      IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ∧
-      LexLE q₁' r₁' 3 c ∧ LexLE q₂' r₂' 3 c := by
-  simp only [IsBoundaryBlockMove, InsideBoundaryCoord, isBlockMove_iff, lexLE_iff,
-    and_assoc, and_left_comm, and_comm]
-
-/-- A boundary label is hit exactly by a block successor satisfying both board caps. -/
-theorem hitsBlockValue_iff_exists_capped_blockMove (k c q₁ q₂ r₁ r₂ m : ℤ) :
-    HitsBlockValue k c q₁ q₂ r₁ r₂ m ↔
-      ∃ q₁' q₂' r₁' r₂', IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂' ∧
-        LexLE q₁' r₁' 3 c ∧ LexLE q₂' r₂' 3 c ∧ boundaryBlockValue k c q₁' q₂' r₁' r₂' = m := by
-  simp only [HitsBlockValue, isBoundaryBlockMove_iff, and_assoc]
 
 /-- The boundary-strip successor image is an initial interval and two conditional singletons. -/
 def boundaryStripValues (k c r₁ r₂ : ℤ) : Finset ℤ :=
@@ -114,17 +89,18 @@ theorem boundaryStripValueImage_iff (k c r₁ r₂ m : ℤ) :
   simp only [BoundaryStripValueImage, boundaryStripValues, Finset.mem_union,
     Finset.mem_Ico, Finset.mem_filter, Finset.mem_singleton, and_comm]
 
-theorem hitsBlockValue_iff_boundaryStripValueImage (k c r₁ r₂ m : ℤ)
+theorem hitsValue_iff_boundaryStripValueImage (k c r₁ r₂ m : ℤ)
     (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1)
     (hr₂ : 0 ≤ r₂ ∧ r₂ ≤ c) (hr₁ : r₂ < r₁ ∧ r₁ < k) :
-    HitsBlockValue k c 2 3 r₁ r₂ m ↔ BoundaryStripValueImage k c r₁ r₂ m := by
+    HitsValue k 2 3 r₁ r₂ 3 c (boundaryBlockValue k c) True m ↔
+      BoundaryStripValueImage k c r₁ r₂ m := by
   have himage := initialStrip_hits_iff k r₁ r₂ c m hr₂.1 hr₁.1 hr₁.2 hr₂.2 (by omega)
     True (boundaryBlockValue k c) (by
       rintro q₁' q₂' r₁' r₂' (rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl, h⟩) <;>
         simp [boundaryBlockValue, boundaryStripValue, blockValue, orderedBlockValue,
           quotientParity, *])
-  simp only [true_implies, and_assoc] at himage
-  rw [boundaryStripValueImage_iff, hitsBlockValue_iff_exists_capped_blockMove, himage,
+  simp only [true_implies] at himage
+  rw [boundaryStripValueImage_iff, himage,
     quotientOneRowImage_iff]
   constructor
   · rintro (hcommon | ⟨s, hs, hlt, hv⟩)
@@ -142,20 +118,19 @@ private theorem boundaryBlockValue_eq_iff_of_le
     (k c q₁ q₂ r₁ r₂ : ℤ) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1) (hcase : c = 0 ∨ 4 ≤ k)
     (hin₁ : InsideBoundaryCoord k c q₁ r₁) (hin₂ : InsideBoundaryCoord k c q₂ r₂)
     (ho : q₁ ≤ q₂) (hn : ¬ (q₁ = 2 ∧ q₂ = 3 ∧ r₂ < r₁))
-    (q₁' q₂' r₁' r₂' m : ℤ) (hm : IsBoundaryBlockMove k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂')
+    (q₁' q₂' r₁' r₂' m : ℤ) (hm : IsBlockMove k q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂')
+    (hcap₁ : LexLE q₁' r₁' 3 c) (hcap₂ : LexLE q₂' r₂' 3 c)
     (hle : m ≤ blockValue k q₁ q₂ r₁ r₂) :
     blockValue k q₁' q₂' r₁' r₂' = m ↔ boundaryBlockValue k c q₁' q₂' r₁' r₂' = m := by
   by_cases hd : blockValue k q₁' q₂' r₁' r₂' = boundaryBlockValue k c q₁' q₂' r₁' r₂'
   · rw [hd]
-  have htarget := (boundaryBlockValue_ne_blockValue_iff k c q₁' q₂' r₁' r₂'
-    hk hc hcase hm.1 hm.2.1).1 (fun he => hd he.symm)
+  obtain ⟨hq₁', hq₂', hr₁', hr₂', hmove⟩ := isBlockMove_iff.mp hm
+  have htarget := (boundaryBlockValue_ne_blockValue_iff k c q₁' q₂' r₁' r₂' hk hc hcase
+    ⟨hq₁', hr₁'.1, hr₁'.2, hcap₁⟩ ⟨hq₂', hr₂'.1, hr₂'.2, hcap₂⟩).1 (fun he => hd he.symm)
   have hg : 2 ≤ q₁ ∧ q₂ = 3 := by
-    unfold IsBoundaryBlockMove InsideBoundaryCoord at hm
-    simp only [isBlockShift_iff_cases] at hm
-    unfold InsideBoundaryCoord at hin₁ hin₂
+    simp only [isBlockShift_iff_cases] at hmove
+    simp only [InsideBoundaryCoord, lexLE_iff] at hin₁ hin₂
     omega
-  have hr₁'0 : 0 ≤ r₁' := hm.1.2.1
-  have hr₂'0 : 0 ≤ r₂' := hm.2.1.2.1
   have hv := (blockValue_ge_four_iff_adjacent k q₁' q₂' r₁' r₂'
     (by omega) (by omega) (by omega)).2 (by omega)
   rw [blockValue_eq_quotientParity k q₁ q₂ r₁ r₂ hg.1 ho (by omega)] at hle
@@ -164,52 +139,55 @@ private theorem boundaryBlockValue_eq_iff_of_le
     simp (disch := omega) only [boundaryBlockValue, boundaryStripValue,
       ite_eq_left, ite_eq_right] <;> omega
 
--- No separate nonstrip hypothesis: use the original source-height theorem.
-theorem isMex_boundaryBlockValue
+/-- The truncated boundary image is exactly the nonnegative predecessors of
+    the boundary label. Outside the initial strip, use the infinite image. -/
+theorem boundary_hits_iff_of_le
     (k c q₁ q₂ r₁ r₂ : ℤ) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1)
     (hcase : c = 0 ∨ 4 ≤ k) (hin₁ : InsideBoundaryCoord k c q₁ r₁)
     (hin₂ : InsideBoundaryCoord k c q₂ r₂)
-    (ho : q₁ ≤ q₂) (hsort : q₁ < q₂ ∨ r₁ ≤ r₂) :
-    ¬HitsBlockValue k c q₁ q₂ r₁ r₂ (boundaryBlockValue k c q₁ q₂ r₁ r₂) ∧
-    ∀ m : ℤ, 0 ≤ m → m < boundaryBlockValue k c q₁ q₂ r₁ r₂ →
-      HitsBlockValue k c q₁ q₂ r₁ r₂ m := by
+    (ho : q₁ ≤ q₂) (hsort : q₁ < q₂ ∨ r₁ ≤ r₂)
+    (m : ℤ) (hle : m ≤ boundaryBlockValue k c q₁ q₂ r₁ r₂) :
+    HitsValue k q₁ q₂ r₁ r₂ 3 c (boundaryBlockValue k c) True m ↔
+      0 ≤ m ∧ m < boundaryBlockValue k c q₁ q₂ r₁ r₂ := by
   by_cases hstrip : q₁ = 2 ∧ q₂ = 3 ∧ r₂ < r₁
   · obtain ⟨rfl, rfl, hrlt⟩ := hstrip
     have hr₂ : 0 ≤ r₂ ∧ r₂ ≤ c := by
-      unfold InsideBoundaryCoord at hin₂
+      simp only [InsideBoundaryCoord, lexLE_iff] at hin₂
       omega
     have hr₁ : r₂ < r₁ ∧ r₁ < k := ⟨hrlt, hin₁.2.2.1⟩
     have he : boundaryBlockValue k c 2 3 r₁ r₂ = max (3 + c + r₂) (r₁ + 1) := by
       simp [boundaryBlockValue, boundaryStripValue, show ¬ r₁ ≤ r₂ by omega]
-    simp only [he, hitsBlockValue_iff_boundaryStripValueImage k c r₁ r₂ _ hk hc hr₂ hr₁,
+    rw [he] at hle ⊢
+    rw [hitsValue_iff_boundaryStripValueImage k c r₁ r₂ m hk hc hr₂ hr₁,
       boundaryStripValueImage_iff]
-    exact ⟨by omega, fun m hm0 hm => Or.inl ⟨hm0, hm⟩⟩
+    omega
   · have he : boundaryBlockValue k c q₁ q₂ r₁ r₂ = blockValue k q₁ q₂ r₁ r₂ := by
       by_contra hne
       have := (boundaryBlockValue_ne_blockValue_iff k c q₁ q₂ r₁ r₂ hk hc hcase hin₁ hin₂).1 hne
       omega
-    rw [he]
+    rw [he] at hle ⊢
     have hn : ¬ (2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁) := by
-      unfold InsideBoundaryCoord at hin₁ hin₂
+      simp only [InsideBoundaryCoord, lexLE_iff] at hin₁ hin₂
       omega
     have hmex :=
       Block.NonStrip.mexAtSourceHeight k q₁ q₂ r₁ r₂
         (by omega) hin₁.1 ho hsort
         ⟨hin₁.2.1, hin₁.2.2.1⟩ ⟨hin₂.2.1, hin₂.2.2.1⟩ hn
-    rw [Block.mexAtSourceHeight_iff, Block.mexWithHeightBound_iff] at hmex
-    obtain ⟨hno, hwit⟩ := hmex
+    rw [Block.mexAtSourceHeight_iff,
+      Block.mexWithHeightBound_iff_image k q₁ q₂ r₁ r₂ q₂ r₂ (by omega)] at hmex
     have hsameLabel :=
       boundaryBlockValue_eq_iff_of_le k c q₁ q₂ r₁ r₂ hk hc hcase hin₁ hin₂ ho hstrip
+    rw [hitsValue_iff_exists]
     constructor
-    · rintro ⟨q₁', q₂', r₁', r₂', hm, he⟩
-      exact hno q₁' q₂' r₁' r₂' ((isBoundaryBlockMove_iff k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂').1 hm).1
-        ((hsameLabel q₁' q₂' r₁' r₂' _ hm (by omega)).2 he)
-    · intro m hm0 hm
-      obtain ⟨q₁', q₂', r₁', r₂', hblockMove, hcap₁, hcap₂, hval⟩ := hwit m hm0 hm
-      have hcap : LexLE q₂ r₂ 3 c := (lexLE_iff q₂ r₂ 3 c).2 hin₂.2.2.2
-      have hmove :=
-        (isBoundaryBlockMove_iff k c q₁ q₂ r₁ r₂ q₁' q₂' r₁' r₂').2
-          ⟨hblockMove, hcap₁.trans hcap, hcap₂.trans hcap⟩
-      exact ⟨q₁', q₂', r₁', r₂', hmove, (hsameLabel q₁' q₂' r₁' r₂' m hmove (by omega)).1 hval⟩
+    · rintro ⟨u, v, x, y, hmove, hcaps, he⟩
+      obtain ⟨hcap₁, hcap₂⟩ := hcaps trivial
+      exact (hmex False m hle).1 (hitsValue_iff_exists.2
+        ⟨u, v, x, y, hmove, False.elim, (hsameLabel u v x y m hmove hcap₁ hcap₂ hle).2 he⟩)
+    · intro hm
+      obtain ⟨u, v, x, y, hmove, hcaps, hval⟩ := hitsValue_iff_exists.1 ((hmex True m hle).2 hm)
+      obtain ⟨hcap₁, hcap₂⟩ := hcaps trivial
+      have h₁ := hcap₁.trans hin₂.2.2.2
+      have h₂ := hcap₂.trans hin₂.2.2.2
+      exact ⟨u, v, x, y, hmove, fun _ => ⟨h₁, h₂⟩, (hsameLabel u v x y m hmove h₁ h₂ hle).1 hval⟩
 
 end CastleNim.Finite

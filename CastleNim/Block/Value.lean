@@ -145,4 +145,11 @@ theorem infiniteGrundyFormulaInt_eq_blockValue (k q₁ q₂ r₁ r₂ : ℤ) (hk
   obtain ⟨hq₂, hrem₂⟩ := div_mul_add_mod k q₂ r₂ hk hr₂.1 hr₂.2
   rw [infiniteGrundyFormulaInt_eq_blockValue_ediv _ _ _ hk, hq₁, hq₂, hrem₁, hrem₂]
 
+/-- Every block label with valid remainder coordinates is nonnegative. -/
+theorem blockValue_nonneg (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
+    (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) :
+    0 ≤ blockValue k q₁ q₂ r₁ r₂ := by
+  rw [← infiniteGrundyFormulaInt_eq_blockValue k q₁ q₂ r₁ r₂ hk hr₁ hr₂]
+  exact Formula.infiniteGrundyFormulaInt_nonneg k _ _ hk
+
 end CastleNim.Block

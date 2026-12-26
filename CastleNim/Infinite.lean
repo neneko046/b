@@ -16,9 +16,9 @@ public section
 namespace CastleNim
 
 private theorem mexAtWitnessCap_zero (p : ℕ × ℕ) : MexAtWitnessCap 0 p := by
-  rw [mexAtWitnessCap_iff, mexWithHeightBound_iff]
+  rw [mexAtWitnessCap_iff]
   constructor
-  · intro p' hmove
+  · intro p' hmove _
     rw [isMove_iff] at hmove
     omega
   · intro m hm
