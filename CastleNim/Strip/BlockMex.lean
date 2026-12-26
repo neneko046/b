@@ -63,10 +63,9 @@ theorem laterStrip_hits_iff (k q r₁ r₂ m : ℤ) (hq : 3 ≤ q)
 
 theorem mexAtSourceHeight (k q r₁ r₂ : ℤ) (hk : 0 < k) (hq : 3 ≤ q)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hmex : StripMexAt k q r₁ r₂) :
-    Block.MexAtSourceHeight k q (q + 1) r₁ r₂ := by
+    Block.MexWithHeightBound k q (q + 1) r₁ r₂ (q + 1) r₂ (blockValue k) False := by
   have he := blockValue_adjacent_strip k q (q + 1) r₁ r₂ (by omega) rfl hrlt
   have hc := Formula.stripOffset_nonneg k q r₁ r₂ hk
-  rw [Block.mexAtSourceHeight_iff]
   rw [stripMexAt_iff, offsetMex_iff] at hmex
   constructor <;> simp only [he, laterStrip_hits_iff k q r₁ r₂ _ hq hr₂ hrlt hr₁k]
   · simpa only [show ¬ 4 + stripOffset k q r₁ r₂ < 4 by omega, and_false, false_or,

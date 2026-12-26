@@ -160,21 +160,14 @@ theorem boundary_hits_iff_of_le
       Block.NonStrip.mexAtSourceHeight k q₁ q₂ r₁ r₂
         (by omega) hin₁.1 ho hsort
         ⟨hin₁.2.1, hin₁.2.2.1⟩ ⟨hin₂.2.1, hin₂.2.2.1⟩ hn
-    rw [Block.mexAtSourceHeight_iff,
-      Block.mexWithHeightBound_iff_image k q₁ q₂ r₁ r₂ q₂ r₂ (by omega)] at hmex
+    have himage := hmex.image (fun u v x y => blockValue_nonneg k u v x y (by omega))
+      hin₂.2.2.2 True False.elim m hle
+    rw [← himage]
     have hsameLabel :=
       boundaryBlockValue_eq_iff_of_le k c q₁ q₂ r₁ r₂ hk hc hcase hin₁ hin₂ ho hstrip
-    rw [hitsValue_iff_exists]
-    constructor
-    · rintro ⟨u, v, x, y, hmove, hcaps, he⟩
-      obtain ⟨hcap₁, hcap₂⟩ := hcaps trivial
-      exact (hmex False m hle).1 (hitsValue_iff_exists.2
-        ⟨u, v, x, y, hmove, False.elim, (hsameLabel u v x y m hmove hcap₁ hcap₂ hle).2 he⟩)
-    · intro hm
-      obtain ⟨u, v, x, y, hmove, hcaps, hval⟩ := hitsValue_iff_exists.1 ((hmex True m hle).2 hm)
-      obtain ⟨hcap₁, hcap₂⟩ := hcaps trivial
-      have h₁ := hcap₁.trans hin₂.2.2.2
-      have h₂ := hcap₂.trans hin₂.2.2.2
-      exact ⟨u, v, x, y, hmove, fun _ => ⟨h₁, h₂⟩, (hsameLabel u v x y m hmove h₁ h₂ hle).1 hval⟩
+    simp only [hitsValue_iff_exists, true_implies]
+    constructor <;> rintro ⟨u, v, x, y, hmove, hcaps, hv⟩
+    · exact ⟨u, v, x, y, hmove, hcaps, (hsameLabel u v x y m hmove hcaps.1 hcaps.2 hle).2 hv⟩
+    · exact ⟨u, v, x, y, hmove, hcaps, (hsameLabel u v x y m hmove hcaps.1 hcaps.2 hle).1 hv⟩
 
 end CastleNim.Finite
