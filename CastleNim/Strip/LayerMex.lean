@@ -17,76 +17,58 @@ private theorem layerOffset_eq_of_ne_two (k q : ℤ) (hk : k ≤ 4) (hq : q ≠ 
     layerOffset k q = layerOffset k 4 := by
   simp [layerOffset, hk, smallLayerOffset, hq]
 
-private theorem cyclicMexAt_layerOffset_of_le_four (k q t d : ℤ) (hk : k ≤ 4) (hq : 3 ≤ q)
-    (hd : 2 ≤ d) (hdk : d ≤ k) :
-    CyclicMexAt (layerOffset k q) (layerOffset k (q - 1)) k t d := by
-  rw [layerOffset_eq_of_ne_two k q hk (by omega)]
-  have hbounded : ∀ k ∈ Finset.Icc (2 : ℤ) 4, ∀ q₀ ∈ ({2, 4} : Finset ℤ),
-      ∀ a ∈ Finset.Ico 0 k, ∀ b ∈ Finset.Icc (a + 2) (min (k + 1) (a + k)),
-        CyclicMexAt (layerOffset k 4) (layerOffset k q₀) k b (b - a) := by
-    simp only [cyclicMexAt_iff, offsetMex_iff, hitsOffset_iff_mem_rayOffsets, rayOffsets_eq,
-      ← and_imp, ← Finset.mem_Ico]
-    decide
-  have hcheck (q₀ : ℤ) (hq₀ : q₀ ∈ ({2, 4} : Finset ℤ)) :
-      CyclicMexAt (layerOffset k 4) (layerOffset k q₀) k t d := by
-    apply Cyclic.cyclicMexAt_of_ordered _ _ k t d hd hdk
-    intro a b hv
-    simp only [Cyclic.isValidPair_iff] at hv
-    exact hbounded k (Finset.mem_Icc.mpr (by omega)) q₀ hq₀
-      a (Finset.mem_Ico.mpr (by omega)) b (Finset.mem_Icc.mpr (by omega))
-  by_cases h3 : q = 3
-  · subst q
-    exact hcheck 2 (by decide)
-  · rw [layerOffset_eq_of_ne_two k (q - 1) hk (by omega)]
-    exact hcheck 4 (by decide)
+private theorem stripOffset_eq_of_modEq (k q q' : ℤ) (hk : k ≤ 4)
+    (hq : q ≠ 2) (hq' : q' ≠ 2) (h : q ≡ q' [ZMOD k + 2]) :
+    stripOffset k q = stripOffset k q' := by
+  funext r₁ r₂
+  unfold stripOffset
+  rw [layerOffset_eq_of_ne_two k q hk hq, layerOffset_eq_of_ne_two k q' hk hq']
+  unfold layerOffset
+  exact onRepresentatives_congr k _ ((h.sub_right r₂).sub_right 3) ((h.sub_right r₁).sub_right 4)
 
-private theorem layerOffset_eq_prev_of_le_four (k q r₁ r₂ r' : ℤ) (hk : k ≤ 4) (hq : 3 ≤ q)
-    (hr' : 0 ≤ r') (hr'lt : r' < r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
-    layerOffset k q (q - r' - 3) (q - r₂ - 4) =
-      layerOffset k (q - 1) (q - r' - 3) (q - r₂ - 4) := by
+/-- Check the opening layer and one complete period of the small-width strip,
+    directly in remainder coordinates. -/
+private theorem stripMexAt_of_le_four (k q r₁ r₂ : ℤ) (hk : k ≤ 4) (hq : 3 ≤ q)
+    (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) : StripMexAt k q r₁ r₂ := by
+  have hfinite : ∀ k ∈ Finset.Icc (2 : ℤ) 4, ∀ q ∈ Finset.Icc 3 (k + 5),
+      ∀ a ∈ Finset.Ico 0 k, ∀ b ∈ Finset.Ico 0 a, StripMexAt k q a b := by
+    simp only [stripMexAt_iff, offsetMex_iff, stripOffsets_eq, ← and_imp, ← Finset.mem_Ico]
+    decide
+  let q' := 4 + (q - 4) % (k + 2)
+  have hq' : 4 ≤ q' ∧ q' ≤ k + 5 := by
+    dsimp [q']
+    have := remainder_bounds (k + 2) (q - 4) (by omega)
+    omega
+  have hcheck (p : ℤ) (hp : p ∈ Finset.Icc 3 (k + 5)) : StripMexAt k p r₁ r₂ :=
+    hfinite k (Finset.mem_Icc.mpr (by omega)) p hp r₁ (Finset.mem_Ico.mpr (by omega))
+      r₂ (Finset.mem_Ico.mpr ⟨hr₂, hrlt⟩)
   by_cases h3 : q = 3
-  · subst q
-    -- The wrapped same-layer interval misses the opening exception's left endpoint.
-    have hleft : min (-r' % (k + 2)) ((3 - r₂ - 4) % (k + 2)) ≠ 1 := by
-      by_cases hz : r' = 0 <;>
-        simp (disch := omega) only [emod_centered, ite_eq_left, ite_eq_right,
-          Int.min_eq_left, Int.min_eq_right] <;> omega
-    simp [layerOffset, onRepresentatives, smallLayerOffset, hk, hleft]
-  · rw [layerOffset_eq_of_ne_two k q hk (by omega), layerOffset_eq_of_ne_two k (q - 1) hk
-      (by omega)]
+  · exact hcheck q (Finset.mem_Icc.mpr (by omega))
+  have h : q ≡ q' [ZMOD k + 2] := by
+    dsimp [q']
+    simpa only [show 4 + (q - 4) = q by omega] using
+      ((Int.mod_modEq (q - 4) (k + 2)).symm.add_left 4)
+  have hcurr := stripOffset_eq_of_modEq k q q' hk (by omega) (by omega) h
+  have hprev := stripOffset_eq_of_modEq k (q - 1) (q' - 1) hk
+    (by omega) (by omega) (h.sub_right 1)
+  simpa only [stripMexAt_iff, stripOffsets_eq, hcurr, hprev] using
+    hcheck q' (Finset.mem_Icc.mpr (by omega))
 
 private theorem layerOffset_eq_cyclicOffset (k q : ℤ) (hk : 5 ≤ k) :
     layerOffset k q = Cyclic.offset k q := by
   unfold layerOffset Cyclic.offset
   simp only [show ¬ k ≤ 4 by omega, ite_false]
 
-private theorem cyclicMexAt_layerOffset (k q t d : ℤ) (hq : 3 ≤ q)
-    (hd : 2 ≤ d) (hdk : d ≤ k) :
-    CyclicMexAt (layerOffset k q) (layerOffset k (q - 1)) k t d := by
+theorem stripMexAt (k q r₁ r₂ : ℤ) (hq : 3 ≤ q) (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁)
+    (hr₁k : r₁ < k) : StripMexAt k q r₁ r₂ := by
   by_cases hk4 : k ≤ 4
-  · exact cyclicMexAt_layerOffset_of_le_four k q t d hk4 hq hd hdk
-  · rw [layerOffset_eq_cyclicOffset k q (by omega),
-      layerOffset_eq_cyclicOffset k (q - 1) (by omega)]
-    exact Cyclic.cyclicMexAt_offset k q t d hq hd hdk
-
-private theorem layerOffset_eq_or_lt_of_same_layer_move (k q r₁ r₂ r' : ℤ) (hq : 3 ≤ q)
-    (hr' : 0 ≤ r') (hr'lt : r' < r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
-    let prev := layerOffset k (q - 1) (q - r' - 3) (q - r₂ - 4)
-    let curr := layerOffset k q (q - r' - 3) (q - r₂ - 4)
-    let src := layerOffset k q (q - r₂ - 3) (q - r₁ - 4)
-    curr = prev ∨ (src < curr ∧ src < prev) := by
-  dsimp only
-  by_cases hk4 : k ≤ 4
-  · exact Or.inl (layerOffset_eq_prev_of_le_four k q r₁ r₂ r' hk4 hq hr' hr'lt hrlt hr₁k)
-  · rw [layerOffset_eq_cyclicOffset k q (by omega),
-      layerOffset_eq_cyclicOffset k (q - 1) (by omega)]
-    exact Cyclic.offset_eq_or_lt_of_same_layer_move k q r₁ r₂ r' hq hr' hr'lt hrlt hr₁k
-
-theorem stripMexAt (k q r₁ r₂ : ℤ) (hq : 3 ≤ q) (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
-    StripMexAt k q r₁ r₂ := by
-  exact stripMexAt_of_cyclic_successors k q r₁ r₂ hr₂ hr₁k
-    (fun r' hr' hr'lt =>
-      layerOffset_eq_or_lt_of_same_layer_move k q r₁ r₂ r' hq hr' hr'lt hrlt hr₁k)
-    (cyclicMexAt_layerOffset k q _ _ hq (by omega) (by omega))
+  · exact stripMexAt_of_le_four k q r₁ r₂ hk4 hq hr₂ hrlt hr₁k
+  · apply stripMexAt_of_cyclic_successors k q r₁ r₂ hr₂ hr₁k
+    · intro r' hr' hr'lt
+      dsimp only
+      simp only [layerOffset_eq_cyclicOffset k _ (by omega : 5 ≤ k)]
+      exact Cyclic.offset_eq_or_lt_of_same_layer_move k q r₁ r₂ r' hq hr' hr'lt hrlt hr₁k
+    · simp only [layerOffset_eq_cyclicOffset k _ (by omega : 5 ≤ k)]
+      exact Cyclic.cyclicMexAt_offset k q _ _ hq (by omega) (by omega)
 
 end CastleNim.Strip

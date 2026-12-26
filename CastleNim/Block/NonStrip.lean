@@ -73,7 +73,7 @@ theorem lowQuotient_hits_iff_of_le
       have hlt : r₂ < r₁ := by omega
       obtain ⟨x, hx0, hxle, he⟩ :=
         (quotientOneValue_two_closed_image_iff k r₂ 0 m (by omega) hr₂).2 (by
-          rw [quotientOneRowImage_iff]
+          rw [mem_quotientOneRowValues_iff]
           simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true]
           omega)
       refine ⟨2, 1, x, r₂, ?_, ?_, ?value⟩

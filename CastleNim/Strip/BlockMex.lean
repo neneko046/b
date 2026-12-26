@@ -20,8 +20,8 @@ open Block
 theorem laterStrip_hits_iff (k q r₁ r₂ m : ℤ) (hq : 3 ≤ q)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (bounded : Prop) :
     HitsValue k q (q + 1) r₁ r₂ (q + 1) r₂ (blockValue k) bounded m ↔
-      (0 ≤ m ∧ m < 4) ∨ StripHits k q r₁ r₂ (m - 4) := by
-  rw [hitsValue_iff_exists, stripHits_iff]
+      (0 ≤ m ∧ m < 4) ∨ m - 4 ∈ stripOffsets k q r₁ r₂ := by
+  rw [hitsValue_iff_exists, mem_stripOffsets_iff]
   constructor
   · rintro ⟨q₁', q₂', r₁', r₂', hm, _, rfl⟩
     simp only [isBlockMove_iff, isBlockShift_iff_cases] at hm

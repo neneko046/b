@@ -20,12 +20,12 @@ open CastleNim.Strip.Stationary
 /-- The two circular rays and the ordered move relation have the same label image,
     for any chart on ordered representatives. -/
 theorem hitsOffset_eq_ordered (k a b : ℤ) (g : ℤ → ℤ → ℤ) (hv : IsValidPair k a b) :
-    Strip.HitsOffset k (b - a) (fun j => onRepresentatives k g (a - 1) (a - 1 + j))
-      (fun j => onRepresentatives k g (b - 1) (b - 1 - j)) =
+    (· ∈ rayOffsets k (b - a) (fun j => onRepresentatives k g (a - 1) (a - 1 + j))
+      (fun j => onRepresentatives k g (b - 1) (b - 1 - j))) =
       HitsOffset k a b g := by
   ext m
   simp only [isValidPair_iff] at hv
-  rw [Strip.hitsOffset_iff, hitsOffset_iff]
+  rw [mem_rayOffsets_iff, hitsOffset_iff]
   constructor
   case' mp =>
     rintro (⟨j, hj, hjd, he⟩ | ⟨j, hj, hjk, he⟩)
@@ -64,7 +64,7 @@ private theorem cyclicMexAt_swap_iff (f g : ℤ → ℤ → ℤ) (k t d : ℤ) :
   have he₄ (j : ℤ) : t - d - 1 - j = (t - d - 1 + (k + 2 - j)) - (k + 2) := by omega
   simp only [cyclicMexAt_iff, onRepresentatives,
     he₁, he₂, he₃, he₄, Int.sub_emod_right, Int.min_comm, Int.max_comm]
-  rw [← hitsOffset_reverse k d]
+  rw [← rayOffsets_reverse k d]
 
 /-- It suffices to certify the ordered pairs, for every periodic symmetric chart. -/
 theorem cyclicMexAt_of_ordered (f g : ℤ → ℤ → ℤ) (k t d : ℤ) (hd : 2 ≤ d) (hdk : d ≤ k)

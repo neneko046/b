@@ -47,6 +47,60 @@ theorem blockValue_two_three (k r₁ r₂ : ℤ) (hk : 2 ≤ k)
   · rw [ite_eq_right h, blockValue_eq_quotientParity k 2 3 r₁ r₂ (by omega) (by omega) (by omega)]
     rfl
 
+/-- Up to the source value, the reversed row contributes a single half-open interval. -/
+private theorem reversedRow_hits_iff (k a t m : ℤ) (ht : 0 ≤ t) (hta : t < a)
+    (hak : a < k) (hm : m ≤ value k a t) :
+    (∃ s, 0 ≤ s ∧ s < t ∧ blockValue k 3 2 s t = m) ↔
+      let lo : ℤ := if k ≤ 3 then 4 else 5
+      lo ≤ m ∧ m < lo + (if k ≤ 4 then min t 1 else if t ≤ 4 then t else t - 5) := by
+  dsimp only
+  constructor
+  · rintro ⟨s, hs, hst, hv⟩
+    rw [blockValue_comm k 3 2 s t, blockValue_two_three k t s (by omega) (by omega) (by omega),
+      ite_eq_left hst] at hv
+    unfold value at hm hv
+    omega
+  · rintro ⟨hmlo, hmhi⟩
+    let s := if t ≤ 4 then max 0 (m - 5) else m
+    have hs : 0 ≤ s ∧ s < t := by dsimp [s]; omega
+    refine ⟨s, hs.1, hs.2, ?_⟩
+    rw [blockValue_comm k 3 2 s t, blockValue_two_three k t s (by omega) (by omega) (by omega),
+      ite_eq_left hs.2]
+    dsimp [s]
+    unfold value
+    repeat' first | omega | split
+
+/-- The exact truncated successor image. A height cap can only remove low labels
+    not already supplied by the quotient-one row. -/
+theorem hits_iff_of_le (k a t c m : ℤ) (ht : 0 ≤ t) (hta : t < a) (hak : a < k)
+    (htc : t ≤ c) (hck : c < k) (bounded : Prop) (hm : m ≤ value k a t) :
+    HitsValue k 2 3 a t 3 c (blockValue k) bounded m ↔
+      0 ≤ m ∧ m < value k a t ∧
+        (bounded → m ≤ max (c + 2) a ∨ (if k ≤ 3 then (3 : ℤ) else 4) < m) := by
+  rw [initialStrip_hits_iff k a t c m ht hta hak htc hck bounded (blockValue k) (by intros; rfl),
+    reversedRow_hits_iff k a t m ht hta hak hm, mem_quotientOneRowValues_iff]
+  unfold value at hm ⊢
+  by_cases hb : bounded <;> simp only [hb, true_implies, false_implies, and_true] <;> omega
+
+/-- The exact cap criterion for the infinite label on the initial strip: the highest
+    potentially missing low label must be supplied by either the cap or the row. -/
+theorem mexWithHeightBound_iff (k a t c : ℤ) (ht : 0 ≤ t) (hta : t < a) (hak : a < k)
+    (htc : t ≤ c) (hck : c < k) :
+    Block.MexWithHeightBound k 2 3 a t 3 c ↔ (if k ≤ 3 then (3 : ℤ) else 4) ≤ max (c + 2) a := by
+  rw [Block.mexWithHeightBound_iff_image k 2 3 a t 3 c (by omega),
+    blockValue_two_three k a t (by omega) (by omega) (by omega), ite_eq_left hta]
+  constructor
+  · intro h
+    let m : ℤ := if k ≤ 3 then 3 else 4
+    have hm : 0 ≤ m ∧ m < value k a t := by dsimp [m]; unfold value; omega
+    rcases ((hits_iff_of_le k a t c m ht hta hak htc hck True hm.2.le).1
+      ((h True m hm.2.le).2 hm)).2.2 trivial with hcap | hgt
+    · exact hcap
+    · exact (lt_irrefl m hgt).elim
+  · intro hc bounded m hm
+    rw [hits_iff_of_le k a t c m ht hta hak htc hck bounded hm]
+    omega
+
 theorem mexAtWitnessCap (k r₁ r₂ : ℕ) (hk : 0 < k)
     (hrlt : r₂ < r₁) (hr₁k : r₁ < k) :
     MexAtWitnessCap k (2 * k + r₁, 2 * k + k + r₂) := by
@@ -61,34 +115,9 @@ theorem mexAtWitnessCap (k r₁ r₂ : ℕ) (hk : 0 < k)
     rw [Nat.max_eq_right (show 2 * k + r₁ ≤ 3 * k + r₂ by omega)]
     by_cases h : k ≤ 3 <;> simp [h] <;> omega
   · simp only [Nat.cast_ofNat]
-    rw [Block.mexWithHeightBound_iff_image k 2 3 r₁ r₂ 3 capr (by omega),
-      blockValue_two_three k r₁ r₂ (by omega) (by omega) (by omega),
-      ite_eq_left (by omega : (r₂ : ℤ) < r₁)]
-    -- The chosen cap preserves every label at or below the source value.
-    intro bounded m hm
-    exact (initialStrip_hits_iff k r₁ r₂ capr m (by omega) (by omega) (by omega)
-      (Int.le_max_left _ _) hcapr.2 bounded (blockValue k) (by intros; rfl)).trans
-      (show _ ↔ 0 ≤ m ∧ m < value k r₁ r₂ from by
-          constructor
-          · rintro (hcommon | ⟨s, hs, hlt, hv⟩)
-            · simp only [quotientOneRowImage_iff] at hcommon
-              unfold value at *
-              omega
-            · rw [blockValue_comm k 3 2 s r₂,
-                blockValue_two_three k r₂ s (by omega) (by omega) (by omega), ite_eq_left hlt] at hv
-              unfold value at *
-              omega
-          · rintro ⟨hm0, hlt⟩
-            by_cases hcommon : (m ≤ 4 ∧ (m = 4 → 4 ≤ (k : ℤ))) ∨ QuotientOneRowImage k r₁ r₂ m
-            · exact Or.inl ⟨hm0, hcommon.elim (fun h => Or.inl (by dsimp [capr]; omega)) Or.inr⟩
-            · simp only [quotientOneRowImage_iff] at hcommon
-              let s := if (r₂ : ℤ) ≤ 4 then max 0 (m - 5) else m
-              have hs : 0 ≤ s ∧ s < r₂ := by dsimp [s]; unfold value at hlt; omega
-              refine Or.inr ⟨s, hs.1, hs.2, ?_⟩
-              rw [blockValue_comm k 3 2 s r₂,
-                blockValue_two_three k r₂ s (by omega) (by omega) (by omega), ite_eq_left hs.2]
-              dsimp [s]
-              unfold value at hlt ⊢
-              repeat' first | omega | split)
+    rw [mexWithHeightBound_iff k r₁ r₂ capr (by omega) (by omega) (by omega)
+      (Int.le_max_left _ _) hcapr.2]
+    dsimp [capr]
+    omega
 
 end CastleNim.Strip.Initial
