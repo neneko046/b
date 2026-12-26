@@ -86,18 +86,21 @@ theorem hits_iff_of_le (k a t c m : ℤ) (ht : 0 ≤ t) (hta : t < a) (hak : a <
     potentially missing low label must be supplied by either the cap or the row. -/
 theorem mexWithHeightBound_iff (k a t c : ℤ) (ht : 0 ≤ t) (hta : t < a) (hak : a < k)
     (htc : t ≤ c) (hck : c < k) :
-    Block.MexWithHeightBound k 2 3 a t 3 c ↔ (if k ≤ 3 then (3 : ℤ) else 4) ≤ max (c + 2) a := by
-  rw [Block.mexWithHeightBound_iff_image k 2 3 a t 3 c (by omega),
-    blockValue_two_three k a t (by omega) (by omega) (by omega), ite_eq_left hta]
+    Block.MexWithHeightBound k 2 3 a t 3 c (blockValue k) False ↔
+      (if k ≤ 3 then (3 : ℤ) else 4) ≤ max (c + 2) a := by
+  have hsrc : blockValue k 2 3 a t = value k a t := by
+    rw [blockValue_two_three k a t (by omega) (by omega) (by omega), ite_eq_left hta]
   constructor
   · intro h
     let m : ℤ := if k ≤ 3 then 3 else 4
     have hm : 0 ≤ m ∧ m < value k a t := by dsimp [m]; unfold value; omega
-    rcases ((hits_iff_of_le k a t c m ht hta hak htc hck True hm.2.le).1
-      ((h True m hm.2.le).2 hm)).2.2 trivial with hcap | hgt
-    · exact hcap
-    · exact (lt_irrefl m hgt).elim
-  · intro hc bounded m hm
+    have hh := h.witness m hm.1 (by simpa only [hsrc] using hm.2)
+    exact (((hits_iff_of_le k a t c m ht hta hak htc hck True hm.2.le).1 hh).2.2 trivial)
+      |>.resolve_right (lt_irrefl m)
+  · intro hc
+    apply Block.MexWithHeightBound.of_image
+    intro bounded _ m hm
+    rw [hsrc] at hm ⊢
     rw [hits_iff_of_le k a t c m ht hta hak htc hck bounded hm]
     omega
 

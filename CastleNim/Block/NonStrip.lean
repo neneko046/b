@@ -121,9 +121,8 @@ private theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : ℤ) (hk : 
     (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂) (horder : q₁ < q₂ ∨ r₁ ≤ r₂)
     (hd : ¬ (q₂ = q₁ + 1 ∧ r₂ < r₁))
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) :
-    Block.MexAtSourceHeight k q₁ q₂ r₁ r₂ := by
+    Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂ (blockValue k) False := by
   have hsrc := blockValue_eq_quotientParity k q₁ q₂ r₁ r₂ hq₁ hqle hd
-  rw [Block.mexAtSourceHeight_iff]
   constructor
   · simp only [hitsValue_iff_exists, false_implies, true_and, hsrc]
     rintro ⟨q₁', q₂', r₁', r₂', hmove, he⟩
@@ -144,10 +143,10 @@ theorem mexAtSourceHeight (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hq₁ : 0 ≤ q₁) (hqle : q₁ ≤ q₂) (ho : q₁ < q₂ ∨ r₁ ≤ r₂)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (hc : ¬ (2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁)) :
-    Block.MexAtSourceHeight k q₁ q₂ r₁ r₂ := by
+    Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂ (blockValue k) False := by
   by_cases hlow : q₁ ≤ 1
-  · rw [Block.mexAtSourceHeight_iff, Block.mexWithHeightBound_iff_image k q₁ q₂ r₁ r₂ q₂ r₂ hk]
-    intro bounded m hle
+  · apply Block.MexWithHeightBound.of_image
+    intro bounded _ m hle
     exact lowQuotient_hits_iff_of_le k q₁ q₂ r₁ r₂ m hk ⟨hq₁, hlow⟩ hqle hr₁ hr₂ ho hle bounded
   · exact mexAtSourceHeight_of_parity k q₁ q₂ r₁ r₂ hk (by omega) hqle ho (by omega) hr₁ hr₂
 

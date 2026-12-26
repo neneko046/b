@@ -27,40 +27,43 @@ theorem hitsValue_iff_exists {k q₁ q₂ r₁ r₂ capq capr : ℤ} {g : ℤ �
         (bounded → LexLE u x capq capr ∧ LexLE v y capq capr) ∧ g u v x y = m :=
   Iff.rfl
 
-structure MexWithHeightBound (k q₁ q₂ r₁ r₂ capq capr : ℤ) : Prop where
-  no_hit : ¬ HitsValue k q₁ q₂ r₁ r₂ capq capr (blockValue k) False (blockValue k q₁ q₂ r₁ r₂)
-  witness : ∀ m, 0 ≤ m → m < blockValue k q₁ q₂ r₁ r₂ →
-    HitsValue k q₁ q₂ r₁ r₂ capq capr (blockValue k) True m
+structure MexWithHeightBound (k q₁ q₂ r₁ r₂ capq capr : ℤ)
+    (g : ℤ → ℤ → ℤ → ℤ → ℤ) (restrictExclusion : Prop) : Prop where
+  no_hit : ¬ HitsValue k q₁ q₂ r₁ r₂ capq capr g restrictExclusion (g q₁ q₂ r₁ r₂)
+  witness : ∀ m, 0 ≤ m → m < g q₁ q₂ r₁ r₂ →
+    HitsValue k q₁ q₂ r₁ r₂ capq capr g True m
 
-/-- A bounded mex certificate is exactly the preservation of the truncated
-    successor image, for both unrestricted and capped moves. -/
-theorem mexWithHeightBound_iff_image (k q₁ q₂ r₁ r₂ capq capr : ℤ) (hk : 0 < k) :
-    MexWithHeightBound k q₁ q₂ r₁ r₂ capq capr ↔
-      ∀ (bounded : Prop) m, m ≤ blockValue k q₁ q₂ r₁ r₂ →
-        (HitsValue k q₁ q₂ r₁ r₂ capq capr (blockValue k) bounded m ↔
-          0 ≤ m ∧ m < blockValue k q₁ q₂ r₁ r₂) := by
+/-- Recover both mex obligations from the truncated image. -/
+theorem MexWithHeightBound.of_image {k q₁ q₂ r₁ r₂ capq capr : ℤ}
+    {g : ℤ → ℤ → ℤ → ℤ → ℤ} {restrictExclusion : Prop}
+    (h : ∀ (bounded : Prop), (restrictExclusion → bounded) → ∀ m, m ≤ g q₁ q₂ r₁ r₂ →
+      (HitsValue k q₁ q₂ r₁ r₂ capq capr g bounded m ↔
+        0 ≤ m ∧ m < g q₁ q₂ r₁ r₂)) :
+    MexWithHeightBound k q₁ q₂ r₁ r₂ capq capr g restrictExclusion :=
+  ⟨fun hh => lt_irrefl _ ((h restrictExclusion id _ le_rfl).1 hh).2,
+    fun m hm0 hm => (h True (fun _ => trivial) m hm.le).2 ⟨hm0, hm⟩⟩
+
+/-- Increasing the witness cap preserves the image at or below the source label.
+    Restricted exclusion requires a bounded query and the original cap. -/
+theorem MexWithHeightBound.image {k q₁ q₂ r₁ r₂ capq capr capq' capr' : ℤ}
+    {g : ℤ → ℤ → ℤ → ℤ → ℤ} {restrictExclusion : Prop}
+    (h : MexWithHeightBound k q₁ q₂ r₁ r₂ capq capr g restrictExclusion)
+    (hg : ∀ u v x y, 0 ≤ x ∧ x < k → 0 ≤ y ∧ y < k → 0 ≤ g u v x y)
+    (hc : LexLE capq capr capq' capr')
+    (bounded : Prop) (he : restrictExclusion → bounded ∧ LexLE capq' capr' capq capr)
+    (m : ℤ) (hle : m ≤ g q₁ q₂ r₁ r₂) :
+    HitsValue k q₁ q₂ r₁ r₂ capq' capr' g bounded m ↔
+      0 ≤ m ∧ m < g q₁ q₂ r₁ r₂ := by
   constructor
-  · rintro ⟨hno, hwit⟩ bounded m hle
-    constructor
-    · rintro ⟨u, v, x, y, hm, _, rfl⟩
-      obtain ⟨_, _, hx, hy, _⟩ := isBlockMove_iff.mp hm
-      exact ⟨blockValue_nonneg k u v x y hk hx hy,
-        lt_of_le_of_ne hle (fun he => hno ⟨u, v, x, y, hm, False.elim, he⟩)⟩
-    · rintro ⟨hm0, hm⟩
-      obtain ⟨u, v, x, y, hmove, hc, he⟩ := hwit m hm0 hm
-      exact ⟨u, v, x, y, hmove, fun _ => hc trivial, he⟩
-  · intro h
-    exact ⟨fun hh => lt_irrefl _ ((h False _ le_rfl).1 hh).2,
-      fun m hm0 hm => (h True m hm.le).2 ⟨hm0, hm⟩⟩
-
-/-- Mex with witnesses capped at the second coordinate, i.e. the source height
-    for an ordered source. -/
-def MexAtSourceHeight (k q₁ q₂ r₁ r₂ : ℤ) : Prop :=
-  Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂
-
-theorem mexAtSourceHeight_iff (k q₁ q₂ r₁ r₂ : ℤ) :
-    Block.MexAtSourceHeight k q₁ q₂ r₁ r₂ ↔ Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂ :=
-  Iff.rfl
+  · rintro ⟨u, v, x, y, hm, hcap, rfl⟩
+    obtain ⟨_, _, hx, hy, _⟩ := isBlockMove_iff.mp hm
+    refine ⟨hg u v x y hx hy, lt_of_le_of_ne hle (fun hv => h.no_hit ⟨u, v, x, y, hm, ?_, hv⟩)⟩
+    intro hr
+    obtain ⟨hb, hback⟩ := he hr
+    exact ⟨(hcap hb).1.trans hback, (hcap hb).2.trans hback⟩
+  · rintro ⟨hm0, hm⟩
+    obtain ⟨u, v, x, y, hmove, hcap, hv⟩ := h.witness m hm0 hm
+    exact ⟨u, v, x, y, hmove, fun _ => ⟨(hcap trivial).1.trans hc, (hcap trivial).2.trans hc⟩, hv⟩
 
 /-- The initial-strip successors split into low labels, the quotient-one row and
     the reversed descending row. Only the low labels depend on the cap. -/
@@ -189,35 +192,35 @@ theorem hitsValue_iff
     obtain ⟨_, _, hr₁', hr₂', _⟩ := isBlockMove_iff.mp h.1
     exact ⟨_, _, (hcoord _ _ _ _ hr₁' hr₂').2 h⟩
 
-theorem mexWithHeightBound_toInt (k q₁ q₂ r₁ r₂ capq capr : ℤ) (hk : 0 < k)
+theorem MexWithHeightBound.toInt {k q₁ q₂ r₁ r₂ capq capr : ℤ} (hk : 0 < k)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (hcapr : 0 ≤ capr ∧ capr < k)
-    (hmex : Block.MexWithHeightBound k q₁ q₂ r₁ r₂ capq capr) :
+    {f : ℤ → ℤ → ℤ} {g : ℤ → ℤ → ℤ → ℤ → ℤ} {restrictExclusion : Prop}
+    (he : ∀ u v x y, 0 ≤ x ∧ x < k → 0 ≤ y ∧ y < k →
+      f (u * k + x) (v * k + y) = g u v x y)
+    (hmex : Block.MexWithHeightBound k q₁ q₂ r₁ r₂ capq capr g restrictExclusion) :
     IntPosition.MexWithHeightBound k (q₁ * k + r₁) (q₂ * k + r₂) (capq * k + capr)
-      (infiniteGrundyFormulaInt k) False := by
-  have hsrc := infiniteGrundyFormulaInt_eq_blockValue k q₁ q₂ r₁ r₂ hk hr₁ hr₂
-  have hhits :=
-    hitsValue_iff k q₁ q₂ r₁ r₂ capq capr hk hr₁ hr₂ hcapr
-      (infiniteGrundyFormulaInt k) (blockValue k)
-      (fun q₁' q₂' r₁' r₂' hr₁' hr₂' =>
-        infiniteGrundyFormulaInt_eq_blockValue k q₁' q₂' r₁' r₂' hk hr₁' hr₂')
-  constructor <;> rw [hsrc]
-  · intro a' b' hm _ hv
-    exact hmex.no_hit ((hhits False _).1 ⟨a', b', hm, False.elim, hv⟩)
+      f restrictExclusion := by
+  have hhits := hitsValue_iff k q₁ q₂ r₁ r₂ capq capr hk hr₁ hr₂ hcapr f g he
+  constructor <;> rw [he _ _ _ _ hr₁ hr₂]
+  · intro a' b' hm hc hv
+    exact hmex.no_hit ((hhits restrictExclusion _).1 ⟨a', b', hm, hc, hv⟩)
   · intro m hm0 hm
     simpa only [true_implies, and_assoc] using (hhits True m).2 (hmex.witness m hm0 hm)
 
 theorem mexAtWitnessCap_of_heightBound (k q₁ q₂ r₁ r₂ : ℕ) (capq capr : ℤ) (hk : 0 < k)
     (hr₁ : r₁ < k) (hr₂ : r₂ < k) (hcapr : 0 ≤ capr ∧ capr < k)
     (hcaple : capq * k + capr ≤ witnessCap k (q₁ * k + r₁, q₂ * k + r₂))
-    (hm : Block.MexWithHeightBound k q₁ q₂ r₁ r₂ capq capr) :
+    (hm : Block.MexWithHeightBound k q₁ q₂ r₁ r₂ capq capr (blockValue k) False) :
     MexAtWitnessCap k (q₁ * k + r₁, q₂ * k + r₂) := by
   apply IntPosition.MexWithHeightBound.toWitnessCap k _ _ (capq * k + capr) hk hcaple
   simpa only [Int.natCast_add, Int.natCast_mul] using
-    mexWithHeightBound_toInt k q₁ q₂ r₁ r₂ capq capr (by omega) (by omega) (by omega) hcapr hm
+    hm.toInt (by omega) (by omega) (by omega) hcapr
+      (fun u v x y hx hy => infiniteGrundyFormulaInt_eq_blockValue k u v x y (by omega) hx hy)
 
 theorem mexAtWitnessCap (k q₁ q₂ r₁ r₂ : ℕ) (hk : 0 < k)
-    (hr₁ : r₁ < k) (hr₂ : r₂ < k) (hm : Block.MexAtSourceHeight k q₁ q₂ r₁ r₂) :
+    (hr₁ : r₁ < k) (hr₂ : r₂ < k)
+    (hm : Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂ (blockValue k) False) :
     MexAtWitnessCap k (q₁ * k + r₁, q₂ * k + r₂) := by
   apply mexAtWitnessCap_of_heightBound k q₁ q₂ r₁ r₂ q₂ r₂ hk hr₁ hr₂ (by omega) _ hm
   have hc := height_le_witnessCap k (q₁ * k + r₁, q₂ * k + r₂)
