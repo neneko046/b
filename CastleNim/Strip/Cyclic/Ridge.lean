@@ -53,11 +53,10 @@ theorem ridge_residual_iff (q a n m : ℤ) (hq : 4 ≤ q)
     rw [bandOffset_eq_ridgeDistance (q - 1) (a - 1) (n + 1)
       (by omega) (by omega) (by omega), ht, show a - 1 + (n + 1) = a + n by omega]
     generalize hd : ridgeDistance q a n = t at *
-    by_cases hs : 7 ≤ a + n <;> by_cases ht1 : t = 1 <;>
-      simp (disch := omega) [ridgeDistanceValue, hs, ht1] at hle ⊢ <;> omega
+    unfold ridgeDistanceValue at hle ⊢
+    omega
   · have ht : ridgeDistance q a n = 0 := by unfold ridgeDistance; omega
     rw [ht] at hle ⊢
-    have hface : a = 2 ∨ q = 4 ∨ n = 4 := by omega
     unfold ridgeDistanceValue at hle ⊢
     unfold bandOffset layerBandOffset stripBaseOffset transientRidgeOffset Stationary.bandOffset
     omega

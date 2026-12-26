@@ -16,7 +16,7 @@ namespace CastleNim.Strip.Cyclic
 theorem hitsOffset_iff_of_le (k q a b m : ℤ) (hq : 3 ≤ q)
     (hv : IsValidPair k a b) (hle : m ≤ orderedOffset k q a b) :
     HitsOffset k a b (orderedOffset k (q - 1)) m ↔ 0 ≤ m ∧ m < orderedOffset k q a b := by
-  simp only [isValidPair_iff] at hv
+  have hbounds := (isValidPair_iff ..).mp hv
   generalize hval : orderedOffset k q a b = v at hle ⊢
   have hsrc := (orderedOffset_eq_level_iff k q a b v
     (by omega) (by omega) (by omega) (by omega)).mp hval
@@ -38,7 +38,7 @@ theorem hitsOffset_iff_of_le (k q a b m : ℤ) (hq : 3 ≤ q)
   have ha : 1 ≤ a := by omega
   by_cases hord : m ≤ 5 ∨ m ≤ k - 5
   · have hc := hitsOffset_ordinary_iff_intersections k (q - 1) a b m
-      ((isValidPair_iff ..).mpr hv) ha (by omega) (by omega) (Or.inr hord)
+      hv ha (by omega) (by omega) (Or.inr hord)
     dsimp only at hc
     rw [hc]
     rcases hsrc with h | h | h <;> omega
@@ -49,20 +49,21 @@ theorem hitsOffset_iff_of_le (k q a b m : ℤ) (hq : 3 ≤ q)
     have hhit : HitsOffset k a b (orderedOffset k (q - 1)) m ↔
         (4 ≤ a ∧ orderedOffset k (q - 1) 2 (b - 1) = m) ∨
         (3 ≤ a ∧ orderedOffset k (q - 1) (a - 1) (b - 1) = m) := by
-      rw [hitsOffset_iff]
-      constructor
-      · rintro ⟨a', b', hmove, he⟩
-        have htarget := (targetEq a' b' hmove).mp he
-        simp only [isOrdinaryLevelLine_iff] at htarget
-        rw [Cyclic.isMove_iff] at hmove
-        have hcases : (a' = 2 ∧ b' = b - 1 ∧ 4 ≤ a) ∨
-            (a' = a - 1 ∧ b' = b - 1 ∧ 3 ≤ a) := by omega
-        rcases hcases with ⟨rfl, rfl, hleft⟩ | ⟨rfl, rfl, hleft⟩
-        · exact Or.inl ⟨hleft, he⟩
-        · exact Or.inr ⟨hleft, he⟩
-      · rintro (⟨hleft, he⟩ | ⟨hleft, he⟩)
-        · exact ⟨2, b - 1, by rw [Cyclic.isMove_iff]; omega, he⟩
-        · exact ⟨a - 1, b - 1, by rw [Cyclic.isMove_iff]; omega, he⟩
+      have hcandidate (u w : ℤ) :
+          (IsMove k a b u w ∧ orderedOffset k (q - 1) u w = m) ↔
+            (w = b - 1 ∧ ((u = 2 ∧ 4 ≤ a) ∨ (u = a - 1 ∧ 3 ≤ a))) ∧
+              orderedOffset k (q - 1) u w = m := by
+        apply and_congr_left
+        intro he
+        constructor
+        · intro hmove
+          have ht := (targetEq u w hmove).mp he
+          simp only [isOrdinaryLevelLine_iff] at ht
+          rw [isMove_iff] at hmove
+          omega
+        · rw [isMove_iff]; omega
+      simp only [hitsOffset_iff, hcandidate, or_and_right, and_assoc, exists_or,
+        exists_eq_left]
     rw [hhit]
     rcases hsrc with hf | ⟨ha2, hd, hn, _, hvalue⟩
     · omega
