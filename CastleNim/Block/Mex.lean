@@ -121,6 +121,63 @@ theorem initialStrip_hits_iff
     all_goals simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]
     all_goals omega
 
+/-- The complete low-label image above quotient two consists of three ordinary
+    parity candidates and a wrapped candidate on descending strips. At quotient
+    two, the same description applies at or below the source parity. -/
+theorem parity_hits_iff_candidates
+    (k q₁ q₂ r₁ r₂ m : ℤ) (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂)
+    (ho : q₁ < q₂ ∨ r₁ ≤ r₂) (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
+    (hm : m < 4) (hsafe : 3 ≤ q₁ ∨ m ≤ quotientParity q₁ q₂) (bounded : Prop) :
+    HitsValue k q₁ q₂ r₁ r₂ q₂ r₂ (blockValue k) bounded m ↔
+      (3 ≤ q₁ ∧ m = quotientParity (q₁ - 1) (q₂ - 1)) ∨
+      (3 ≤ q₁ ∧ m = quotientParity (q₁ - 1) q₂) ∨
+      (q₁ < q₂ ∧ m = quotientParity q₁ (q₂ - 1)) ∨
+      (q₂ = q₁ + 1 ∧ r₂ < r₁ ∧ m = quotientParity q₁ q₂) := by
+  constructor
+  · rw [hitsValue_iff_exists]
+    rintro ⟨u, v, x, y, hmove, _, he⟩
+    obtain ⟨_, _, hx, hy, hshift⟩ := isBlockMove_iff.mp hmove
+    simp only [isBlockShift_iff_cases] at hshift
+    have hlo₁ := Formula.quotientOneValue_ge_two k v x y (by omega) hx.1 hy.1
+    have hlo₂ := Formula.quotientOneValue_ge_two k u y x (by omega) hy.1 hx.1
+    have hs₁ := Formula.stripOffset_nonneg k u x y (by omega)
+    have hs₂ := Formula.stripOffset_nonneg k v y x (by omega)
+    have hpos : u ≠ 0 ∧ v ≠ 0 := by omega
+    -- Sort the target once; only ordinary labels can occur in this range.
+    by_cases hle : u ≤ v <;>
+      simp only [blockValue, hle, orderedBlockValue, adjacentStripValue,
+        hpos.1, hpos.2, ite_true, ite_false] at he
+    all_goals
+      split at he
+      · exfalso
+        unfold quotientParity at hsafe
+        omega
+      · split at he
+        · omega
+        · -- In the safe quotient-two range, the smaller target quotient is even.
+          have hsmall : q₁ = 2 → min u v % 2 = 0 := by
+            intro hq
+            unfold quotientParity at he hsafe
+            simp (disch := omega) only [Int.min_eq_left, Int.min_eq_right]
+            omega
+          simp (disch := omega) only [Int.min_eq_left, Int.min_eq_right] at hsmall
+          rw [← he]
+          simp only [quotientParity_eq_iff_modEq, Int.ModEq]
+          clear he hsafe hm hlo₁ hlo₂ hs₁ hs₂
+          rcases hshift with ⟨rfl, rfl, hs⟩ | ⟨rfl, rfl, hs⟩ <;>
+            rcases hs with ⟨rfl, _⟩ | rfl | ⟨rfl, _⟩ <;> omega
+  · rintro (⟨hq, he⟩ | ⟨hq, he⟩ | ⟨hq, he⟩ | ⟨hadj, hlt, he⟩)
+    case' inl => refine ⟨q₁ - 1, q₂ - 1, r₁, k - 1, ?_, ?_, ?_⟩
+    case' inr.inl => refine ⟨q₁ - 1, q₂, r₁, r₂, ?_, ?_, ?_⟩
+    case' inr.inr.inl => refine ⟨q₁, q₂ - 1, 0, r₂, ?_, ?_, ?_⟩
+    case' inr.inr.inr =>
+      refine ⟨q₂, q₁, r₂, r₂, ?_, ?_, ?value⟩
+      case' value => rw [blockValue_comm]
+    all_goals
+      first
+      | rw [blockValue_eq_quotientParity k _ _ _ _ (by omega) (by omega) (by omega), ← he]
+      | simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]; omega
+
 /-- Ordinary blocks and later strips share the same capped parity witnesses. -/
 theorem parity_witness
     (k q₁ q₂ r₁ r₂ m : ℤ) (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂)
@@ -128,35 +185,9 @@ theorem parity_witness
     (hm : 0 ≤ m ∧ m < 4)
     (hc : m < quotientParity q₁ q₂ ∨ (3 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁))
     (bounded : Prop) : HitsValue k q₁ q₂ r₁ r₂ q₂ r₂ (blockValue k) bounded m := by
-  unfold quotientParity at hc
-  by_cases hs : m / 2 = q₁ % 2 ∧ m % 2 = 1
-  · have hstrip : q₂ = q₁ + 1 ∧ r₂ < r₁ := by omega
-    refine ⟨q₂, q₁, r₂, r₂,
-      by simp [isBlockMove_iff, isBlockShift_iff_cases]; omega,
-      by simp [lexLE_iff]; omega, ?_⟩
-    rw [blockValue_comm k q₂ q₁ r₂ r₂,
-      blockValue_eq_quotientParity k q₁ q₂ r₂ r₂ hq₁ hqle (by omega)]
-    unfold quotientParity
-    omega
-  -- The two quotient parities are recovered independently from the label.
-  let δ₁ := (q₁ - m / 2) % 2
-  let δ₂ := (q₂ - (m - m / 2)) % 2
-  let r₁' := if δ₁ = 1 then r₁ else 0
-  let r₂' := if δ₁ = 1 ∧ δ₂ = 1 then k - 1 else r₂
-  have hbits : (q₁ - δ₁) % 2 = m / 2 ∧ (q₁ + q₂ - δ₁ - δ₂) % 2 = m % 2 ∧
-      0 ≤ δ₁ ∧ δ₁ ≤ 1 ∧ 0 ≤ δ₂ ∧ δ₂ ≤ 1 := by
-    dsimp only [δ₁, δ₂]; omega
-  obtain ⟨hlo, hle, hstrip, hmove, hcap₁, hcap₂⟩ :
-      2 ≤ q₁ - δ₁ ∧ q₁ - δ₁ ≤ q₂ - δ₂ ∧
-      ¬ (q₂ - δ₂ = q₁ - δ₁ + 1 ∧ r₂' < r₁') ∧
-      IsBlockMove k q₁ q₂ r₁ r₂ (q₁ - δ₁) (q₂ - δ₂) r₁' r₂' ∧
-      LexLE (q₁ - δ₁) r₁' q₂ r₂ ∧ LexLE (q₂ - δ₂) r₂' q₂ r₂ := by
-    simp only [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]
-    dsimp only [r₁', r₂']
-    omega
-  refine ⟨q₁ - δ₁, q₂ - δ₂, r₁', r₂', hmove, fun _ => ⟨hcap₁, hcap₂⟩, ?_⟩
-  rw [blockValue_eq_quotientParity k _ _ _ _ hlo hle hstrip]
-  unfold quotientParity
+  apply (parity_hits_iff_candidates k q₁ q₂ r₁ r₂ m hq₁ hqle ho hr₁ hr₂ hm.2
+    (by omega) bounded).mpr
+  unfold quotientParity at hc ⊢
   omega
 
 /-- Transport successor labels. `bounded` is `False` for unrestricted hits

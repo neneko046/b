@@ -89,50 +89,19 @@ theorem lowQuotient_hits_iff_of_le
         omega
       all_goals (simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff, x]; omega)
 
-private theorem mexAtSourceHeight_of_parity (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
-    (hq₁ : 2 ≤ q₁) (hqle : q₁ ≤ q₂) (horder : q₁ < q₂ ∨ r₁ ≤ r₂)
-    (hd : ¬ (q₂ = q₁ + 1 ∧ r₂ < r₁))
-    (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k) :
-    Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂ (blockValue k) False := by
-  have hsrc := blockValue_eq_quotientParity k q₁ q₂ r₁ r₂ hq₁ hqle hd
-  constructor
-  · simp only [hitsValue_iff_exists, false_implies, true_and, hsrc]
-    rintro ⟨q₁', q₂', r₁', r₂', hmove, he⟩
-    obtain ⟨_, _, hr₁', hr₂', hm⟩ := isBlockMove_iff.mp hmove
-    simp only [isBlockShift_iff_cases] at hm
-    have hlo₁ := Formula.quotientOneValue_ge_two k q₂' r₁' r₂' hk hr₁'.1 hr₂'.1
-    have hlo₂ := Formula.quotientOneValue_ge_two k q₁' r₂' r₁' hk hr₂'.1 hr₁'.1
-    have hs₁ := Formula.stripOffset_nonneg k q₁' r₁' r₂' hk
-    have hs₂ := Formula.stripOffset_nonneg k q₂' r₂' r₁' hk
-    have hpos : q₁' ≠ 0 ∧ q₂' ≠ 0 := by omega
-    -- Sort the target once, then rule out the exceptional labels before comparing parities.
-    by_cases hle : q₁' ≤ q₂' <;>
-      simp only [blockValue, hle, orderedBlockValue, adjacentStripValue,
-        hpos.1, hpos.2, ite_true, ite_false] at he
-    all_goals
-      split at he
-      · unfold quotientParity at he
-        omega
-      · split at he
-        · unfold quotientParity at he
-          omega
-        · rw [quotientParity_eq_iff_modEq] at he
-          simp only [Int.ModEq] at he
-          omega
-  · intro m hm0 hm
-    rw [hsrc] at hm
-    exact parity_witness k q₁ q₂ r₁ r₂ m hq₁ hqle horder hr₁ hr₂
-      ⟨hm0, by unfold quotientParity at hm; omega⟩ (Or.inl hm) True
-
 theorem mexAtSourceHeight (k q₁ q₂ r₁ r₂ : ℤ) (hk : 0 < k)
     (hq₁ : 0 ≤ q₁) (hqle : q₁ ≤ q₂) (ho : q₁ < q₂ ∨ r₁ ≤ r₂)
     (hr₁ : 0 ≤ r₁ ∧ r₁ < k) (hr₂ : 0 ≤ r₂ ∧ r₂ < k)
     (hc : ¬ (2 ≤ q₁ ∧ q₂ = q₁ + 1 ∧ r₂ < r₁)) :
     Block.MexWithHeightBound k q₁ q₂ r₁ r₂ q₂ r₂ (blockValue k) False := by
+  apply Block.MexWithHeightBound.of_image
+  intro bounded _ m hle
   by_cases hlow : q₁ ≤ 1
-  · apply Block.MexWithHeightBound.of_image
-    intro bounded _ m hle
-    exact lowQuotient_hits_iff_of_le k q₁ q₂ r₁ r₂ m hk ⟨hq₁, hlow⟩ hqle hr₁ hr₂ ho hle bounded
-  · exact mexAtSourceHeight_of_parity k q₁ q₂ r₁ r₂ hk (by omega) hqle ho (by omega) hr₁ hr₂
+  · exact lowQuotient_hits_iff_of_le k q₁ q₂ r₁ r₂ m hk ⟨hq₁, hlow⟩ hqle hr₁ hr₂ ho hle bounded
+  · rw [blockValue_eq_quotientParity k q₁ q₂ r₁ r₂ (by omega) hqle (by omega)] at hle ⊢
+    rw [parity_hits_iff_candidates k q₁ q₂ r₁ r₂ m (by omega) hqle ho hr₁ hr₂
+      (by unfold quotientParity at hle; omega) (Or.inr hle) bounded]
+    unfold quotientParity at hle ⊢
+    omega
 
 end CastleNim.Block.NonStrip
