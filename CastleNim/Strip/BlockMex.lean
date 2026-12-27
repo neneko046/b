@@ -21,45 +21,22 @@ theorem laterStrip_hits_iff (k q r₁ r₂ m : ℤ) (hq : 3 ≤ q)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (bounded : Prop) :
     HitsValue k q (q + 1) r₁ r₂ (q + 1) r₂ (blockValue k) bounded m ↔
       (0 ≤ m ∧ m < 4) ∨ m - 4 ∈ stripOffsets k q r₁ r₂ := by
-  rw [hitsValue_iff_exists, mem_stripOffsets_iff]
-  constructor
-  · rintro ⟨q₁', q₂', r₁', r₂', hm, _, rfl⟩
-    simp only [isBlockMove_iff, isBlockShift_iff_cases] at hm
-    by_cases hlow : blockValue k q₁' q₂' r₁' r₂' < 4
-    · exact Or.inl ⟨blockValue_nonneg k q₁' q₂' r₁' r₂' (by omega)
-        (by omega) (by omega), hlow⟩
-    right
-    have hg := (blockValue_ge_four_iff_adjacent k q₁' q₂' r₁' r₂'
-      (by omega) (by omega) (by omega)).1 (by omega)
-    -- The two lower-layer rays have the same quotients; the remaining ray wraps.
-    by_cases hleft : q₁' = q - 1
-    · have hq₂' : q₂' = q := by omega
-      subst q₁' q₂'
-      rw [blockValue_adjacent_strip k (q - 1) q r₁' r₂' (by omega) (by omega) (by omega)]
-      by_cases hkeep : r₁' = r₁
-      · subst r₁'
-        exact Or.inl ⟨r₂', by omega, by omega, by omega⟩
-      · have hr₂' : r₂' = r₂ := by omega
-        subst r₂'
-        exact Or.inr (Or.inl ⟨r₁', by omega, by omega, by omega⟩)
-    · have ⟨hq₁', hq₂', hr₂'⟩ : q₁' = q + 1 ∧ q₂' = q ∧ r₂' = r₂ := by omega
-      subst q₁' q₂' r₂'
-      rw [blockValue_comm, blockValue_adjacent_strip k q (q + 1) r₂ r₁' (by omega) rfl (by omega)]
-      exact Or.inr (Or.inr ⟨r₁', by omega, by omega, by omega⟩)
-  · rintro (hlo | hstrip)
-    · exact hitsValue_iff_exists.1
-        (parity_witness k q (q + 1) r₁ r₂ m (by omega) (by omega) (by omega)
-          (by omega) (by omega) hlo (Or.inr ⟨hq, rfl, hrlt⟩) bounded)
-    rcases hstrip with ⟨r', hlo, hhi, hv⟩ | ⟨r', hlo, hhi, hv⟩ | ⟨r', hlo, hhi, hv⟩
-    case' inl => refine ⟨q - 1, q, r₁, r', ?_, ?_, ?_⟩
-    case' inr.inl => refine ⟨q - 1, q, r', r₂, ?_, ?_, ?_⟩
-    case' inr.inr =>
-      refine ⟨q + 1, q, r', r₂, ?_, ?_, ?value⟩
-      case' value => rw [blockValue_comm]
-    all_goals
-      first
-      | simp (disch := omega) only [blockValue_adjacent_strip, hv]; omega
-      | simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]; omega
+  rw [descendingStrip_hits_iff k q r₁ r₂ r₂ m (by omega) hr₂ hrlt hr₁k le_rfl
+    (blockValue k) bounded (0 ≤ m ∧ m < 4)
+    (fun hlo => parity_witness k q (q + 1) r₁ r₂ m (by omega) (by omega) (by omega)
+      (by omega) (by omega) hlo (Or.inr ⟨hq, rfl, hrlt⟩) bounded)
+    (by
+      rintro u v x y hm _ hs rfl
+      simp only [isBlockMove_iff, isBlockShift_iff_cases] at hm
+      refine ⟨blockValue_nonneg k u v x y (by omega) (by omega) (by omega), ?_⟩
+      exact lt_of_not_ge fun h => hs ((blockValue_ge_four_iff_adjacent k u v x y
+        (by omega) (by omega) (by omega)).mp h)), mem_stripOffsets_iff]
+  refine or_congr Iff.rfl (or_congr ?_ (or_congr ?_ ?_))
+  all_goals
+    refine exists_congr fun r => and_congr_right fun hlo => and_congr_right fun hhi => ?_
+  case' refine_3 => rw [blockValue_comm]
+  all_goals rw [blockValue_adjacent_strip _ _ _ _ _ (by omega) (by omega) (by omega)]
+  all_goals omega
 
 theorem mexAtSourceHeight (k q r₁ r₂ : ℤ) (hk : 0 < k) (hq : 3 ≤ q)
     (hr₂ : 0 ≤ r₂) (hrlt : r₂ < r₁) (hr₁k : r₁ < k) (hmex : StripMexAt k q r₁ r₂) :

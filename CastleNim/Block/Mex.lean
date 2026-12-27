@@ -27,6 +27,40 @@ theorem hitsValue_iff_exists {k q₁ q₂ r₁ r₂ capq capr : ℤ} {g : ℤ �
         (bounded → LexLE u x capq capr ∧ LexLE v y capq capr) ∧ g u v x y = m :=
   Iff.rfl
 
+/-- The successor image of a descending strip separates its three descending
+    rays from the remaining labels. Every descending target respects the source cap;
+    the other labels can be supplied by any witnesses. -/
+theorem descendingStrip_hits_iff (k q a t c m : ℤ) (hq : 1 ≤ q)
+    (ht : 0 ≤ t) (hta : t < a) (hak : a < k) (htc : t ≤ c)
+    (g : ℤ → ℤ → ℤ → ℤ → ℤ) (bounded low : Prop)
+    (hlo : low → HitsValue k q (q + 1) a t (q + 1) c g bounded m)
+    (hother : ∀ u v x y, IsBlockMove k q (q + 1) a t u v x y →
+      (bounded → LexLE u x (q + 1) c ∧ LexLE v y (q + 1) c) →
+      ¬ ((v = u + 1 ∧ y < x) ∨ (u = v + 1 ∧ x < y)) → g u v x y = m → low) :
+    HitsValue k q (q + 1) a t (q + 1) c g bounded m ↔
+      low ∨ (∃ r, t ≤ r ∧ r < a ∧ g (q - 1) q a r = m) ∨
+      (∃ r, a ≤ r ∧ r < k ∧ g (q - 1) q r t = m) ∨
+      (∃ r, 0 ≤ r ∧ r < t ∧ g (q + 1) q r t = m) := by
+  constructor
+  · rintro ⟨u, v, x, y, hm, hc, hv⟩
+    by_cases hs : (v = u + 1 ∧ y < x) ∨ (u = v + 1 ∧ x < y)
+    · simp only [isBlockMove_iff, isBlockShift_iff_cases] at hm
+      have h : (u = q - 1 ∧ v = q ∧ x = a ∧ t ≤ y ∧ y < a) ∨
+          (u = q - 1 ∧ v = q ∧ y = t ∧ a ≤ x ∧ x < k) ∨
+          (u = q + 1 ∧ v = q ∧ y = t ∧ 0 ≤ x ∧ x < t) := by omega
+      rcases h with ⟨rfl, rfl, rfl, hlo, hhi⟩ |
+        ⟨rfl, rfl, rfl, hlo, hhi⟩ | ⟨rfl, rfl, rfl, hlo, hhi⟩
+      · exact Or.inr (Or.inl ⟨y, hlo, hhi, hv⟩)
+      · exact Or.inr (Or.inr (Or.inl ⟨x, hlo, hhi, hv⟩))
+      · exact Or.inr (Or.inr (Or.inr ⟨x, hlo, hhi, hv⟩))
+    · exact Or.inl (hother u v x y hm hc hs hv)
+  · rintro (hl | ⟨r, hlo, hhi, hv⟩ | ⟨r, hlo, hhi, hv⟩ | ⟨r, hlo, hhi, hv⟩)
+    · exact hlo hl
+    case' inr.inl => refine ⟨q - 1, q, a, r, ?_, ?_, hv⟩
+    case' inr.inr.inl => refine ⟨q - 1, q, r, t, ?_, ?_, hv⟩
+    case' inr.inr.inr => refine ⟨q + 1, q, r, t, ?_, ?_, hv⟩
+    all_goals simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]; omega
+
 structure MexWithHeightBound (k q₁ q₂ r₁ r₂ capq capr : ℤ)
     (g : ℤ → ℤ → ℤ → ℤ → ℤ) (restrictExclusion : Prop) : Prop where
   no_hit : ¬ HitsValue k q₁ q₂ r₁ r₂ capq capr g restrictExclusion (g q₁ q₂ r₁ r₂)
@@ -77,49 +111,53 @@ theorem initialStrip_hits_iff
     HitsValue k 2 3 r₁ r₂ 3 capr g bounded m ↔
     (0 ≤ m ∧ m ≤ 4 ∧ (m = 4 → 4 ≤ k) ∧ (bounded → m ≤ capr + 2)) ∨
       m ∈ quotientOneRowValues k r₁ r₂ ∨ ∃ s, 0 ≤ s ∧ s < r₂ ∧ g 3 2 s r₂ = m := by
-  constructor
-  · rintro ⟨q₁', q₂', r₁', r₂', hm, hc, hv⟩
-    simp only [isBlockMove_iff, isBlockShift_iff_cases] at hm
-    simp only [lexLE_iff] at hc
-    by_cases hrev : q₁' = 3 ∧ q₂' = 2 ∧ r₁' < r₂'
-    · obtain ⟨rfl, rfl, hlt⟩ := hrev
-      have hkeep : r₂' = r₂ := by omega
-      subst r₂'
-      exact Or.inr (Or.inr ⟨r₁', by omega, hlt, hv⟩)
-    · rw [hcommon _ _ _ _ (by omega)] at hv
-      rw [mem_quotientOneRowValues_iff]
-      have hg : q₁' = 1 ∨ (q₁' = 2 ∧ q₂' = 2) ∨ (q₁' = 3 ∧ q₂' = 2) := by omega
-      rcases hg with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · rw [blockValue_one_left k _ _ _ (by omega)] at hv
-        unfold quotientOneValue at hv
-        by_cases hb : bounded <;> simp only [hb, true_implies, false_implies, and_true]
-        · have := hc hb
-          omega
-        · omega
-      · change 0 = m at hv; omega
-      · simp [blockValue, orderedBlockValue, quotientParity, show ¬ r₂' > r₁' by omega] at hv
-        omega
-  · rintro (hlo | hrow | ⟨s, hs, hlt, hv⟩)
-    case' inl =>
-      rcases (show m = 0 ∨ m = 1 ∨ 2 ≤ m by omega) with rfl | rfl | hm
-      case' inl => refine ⟨2, 2, 0, r₂, ?_, ?_, (hcommon _ _ _ _ (by omega)).trans rfl⟩
-      case' inr.inl =>
-        refine ⟨3, 2, r₂, r₂, ?_, ?_, (hcommon _ _ _ _ (by omega)).trans ?value⟩
-        case value => simp [blockValue, orderedBlockValue, quotientParity]
-      case' inr.inr =>
-        refine ⟨1, 3, r₁, m - 2, ?_, ?_, (hcommon _ _ _ _ (by omega)).trans ?value⟩
-        case value =>
-          rw [blockValue_one_left k 3 r₁ (m - 2) (by omega)]
-          simp [quotientOneValue]; omega
+  let low := 0 ≤ m ∧ m ≤ 4 ∧ (m = 4 → 4 ≤ k) ∧ (bounded → m ≤ capr + 2)
+  have himage := descendingStrip_hits_iff k 2 r₁ r₂ capr m (by omega)
+    hr₂ hrlt hr₁k hr₂cap g bounded low
+  simp only [show (2 : ℤ) + 1 = 3 by omega, show (2 : ℤ) - 1 = 1 by omega] at himage
+  have hlow : low → HitsValue k 2 3 r₁ r₂ 3 capr g bounded m := by
+    intro hl
+    dsimp [low] at hl
+    rcases (show m = 0 ∨ m = 1 ∨ 2 ≤ m by omega) with rfl | rfl | hm
+    case' inl => refine ⟨2, 2, 0, r₂, ?_, ?_, (hcommon _ _ _ _ (by omega)).trans rfl⟩
     case' inr.inl =>
-      obtain ⟨r₂', hrlo, hrhi, he⟩ :=
-        (quotientOneValue_two_image_iff k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩).2 hrow
-      refine ⟨1, 2, r₁, r₂', ?_, ?_, (hcommon _ _ _ _ (Or.inl rfl)).trans ?value⟩
-      case value => rwa [blockValue_one_left k 2 r₁ r₂' (by omega)]
-    case' inr.inr => refine ⟨3, 2, s, r₂, ?_, ?_, hv⟩
-    all_goals try (intro hb; have := hlo.2.2.2 hb)
+      refine ⟨3, 2, r₂, r₂, ?_, ?_, (hcommon _ _ _ _ (by omega)).trans ?value⟩
+      case value => simp [blockValue, orderedBlockValue, quotientParity]
+    case' inr.inr =>
+      refine ⟨1, 3, r₁, m - 2, ?_, ?_, (hcommon _ _ _ _ (by omega)).trans ?value⟩
+      case value =>
+        rw [blockValue_one_left k 3 r₁ (m - 2) (by omega)]
+        simp [quotientOneValue]; omega
+    all_goals try (intro hb; have := hl.2.2.2 hb)
     all_goals simp [isBlockMove_iff, isBlockShift_iff_cases, lexLE_iff]
     all_goals omega
+  rw [himage hlow (by
+    intro u v x y hm hc hs hv
+    simp only [isBlockMove_iff, isBlockShift_iff_cases] at hm
+    simp only [lexLE_iff] at hc
+    rw [hcommon _ _ _ _ (by omega)] at hv
+    dsimp [low]
+    have hg : u = 1 ∨ (u = 2 ∧ v = 2) ∨ (u = 3 ∧ v = 2) := by omega
+    rcases hg with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rw [blockValue_one_left k _ _ _ (by omega)] at hv
+      unfold quotientOneValue at hv
+      by_cases hb : bounded <;> simp only [hb, true_implies, false_implies, and_true]
+      · have := hc hb
+        omega
+      · omega
+    · change 0 = m at hv; omega
+    · simp [blockValue, orderedBlockValue, quotientParity, show ¬ y > x by omega] at hv
+      omega)]
+  have hrow (x y : ℤ) : g 1 2 x y = quotientOneValue k 2 x y :=
+    (hcommon _ _ _ _ (Or.inl rfl)).trans (blockValue_one_left k 2 x y (by omega))
+  simp only [hrow, quotientOneValue_two_image_iff k r₁ r₂ m hr₂ ⟨by omega, hr₁k⟩]
+  have hrow₂ : (∃ r, r₁ ≤ r ∧ r < k ∧ quotientOneValue k 2 r r₂ = m) →
+      m ∈ quotientOneRowValues k r₁ r₂ := by
+    rintro ⟨r, hlo, hhi, hv⟩
+    rw [mem_quotientOneRowValues_iff]
+    unfold quotientOneValue at hv
+    omega
+  exact or_congr Iff.rfl (or_assoc.symm.trans (or_congr (or_iff_left_of_imp hrow₂) Iff.rfl))
 
 /-- Ordinary blocks and later strips share the same capped parity witnesses. -/
 theorem parity_witness
